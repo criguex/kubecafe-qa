@@ -1,0 +1,5 @@
+211adfff0cd2d00c31fb73a1ee4e6de08dddb83b5a01d860fe6c129fa519d461
+CONTAINER ID   IMAGE          COMMAND           CREATED         STATUS         PORTS                                           NAMES
+211adfff0cd2   kcqa-05-orig   "python app.py"   2 seconds ago   Up 2 seconds   0.0.0.0:18005->8080/tcp, [::]:18005->8080/tcp   kcqa-05-orig-run
+curl http://localhost:18005 -> 000000
+--- logs ---

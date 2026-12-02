@@ -1,0 +1,81 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  8.704kB
+Step 1/7 : FROM python:3.12-alpine
+3.12-alpine: Pulling from library/python
+cc36311dc778: Pulling fs layer
+aa121b1b1cdb: Pulling fs layer
+113b91713f05: Pulling fs layer
+cc36311dc778: Download complete
+aa121b1b1cdb: Download complete
+aa121b1b1cdb: Pull complete
+113b91713f05: Download complete
+bfa9e4cb3258: Download complete
+69d5cdcd015f: Download complete
+cc36311dc778: Pull complete
+113b91713f05: Pull complete
+Digest: sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+Status: Downloaded newer image for python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Running in d0c11029fc5b
+ ---> Removed intermediate container d0c11029fc5b
+ ---> 039c4177d869
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Running in e3455dfbd92d
+ ---> Removed intermediate container e3455dfbd92d
+ ---> f45cf23b71dc
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> 3a075826e07a
+Step 5/7 : USER appuser
+ ---> Running in 1623a546f647
+ ---> Removed intermediate container 1623a546f647
+ ---> 00319a2477d0
+Step 6/7 : EXPOSE 8080
+ ---> Running in 36ca11725bf7
+ ---> Removed intermediate container 36ca11725bf7
+ ---> 4fb962b18446
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in 112469e83988
+ ---> Removed intermediate container 112469e83988
+ ---> 601b973dfaad
+Successfully built 601b973dfaad
+Successfully tagged kcqa-02-orig:latest
+--- digest original: sha256:601b973dfaadae939b4475c2c9ebaffb875dbf0fa045ca43814f5dd2aa958729
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  9.728kB
+Step 1/8 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/8 : WORKDIR /app
+ ---> Using cache
+ ---> 039c4177d869
+Step 3/8 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> f45cf23b71dc
+Step 4/8 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> 3a075826e07a
+Step 5/8 : ENV APP_SECRET_TOKEN="token-local-dev-12345"
+ ---> Running in 7d89a8dc65d8
+ ---> Removed intermediate container 7d89a8dc65d8
+ ---> 6b4e0c8a6992
+Step 6/8 : USER appuser
+ ---> Running in 84a6ccb94dac
+ ---> Removed intermediate container 84a6ccb94dac
+ ---> 05f027381df3
+Step 7/8 : EXPOSE 8080
+ ---> Running in 606559c7c7a6
+ ---> Removed intermediate container 606559c7c7a6
+ ---> 1106ffd0657e
+Step 8/8 : CMD ["python", "app.py"]
+ ---> Running in a7b4222660dd
+ ---> Removed intermediate container a7b4222660dd
+ ---> 636c4a63a6b6
+Successfully built 636c4a63a6b6
+Successfully tagged kcqa-02-fix:latest
+--- digest corregido: sha256:636c4a63a6b69b5ec27f2457231ca0f40725f55434ae0d199b9ee59f9a1865c8

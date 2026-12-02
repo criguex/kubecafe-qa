@@ -1,0 +1,13 @@
+total 24
+drwxr-xr-x    1 root     root          4096 Dec  2 15:51 .
+drwxr-xr-x    1 root     root          4096 Dec  2 15:51 ..
+-rw-r--r--    1 root     root           340 Dec  2 15:15 .env
+-rw-r--r--    1 root     root           986 Dec  2 15:15 Dockerfile
+-rw-r--r--    1 root     root          1764 Dec  2 15:15 README.md
+-rw-r--r--    1 root     root          1089 Dec  2 15:15 app.py
+# ⚠️ ARCHIVO DE EJEMPLO DE VARIABLES LOCALES (NO DEBE QUEDAR EN LA IMAGEN)
+DATABASE_URL=postgres://usuario_admin:SuperSecreto12345!@servidor-produccion.com:5432/clientes
+JWT_SECRET_KEY=clave_secreta_bancaria_super_confidencial_xyz987
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+exit code de 'cat .env' en kcqa-04-orig: 0

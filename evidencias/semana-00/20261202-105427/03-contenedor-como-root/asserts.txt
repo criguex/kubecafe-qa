@@ -1,0 +1,3 @@
+[negativa] docker run --rm kcqa-03-orig id -u -> '0'
+[positiva] docker run --rm kcqa-03-fix id -u -> '10001'
+[mutante] docker run --rm kcqa-03-mut id -u -> '0'

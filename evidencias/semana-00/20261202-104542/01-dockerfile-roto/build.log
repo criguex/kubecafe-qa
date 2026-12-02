@@ -1,0 +1,66 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.656kB
+Step 1/4 : FROM nginx:alpine
+alpine: Pulling from library/nginx
+e5f8fe67c1e1: Pulling fs layer
+fbbe454312b9: Pulling fs layer
+272cbe758287: Pulling fs layer
+e9820988621b: Pulling fs layer
+96001c9779a1: Pulling fs layer
+85b05bfd25bc: Pulling fs layer
+3623869d224d: Pulling fs layer
+d970fb760bb2: Download complete
+3872ed807ade: Download complete
+fbbe454312b9: Download complete
+3623869d224d: Download complete
+85b05bfd25bc: Download complete
+96001c9779a1: Download complete
+e9820988621b: Download complete
+272cbe758287: Download complete
+fbbe454312b9: Pull complete
+96001c9779a1: Pull complete
+272cbe758287: Pull complete
+3623869d224d: Pull complete
+85b05bfd25bc: Pull complete
+e9820988621b: Pull complete
+e5f8fe67c1e1: Download complete
+e5f8fe67c1e1: Pull complete
+Digest: sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+Status: Downloaded newer image for nginx:alpine
+ ---> 7fc0fb4af7bf
+Step 2/4 : COPY index.html /usr/share/nginx/html/index.html
+ ---> 1974ec11e977
+Step 3/4 : EXPOSE 80
+ ---> Running in b2de4a9026ff
+ ---> Removed intermediate container b2de4a9026ff
+ ---> 8b9f4e4681a7
+Step 4/4 : CMD ["nginx"]
+ ---> Running in 1975c93de20d
+ ---> Removed intermediate container 1975c93de20d
+ ---> 8d32b5119d3c
+Successfully built 8d32b5119d3c
+Successfully tagged kcqa-01-orig:latest
+--- digest original: sha256:8d32b5119d3c255129da11d6116d1ea7ca74155111e7117e013d46db866edc30
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon   7.68kB
+Step 1/4 : FROM nginx:alpine
+ ---> 7fc0fb4af7bf
+Step 2/4 : COPY index.html /usr/share/nginx/html/index.html
+ ---> Using cache
+ ---> 1974ec11e977
+Step 3/4 : EXPOSE 80
+ ---> Using cache
+ ---> 8b9f4e4681a7
+Step 4/4 : CMD ["nginx", "-g", "daemon off;"]
+ ---> Running in c65f439af9b5
+ ---> Removed intermediate container c65f439af9b5
+ ---> faf322a8ec22
+Successfully built faf322a8ec22
+Successfully tagged kcqa-01-fix:latest
+--- digest corregido: sha256:faf322a8ec22a8196c3c50c3f227dcb04e4275c1d71434e24567185ba1510979

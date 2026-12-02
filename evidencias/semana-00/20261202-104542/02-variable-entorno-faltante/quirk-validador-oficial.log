@@ -1,0 +1,16 @@
+{
+  "weekKey": "semana-00",
+  "weekDirName": "semana-00",
+  "solvedCount": 0,
+  "totalExpected": 5,
+  "isComplete": false,
+  "hasBitacora": false,
+  "solvedNums": [],
+  "missingNums": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05"
+  ]
+}

@@ -1,0 +1,67 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  8.704kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Running in 29a2bbc6f5a9
+ ---> Removed intermediate container 29a2bbc6f5a9
+ ---> 48eb27bbfb49
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Running in c1439e82808e
+ ---> Removed intermediate container c1439e82808e
+ ---> 5e7ce6ccbff4
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> de7e94445993
+Step 5/7 : USER appuser
+ ---> Running in d56b135058b5
+ ---> Removed intermediate container d56b135058b5
+ ---> 83f0422c94ef
+Step 6/7 : EXPOSE 8080
+ ---> Running in 24d793664066
+ ---> Removed intermediate container 24d793664066
+ ---> 3e772ff0a84f
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in a563dc30dae7
+ ---> Removed intermediate container a563dc30dae7
+ ---> 5ee636ee0219
+Successfully built 5ee636ee0219
+Successfully tagged kcqa-02-orig:latest
+--- digest original: sha256:5ee636ee0219f64be55c466abdee30ba7839b92e3fb912cc1ba79ada4c3a479f
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  9.728kB
+Step 1/8 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/8 : WORKDIR /app
+ ---> Using cache
+ ---> 48eb27bbfb49
+Step 3/8 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 5e7ce6ccbff4
+Step 4/8 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> de7e94445993
+Step 5/8 : ENV APP_SECRET_TOKEN="token-local-dev-12345"
+ ---> Running in 46be632f1b83
+ ---> Removed intermediate container 46be632f1b83
+ ---> 4574bbb2f09d
+Step 6/8 : USER appuser
+ ---> Running in 307546d3b88a
+ ---> Removed intermediate container 307546d3b88a
+ ---> 9fe50ea9c57a
+Step 7/8 : EXPOSE 8080
+ ---> Running in 66f9c93fb0e3
+ ---> Removed intermediate container 66f9c93fb0e3
+ ---> 1a214281d796
+Step 8/8 : CMD ["python", "app.py"]
+ ---> Running in 1d3729bf91e9
+ ---> Removed intermediate container 1d3729bf91e9
+ ---> 8592321beb64
+Successfully built 8592321beb64
+Successfully tagged kcqa-02-fix:latest
+--- digest corregido: sha256:8592321beb64093fa2578b6b99a6beff9a84dfaf86e4ac0db5eabf63738a41aa

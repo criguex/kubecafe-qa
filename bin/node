@@ -1,0 +1,6 @@
+#!/bin/bash
+# Shim local (no toca /usr/local/bin ni el sistema): WSL Ubuntu-24.04 no trae un
+# binario 'node' nativo de Linux, pero sí hay Node para Windows accesible via
+# interop de WSL como 'node.exe'. Este shim solo se usa anteponiendo
+# ~/k8s/kubecafe-qa/bin al PATH en los comandos de este arnes QA.
+exec node.exe "$@"

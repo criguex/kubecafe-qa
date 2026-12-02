@@ -1,0 +1,172 @@
+[
+  {
+    "reto": "validador-oficial",
+    "caso": "oficial",
+    "req_id": "Validador del bot (generar-asistentes.js) debe reportar 5/5 en semana-00",
+    "comando": "bash scripts/verificar-reto.sh criguex semana-00 && node evaluateUserProgress + test-validadores.js",
+    "esperado": "exit 0 en los 3 (5/5)",
+    "obtenido": "verif=0 eval=0 smoke=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/{validador-oficial.log,evaluateUserProgress.log,test-validadores.log}"
+  },
+  {
+    "reto": "01-dockerfile-roto",
+    "caso": "negativa",
+    "req_id": "REQ-01: el proceso principal (PID 1) debe correr Nginx en PRIMER PLANO ('daemon off'); si no, el contenedor se apaga solo al instante",
+    "comando": "docker run -d -p 18001:80 kcqa-01-orig; sleep 3; docker inspect -f {{.State.Running}}",
+    "esperado": "NO CUMPLE (se espera que el original se apague solo)",
+    "obtenido": "NO CUMPLE",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/01-dockerfile-roto/run-original.log"
+  },
+  {
+    "reto": "01-dockerfile-roto",
+    "caso": "positiva",
+    "req_id": "REQ-01: el proceso principal (PID 1) debe correr Nginx en PRIMER PLANO ('daemon off'); si no, el contenedor se apaga solo al instante",
+    "comando": "docker run -d -p 18001:80 kcqa-01-fix; sleep 3; docker inspect -f {{.State.Running}}",
+    "esperado": "CUMPLE",
+    "obtenido": "CUMPLE",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/01-dockerfile-roto/run-corregido.log"
+  },
+  {
+    "reto": "01-dockerfile-roto",
+    "caso": "mutante",
+    "req_id": "REQ-01: el proceso principal (PID 1) debe correr Nginx en PRIMER PLANO ('daemon off'); si no, el contenedor se apaga solo al instante",
+    "comando": "revertir CMD a [\"nginx\"] en copia temporal; docker build+run -d -p 18001:80; sleep 3; docker inspect -f {{.State.Running}}",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado)",
+    "obtenido": "NO CUMPLE",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/01-dockerfile-roto/mutante.log"
+  },
+  {
+    "reto": "02-variable-entorno-faltante",
+    "caso": "negativa",
+    "req_id": "REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde",
+    "comando": "docker run -d -p 18002:8080 kcqa-02-orig (sin -e); sleep 2; curl -w %{http_code} http://localhost:18002",
+    "esperado": "NO CUMPLE (debe fallar por falta de APP_SECRET_TOKEN)",
+    "obtenido": "NO CUMPLE (http=000000)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/02-variable-entorno-faltante/run-original.log"
+  },
+  {
+    "reto": "02-variable-entorno-faltante",
+    "caso": "positiva",
+    "req_id": "REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde",
+    "comando": "docker run -d -p 18002:8080 kcqa-02-fix (sin -e); sleep 2; curl -w %{http_code} http://localhost:18002",
+    "esperado": "CUMPLE",
+    "obtenido": "CUMPLE (http=200)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/02-variable-entorno-faltante/run-corregido.log"
+  },
+  {
+    "reto": "02-variable-entorno-faltante",
+    "caso": "mutante",
+    "req_id": "REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde",
+    "comando": "comentar ENV APP_SECRET_TOKEN en copia temporal; docker build+run -d -p 18002:8080; sleep 2; curl",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado)",
+    "obtenido": "NO CUMPLE (http=000000)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/02-variable-entorno-faltante/mutante.log"
+  },
+  {
+    "reto": "02-variable-entorno-faltante",
+    "caso": "hallazgo-validador-oficial",
+    "req_id": "N/A (hallazgo QA sobre el bot, no sobre la app)",
+    "comando": "copiar el Dockerfile ORIGINAL de 02 sobre una copia descartable de la solucion de criguex, conservando el README.md, y correr evaluateUserProgress",
+    "esperado": "se esperaria NO CUMPLE (Dockerfile roto)",
+    "obtenido": "CONFIRMADO: el validador oficial marca 02 como resuelto aun con el Dockerfile 100% roto, solo por el texto del README.md",
+    "estado": "INFO",
+    "evidencia": "evidencias/semana-00/20261202-105427/02-variable-entorno-faltante/quirk-validador-oficial.log"
+  },
+  {
+    "reto": "03-contenedor-como-root",
+    "caso": "negativa",
+    "req_id": "REQ-03: el contenedor debe ejecutar el proceso con un usuario SIN privilegios (id -u distinto de 0 / no root)",
+    "comando": "docker run --rm kcqa-03-orig id -u",
+    "esperado": "NO CUMPLE (se espera uid=0, root)",
+    "obtenido": "NO CUMPLE (uid=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/03-contenedor-como-root/run-original.log"
+  },
+  {
+    "reto": "03-contenedor-como-root",
+    "caso": "positiva",
+    "req_id": "REQ-03: el contenedor debe ejecutar el proceso con un usuario SIN privilegios (id -u distinto de 0 / no root)",
+    "comando": "docker run --rm kcqa-03-fix id -u",
+    "esperado": "CUMPLE (uid != 0, se espera 10001)",
+    "obtenido": "CUMPLE (uid=10001)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/03-contenedor-como-root/run-corregido.log"
+  },
+  {
+    "reto": "03-contenedor-como-root",
+    "caso": "mutante",
+    "req_id": "REQ-03: el contenedor debe ejecutar el proceso con un usuario SIN privilegios (id -u distinto de 0 / no root)",
+    "comando": "quitar 'USER appuser' en copia temporal; docker build; docker run --rm <img> id -u",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado, vuelve uid=0)",
+    "obtenido": "NO CUMPLE (uid=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/03-contenedor-como-root/mutante.log"
+  },
+  {
+    "reto": "04-dockerignore-y-archivos-secretos",
+    "caso": "negativa",
+    "req_id": "REQ-04: la imagen construida NO debe contener el archivo .env con secretos dentro de sus capas",
+    "comando": "docker run --rm kcqa-04-orig cat .env",
+    "esperado": "NO CUMPLE (.env debe estar presente/filtrado en el original)",
+    "obtenido": "NO CUMPLE (exit=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/04-dockerignore-y-archivos-secretos/run-original.log"
+  },
+  {
+    "reto": "04-dockerignore-y-archivos-secretos",
+    "caso": "positiva",
+    "req_id": "REQ-04: la imagen construida NO debe contener el archivo .env con secretos dentro de sus capas",
+    "comando": "docker run --rm kcqa-04-fix cat .env",
+    "esperado": "CUMPLE (.env ausente)",
+    "obtenido": "CUMPLE (exit=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/04-dockerignore-y-archivos-secretos/run-corregido.log"
+  },
+  {
+    "reto": "04-dockerignore-y-archivos-secretos",
+    "caso": "mutante",
+    "req_id": "REQ-04: la imagen construida NO debe contener el archivo .env con secretos dentro de sus capas",
+    "comando": "quitar .dockerignore + revertir COPY a '. .' en copia temporal; docker build; docker run --rm <img> cat .env",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado, .env vuelve a filtrarse)",
+    "obtenido": "NO CUMPLE (exit=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/04-dockerignore-y-archivos-secretos/mutante.log"
+  },
+  {
+    "reto": "05-puerto-y-host-desalineado",
+    "caso": "negativa",
+    "req_id": "REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el trafico reenviado por 'docker run -p 8080:8080' (curl al host debe responder 200)",
+    "comando": "docker run -d -p 18005:8080 kcqa-05-orig; sleep 2; curl -w %{http_code} http://localhost:18005",
+    "esperado": "NO CUMPLE (127.0.0.1 + puerto 5000 rechazan el trafico externo)",
+    "obtenido": "NO CUMPLE (http=000000)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/05-puerto-y-host-desalineado/run-original.log"
+  },
+  {
+    "reto": "05-puerto-y-host-desalineado",
+    "caso": "positiva",
+    "req_id": "REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el trafico reenviado por 'docker run -p 8080:8080' (curl al host debe responder 200)",
+    "comando": "docker run -d -p 18005:8080 kcqa-05-fix; sleep 2; curl -w %{http_code} http://localhost:18005",
+    "esperado": "CUMPLE",
+    "obtenido": "CUMPLE (http=200)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/05-puerto-y-host-desalineado/run-corregido.log"
+  },
+  {
+    "reto": "05-puerto-y-host-desalineado",
+    "caso": "mutante",
+    "req_id": "REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el trafico reenviado por 'docker run -p 8080:8080' (curl al host debe responder 200)",
+    "comando": "revertir HOST a 127.0.0.1 en copia temporal; docker build+run -d -p 18005:8080; sleep 2; curl",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado)",
+    "obtenido": "NO CUMPLE (http=000000)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/20261202-105427/05-puerto-y-host-desalineado/mutante.log"
+  }
+]

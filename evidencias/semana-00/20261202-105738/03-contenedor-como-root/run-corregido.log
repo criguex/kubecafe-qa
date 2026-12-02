@@ -1,0 +1,10 @@
+docker run --rm kcqa-03-fix id -u -> '10001'
+docker run --rm kcqa-03-fix whoami -> 'appuser'
+213c4eeb09c8f6aa7dbbde40a28761359636f7b9fb9b8d95ecf41c3673d5a71b
+curl http://localhost:18003 -> 200
+{
+  "estado": "seguro",
+  "uid_actual": 10001,
+  "es_root": false,
+  "mensaje": "✅ EXCELENTE: El contenedor corre con un usuario sin privilegios."
+}

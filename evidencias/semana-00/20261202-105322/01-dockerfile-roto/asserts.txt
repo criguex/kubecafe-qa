@@ -1,0 +1,3 @@
+[negativa] docker inspect -f {{.State.Running}} kcqa-01-orig-run (a los 3s) -> false
+[positiva] docker inspect -f {{.State.Running}} kcqa-01-fix-run (a los 3s) -> true (curl=200)
+[mutante] docker inspect -f {{.State.Running}} kcqa-01-mut-run (a los 3s) -> false

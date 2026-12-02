@@ -1,0 +1,34 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  8.704kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 039c4177d869
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> f45cf23b71dc
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> 0ec528d29943
+Step 5/7 : USER appuser
+ ---> Running in 297da80ef1da
+ ---> Removed intermediate container 297da80ef1da
+ ---> b51a27ea575e
+Step 6/7 : EXPOSE 8080
+ ---> Running in e10ea2c75dc2
+ ---> Removed intermediate container e10ea2c75dc2
+ ---> 411b487f0bc4
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in b22cedaec44e
+ ---> Removed intermediate container b22cedaec44e
+ ---> de651336edf0
+Successfully built de651336edf0
+Successfully tagged kcqa-05-mut:latest
+--- digest mutante: sha256:de651336edf0fddef3513e8e43b25be00470ceb33ebccd7cda2a3899624551b3
+4acbe89c82768900f587c79c0552809fb07b749c6b0e1cdf8386e4235e9e3ac1
+CONTAINER ID   IMAGE         COMMAND           CREATED         STATUS         PORTS                                           NAMES
+4acbe89c8276   kcqa-05-mut   "python app.py"   2 seconds ago   Up 2 seconds   0.0.0.0:18005->8080/tcp, [::]:18005->8080/tcp   kcqa-05-mut-run
+curl -> 000000

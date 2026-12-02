@@ -1,0 +1,35 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/05-puerto-y-host-desalineado/app.py: 'HOST = "0.0.0.0"' -> 'HOST = "127.0.0.1"'
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  8.704kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 00398ac97a11
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 8a1222dd001a
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> 8d333877c351
+Step 5/7 : USER appuser
+ ---> Running in b546131b3998
+ ---> Removed intermediate container b546131b3998
+ ---> dbd65ca9b85c
+Step 6/7 : EXPOSE 8080
+ ---> Running in a88eff392401
+ ---> Removed intermediate container a88eff392401
+ ---> 18c6c295a205
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in 1933804d0fdd
+ ---> Removed intermediate container 1933804d0fdd
+ ---> e28d7b64f001
+Successfully built e28d7b64f001
+Successfully tagged kcqa-05-mut:latest
+--- digest mutante: sha256:e28d7b64f0015c2803759cecfe79658fec573fa6bc696ab856ac88c7bedcb066
+7be16a6379df2474b87e32e1efe4dc2822ad975abd4e801651ff09796990a92d
+CONTAINER ID   IMAGE         COMMAND           CREATED         STATUS         PORTS                                           NAMES
+7be16a6379df   kcqa-05-mut   "python app.py"   3 seconds ago   Up 2 seconds   0.0.0.0:18005->8080/tcp, [::]:18005->8080/tcp   kcqa-05-mut-run
+curl -> 000000

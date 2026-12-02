@@ -1,0 +1,2 @@
+docker run --rm kcqa-03-orig id -u -> '0'
+docker run --rm kcqa-03-orig whoami -> 'root'

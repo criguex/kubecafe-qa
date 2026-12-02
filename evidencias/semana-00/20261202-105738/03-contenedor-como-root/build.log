@@ -1,0 +1,53 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon   7.68kB
+Step 1/5 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/5 : WORKDIR /app
+ ---> Using cache
+ ---> 00398ac97a11
+Step 3/5 : COPY app.py .
+ ---> 187b9fcc080c
+Step 4/5 : EXPOSE 8080
+ ---> Running in aefdab505886
+ ---> Removed intermediate container aefdab505886
+ ---> f0835b88e68f
+Step 5/5 : CMD ["python", "app.py"]
+ ---> Running in 42218d16783b
+ ---> Removed intermediate container 42218d16783b
+ ---> 589f9fde893c
+Successfully built 589f9fde893c
+Successfully tagged kcqa-03-orig:latest
+--- digest original: sha256:589f9fde893c61b3f0807aa192edd54c617b0ac5dd96150f3f9dc7dc3da6a942
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  8.704kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 00398ac97a11
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 8a1222dd001a
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> 6114271bf274
+Step 5/7 : USER appuser
+ ---> Running in 84663ac501e0
+ ---> Removed intermediate container 84663ac501e0
+ ---> bce735d85ee9
+Step 6/7 : EXPOSE 8080
+ ---> Running in 08575abd4e50
+ ---> Removed intermediate container 08575abd4e50
+ ---> 9f47a4e73d9d
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in d7103164a923
+ ---> Removed intermediate container d7103164a923
+ ---> 85fb4b058333
+Successfully built 85fb4b058333
+Successfully tagged kcqa-03-fix:latest
+--- digest corregido: sha256:85fb4b058333ec750140f4aa2d0b22b324606cd7495b245dbc9e836e74668590

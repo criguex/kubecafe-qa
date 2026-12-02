@@ -1,0 +1,28 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  9.216kB
+Step 1/6 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/6 : WORKDIR /app
+ ---> Using cache
+ ---> 039c4177d869
+Step 3/6 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> f45cf23b71dc
+Step 4/6 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> d4a0b96e7aec
+Step 5/6 : EXPOSE 8080
+ ---> Running in a3ba2a22613c
+ ---> Removed intermediate container a3ba2a22613c
+ ---> 2b49ef44e8d8
+Step 6/6 : CMD ["python", "app.py"]
+ ---> Running in d98562f8b509
+ ---> Removed intermediate container d98562f8b509
+ ---> b74bc2d89d40
+Successfully built b74bc2d89d40
+Successfully tagged kcqa-03-mut:latest
+--- digest mutante: sha256:b74bc2d89d409f3f180d3fe5ae52b1e8201d90d35001a0cf7a4875ecb95f6868
+docker run --rm kcqa-03-mut id -u -> '0'

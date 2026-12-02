@@ -1,0 +1,44 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/04-dockerignore-y-archivos-secretos/Dockerfile: 'COPY --chown=appuser:appgroup app.py .' -> 'COPY --chown=appuser:appgroup . .'
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  9.216kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 48eb27bbfb49
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 5e7ce6ccbff4
+Step 4/7 : COPY --chown=appuser:appgroup . .
+ ---> f0dbdb39587c
+Step 5/7 : USER appuser
+ ---> Running in a3b5df2d7e19
+ ---> Removed intermediate container a3b5df2d7e19
+ ---> d78239747653
+Step 6/7 : EXPOSE 8080
+ ---> Running in 61518d74e7fa
+ ---> Removed intermediate container 61518d74e7fa
+ ---> ea96cbf7c1ff
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in 1122de9ad50d
+ ---> Removed intermediate container 1122de9ad50d
+ ---> 3622db003e30
+Successfully built 3622db003e30
+Successfully tagged kcqa-04-mut:latest
+--- digest mutante: sha256:3622db003e30f0eb4e2ad2d7871c311fe93f4ec2f300dcdace58b497a2536e1b
+total 24
+drwxr-xr-x    1 root     root          4096 Dec  2 15:54 .
+drwxr-xr-x    1 root     root          4096 Dec  2 15:54 ..
+-rw-r--r--    1 appuser  appgroup       340 Dec  2 15:54 .env
+-rw-r--r--    1 appuser  appgroup      2003 Dec  2 15:54 Dockerfile
+-rw-r--r--    1 appuser  appgroup      1764 Dec  2 15:54 README.md
+-rw-r--r--    1 appuser  appgroup      1089 Dec  2 15:54 app.py
+# ⚠️ ARCHIVO DE EJEMPLO DE VARIABLES LOCALES (NO DEBE QUEDAR EN LA IMAGEN)
+DATABASE_URL=postgres://usuario_admin:SuperSecreto12345!@servidor-produccion.com:5432/clientes
+JWT_SECRET_KEY=clave_secreta_bancaria_super_confidencial_xyz987
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+exit code de 'cat .env' en kcqa-04-mut: 0

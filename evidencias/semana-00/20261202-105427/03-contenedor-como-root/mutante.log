@@ -1,0 +1,29 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/03-contenedor-como-root/Dockerfile: 'USER appuser' -> '# USER appuser'
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  9.216kB
+Step 1/6 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/6 : WORKDIR /app
+ ---> Using cache
+ ---> f1bbe73b141f
+Step 3/6 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> ecaa132612c3
+Step 4/6 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> 7f4c07133264
+Step 5/6 : EXPOSE 8080
+ ---> Running in 1b53c98e0833
+ ---> Removed intermediate container 1b53c98e0833
+ ---> bf43f85a470d
+Step 6/6 : CMD ["python", "app.py"]
+ ---> Running in 3073adad0a61
+ ---> Removed intermediate container 3073adad0a61
+ ---> 5961c07d6a8f
+Successfully built 5961c07d6a8f
+Successfully tagged kcqa-03-mut:latest
+--- digest mutante: sha256:5961c07d6a8fe7a91df35d05ea451388aa7bce3b0018043cb885b46e5881a465
+docker run --rm kcqa-03-mut id -u -> '0'

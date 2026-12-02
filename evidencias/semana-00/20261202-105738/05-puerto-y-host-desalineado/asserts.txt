@@ -1,0 +1,3 @@
+[negativa] curl -w %{http_code} http://localhost:18005 -> 000000
+[positiva] curl -w %{http_code} http://localhost:18005 -> 200
+[mutante] curl -w %{http_code} http://localhost:18005 (HOST=127.0.0.1) -> 000000

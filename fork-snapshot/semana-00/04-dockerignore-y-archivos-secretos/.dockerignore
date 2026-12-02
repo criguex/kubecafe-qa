@@ -1,0 +1,8 @@
+# ✅ FIX RETO 4: evita que secretos y archivos de desarrollo entren al contexto de build.
+# Descubierto con: 'docker run --rm kcqa-04-orig cat .env' (fuga de credenciales confirmada).
+# Causa raíz: 'COPY . .' sin .dockerignore copia todo el directorio, incluido .env.
+.env
+*.log
+*.tmp
+.git/
+README.md

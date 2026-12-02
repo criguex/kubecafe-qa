@@ -1,0 +1,10 @@
+baa984e5a9f54210d6049057074972312f546e492cb979dfca8a13b0b945af21
+CONTAINER ID   IMAGE         COMMAND           CREATED         STATUS         PORTS                                           NAMES
+baa984e5a9f5   kcqa-02-fix   "python app.py"   2 seconds ago   Up 2 seconds   0.0.0.0:18002->8080/tcp, [::]:18002->8080/tcp   kcqa-02-fix-run
+curl http://localhost:18002 -> 200
+{
+  "estado": "activo",
+  "mensaje": "🎉 ¡Excelente! La variable de entorno fue configurada correctamente.",
+  "token_configurado": "token-local-dev-12345",
+  "puerto": 8080
+}

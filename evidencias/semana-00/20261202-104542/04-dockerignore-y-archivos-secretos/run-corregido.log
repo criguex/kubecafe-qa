@@ -1,0 +1,6 @@
+total 12
+drwxr-xr-x    1 root     root          4096 Dec  2 15:46 .
+drwxr-xr-x    1 root     root          4096 Dec  2 15:46 ..
+-rw-r--r--    1 appuser  appgroup      1089 Dec  2 15:18 app.py
+cat: can't open '.env': No such file or directory
+exit code de 'cat .env' en kcqa-04-fix: 1

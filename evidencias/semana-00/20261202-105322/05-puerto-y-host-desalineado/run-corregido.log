@@ -1,0 +1,10 @@
+eaeb8187f1d30f957b53dddc7337db652b36544c25980ea332bb7fa4129b4171
+CONTAINER ID   IMAGE         COMMAND           CREATED         STATUS         PORTS                                           NAMES
+eaeb8187f1d3   kcqa-05-fix   "python app.py"   2 seconds ago   Up 2 seconds   0.0.0.0:18005->8080/tcp, [::]:18005->8080/tcp   kcqa-05-fix-run
+curl http://localhost:18005 -> 200
+{
+  "estado": "conectado",
+  "mensaje": "🎉 ¡Felicidades! Lograste alinear el Host y el Puerto en Docker.",
+  "host": "0.0.0.0",
+  "puerto": 8080
+}

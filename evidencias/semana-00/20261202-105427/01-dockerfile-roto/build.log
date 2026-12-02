@@ -1,0 +1,40 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.656kB
+Step 1/4 : FROM nginx:alpine
+ ---> 7fc0fb4af7bf
+Step 2/4 : COPY index.html /usr/share/nginx/html/index.html
+ ---> 0ac5084a103a
+Step 3/4 : EXPOSE 80
+ ---> Running in 59dce730d2b8
+ ---> Removed intermediate container 59dce730d2b8
+ ---> 05d23071e34a
+Step 4/4 : CMD ["nginx"]
+ ---> Running in 71685392ef30
+ ---> Removed intermediate container 71685392ef30
+ ---> a9e6d6bc3ed9
+Successfully built a9e6d6bc3ed9
+Successfully tagged kcqa-01-orig:latest
+--- digest original: sha256:a9e6d6bc3ed9fdae3ce2d4ee4ccf463af0d0c20ce3826cca8de54ff96c98d20b
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon   7.68kB
+Step 1/4 : FROM nginx:alpine
+ ---> 7fc0fb4af7bf
+Step 2/4 : COPY index.html /usr/share/nginx/html/index.html
+ ---> Using cache
+ ---> 0ac5084a103a
+Step 3/4 : EXPOSE 80
+ ---> Using cache
+ ---> 05d23071e34a
+Step 4/4 : CMD ["nginx", "-g", "daemon off;"]
+ ---> Running in b597488953a1
+ ---> Removed intermediate container b597488953a1
+ ---> 4dace8b1c78d
+Successfully built 4dace8b1c78d
+Successfully tagged kcqa-01-fix:latest
+--- digest corregido: sha256:4dace8b1c78d16bb87f0aed8800cf4c70c94819a294f96a7d61aad0240ffac41

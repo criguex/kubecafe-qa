@@ -1,0 +1,34 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  9.728kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 039c4177d869
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> f45cf23b71dc
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> 3a075826e07a
+Step 5/7 : USER appuser
+ ---> Using cache
+ ---> 00319a2477d0
+Step 6/7 : EXPOSE 8080
+ ---> Using cache
+ ---> 4fb962b18446
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Using cache
+ ---> 601b973dfaad
+Successfully built 601b973dfaad
+Successfully tagged kcqa-02-mut:latest
+--- digest mutante: sha256:601b973dfaadae939b4475c2c9ebaffb875dbf0fa045ca43814f5dd2aa958729
+5cd73d6dcf8788a97c6792a3a7957169cd7e1f8250d9284b0bf95f20b9a375af
+CONTAINER ID   IMAGE         COMMAND           CREATED         STATUS                    PORTS     NAMES
+5cd73d6dcf87   kcqa-02-mut   "python app.py"   2 seconds ago   Exited (1) 1 second ago             kcqa-02-mut-run
+curl -> 000000
+💥 ERROR FATAL: La variable de entorno obligatoria 'APP_SECRET_TOKEN' no fue proporcionada.
+Pista: Puedes definirla en el Dockerfile con 'ENV' o al correr el contenedor con 'docker run -e APP_SECRET_TOKEN=...'

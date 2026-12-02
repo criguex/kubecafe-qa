@@ -1,0 +1,4 @@
+[negativa] curl -w %{http_code} http://localhost:18002 (sin -e) -> 000000
+[positiva] curl -w %{http_code} http://localhost:18002 (sin -e, ENV por defecto) -> 200
+[mutante] curl -w %{http_code} http://localhost:18002 (ENV comentado) -> 000000
+[hallazgo-validador] Dockerfile de 02 revertido al original + README intacto -> evaluateUserProgress CONFIRMADO: el validador oficial marca 02 como resuelto aun con el Dockerfile 100% roto, solo por el texto del README.md

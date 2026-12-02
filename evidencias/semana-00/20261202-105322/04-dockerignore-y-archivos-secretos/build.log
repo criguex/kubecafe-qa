@@ -1,0 +1,60 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  8.192kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 48eb27bbfb49
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 5e7ce6ccbff4
+Step 4/7 : COPY . .
+ ---> a13a788d58c3
+Step 5/7 : USER appuser
+ ---> Running in 7c7417cec2f3
+ ---> Removed intermediate container 7c7417cec2f3
+ ---> 3ee2caea30ac
+Step 6/7 : EXPOSE 8080
+ ---> Running in f7d4bb58f4ba
+ ---> Removed intermediate container f7d4bb58f4ba
+ ---> 7ba2c4cb960d
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in e12a0402aa5b
+ ---> Removed intermediate container e12a0402aa5b
+ ---> 03ae36a9121e
+Successfully built 03ae36a9121e
+Successfully tagged kcqa-04-orig:latest
+--- digest original: sha256:03ae36a9121e4f3cb3b62615a7cd6106dda26527dbb622238c02f5d2d5f44af9
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.656kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 48eb27bbfb49
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 5e7ce6ccbff4
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> 19ecdbb23dfc
+Step 5/7 : USER appuser
+ ---> Running in 90d497ac84a2
+ ---> Removed intermediate container 90d497ac84a2
+ ---> 64a188409ab5
+Step 6/7 : EXPOSE 8080
+ ---> Running in 568f9117e857
+ ---> Removed intermediate container 568f9117e857
+ ---> 928fd32451f9
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in 427252b820fa
+ ---> Removed intermediate container 427252b820fa
+ ---> 2fa5f17f0773
+Successfully built 2fa5f17f0773
+Successfully tagged kcqa-04-fix:latest
+--- digest corregido: sha256:2fa5f17f077359032baa8dc2e54c23242f3489868a79d3685d1adb10977ecb5c

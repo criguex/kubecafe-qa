@@ -1,0 +1,7 @@
+a71b6f72e3380bc22644c2aa92ea29447d00bc6b300ed4e0e5e1eece63a83d39
+CONTAINER ID   IMAGE          COMMAND           CREATED         STATUS                    PORTS     NAMES
+a71b6f72e338   kcqa-02-orig   "python app.py"   3 seconds ago   Exited (1) 1 second ago             kcqa-02-orig-run
+curl http://localhost:18002 -> 000000
+--- logs ---
+💥 ERROR FATAL: La variable de entorno obligatoria 'APP_SECRET_TOKEN' no fue proporcionada.
+Pista: Puedes definirla en el Dockerfile con 'ENV' o al correr el contenedor con 'docker run -e APP_SECRET_TOKEN=...'

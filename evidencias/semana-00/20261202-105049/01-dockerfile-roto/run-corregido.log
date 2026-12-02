@@ -1,0 +1,4 @@
+344e1c5d1da8824f5d37eb0f081ae62f0b1c776a73eae8d10bb7bf619eda47b8
+CONTAINER ID   IMAGE         COMMAND                  CREATED         STATUS         PORTS                                       NAMES
+344e1c5d1da8   kcqa-01-fix   "/docker-entrypoint.…"   4 seconds ago   Up 3 seconds   0.0.0.0:18001->80/tcp, [::]:18001->80/tcp   kcqa-01-fix-run
+curl http://localhost:18001 -> 200

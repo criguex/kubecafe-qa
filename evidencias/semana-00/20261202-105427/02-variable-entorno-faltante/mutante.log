@@ -1,0 +1,35 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/02-variable-entorno-faltante/Dockerfile: 'ENV APP_SECRET_TOKEN="token-local-dev-12345"' -> '# ENV APP_SECRET_TOKEN="token-local-dev-12345"'
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  9.728kB
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> f1bbe73b141f
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> ecaa132612c3
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> 1e5d77ca6a92
+Step 5/7 : USER appuser
+ ---> Using cache
+ ---> b1af2d8d289f
+Step 6/7 : EXPOSE 8080
+ ---> Using cache
+ ---> d226e4dc888f
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Using cache
+ ---> 94d2b61861bc
+Successfully built 94d2b61861bc
+Successfully tagged kcqa-02-mut:latest
+--- digest mutante: sha256:94d2b61861bc95e227ddbacd5f2384347539b7356e38fabf3fb5d51629c130de
+12e5c59ce76ad9ca8071ea3197296bcc5d71c619faf73fbe0b836381ae348bdb
+CONTAINER ID   IMAGE         COMMAND           CREATED         STATUS                    PORTS     NAMES
+12e5c59ce76a   kcqa-02-mut   "python app.py"   2 seconds ago   Exited (1) 1 second ago             kcqa-02-mut-run
+curl -> 000000
+💥 ERROR FATAL: La variable de entorno obligatoria 'APP_SECRET_TOKEN' no fue proporcionada.
+Pista: Puedes definirla en el Dockerfile con 'ENV' o al correr el contenedor con 'docker run -e APP_SECRET_TOKEN=...'
