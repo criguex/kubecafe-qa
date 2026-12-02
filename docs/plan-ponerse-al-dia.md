@@ -24,19 +24,19 @@ Horas estimadas ya con el rigor QA que pide Cristian (reproducir el síntoma, ap
 
 ## Calendario día por día (desde jueves 3-dic)
 
-Supuestos: 2 h entre semana (lunes a viernes), 4 h los sábados, domingos libres. Las sesiones en vivo de Cloud Native Medellín han caído casi siempre en **miércoles y/o viernes** (ver Hallazgos sobre cadencia); si hay sesión en vivo ese día, úsala como el bloque de "video" del día en vez de ver la grabación después.
+Supuestos: 2 h entre semana (lunes a viernes), 4 h los sábados, domingos libres. **Horario real de las sesiones en vivo: martes y jueves de 6 a 8 p.m.** (dicho por el instructor en la sesión 1, transcripción línea 2997; los videos se suben al día siguiente, por eso las fechas de YouTube caen miércoles y viernes). Los martes y jueves la sesión en vivo reemplaza el bloque de estudio; la asistencia se registra solo en los primeros 15 minutos y con ella llega el enlace de la siguiente sesión (sesión 2, 2:00:35).
 
 | Fecha | Día | Bloque | Semana |
 |---|---|---|---|
 | Jue 3-dic | 2 h | Revisar el arnés QA de semana-00 ya armado, correr `scripts/verificar-reto.sh criguex`, copiar evidencia a `kubecafe-qa/evidencias/semana-00/`, abrir PR y enviar bitácora semana-00. **Cierra Semana 00.** | 00 |
-| Vie 4-dic | 2 h | Ver Sesión 3 (Arquitectura, 2:12:56, a 1.25x apoyado en la guía de estudio de sesiones 1-2 ya preparada) + leer README semana-01. Revisar si hay sesión en vivo hoy. | 01 |
+| Vie 4-dic | 2 h | Ver Sesión 3 (Arquitectura, 2:12:56, a 1.25x apoyado en la guía de estudio de sesiones 1-2 ya preparada) + leer README semana-01. | 01 |
 | Sáb 5-dic | 4 h | Ver Sesión 4 (Laboratorio de Pods, 2:05:36). Correr los 7 ejemplos. Resolver los 4 retos con evidencia QA (positivo/negativo/mutante + logs `kubectl describe/logs/events`). Bitácora semana-01. **Cierra Semana 01.** | 01 |
 | Dom 6-dic | — | Descanso | — |
 | Lun 7-dic | 2 h | Ver Sesión 5 (Deployments, 2:04:03, 1.25x) + leer README semana-02 + correr 2-3 ejemplos. | 02 |
 | Mar 8-dic | 2 h | Ver Sesión 6 (laboratorio Deployments) + terminar ejemplos + empezar retos 01-02. | 02 |
-| Mié 9-dic | 2 h | Terminar retos 03-04 + bitácora semana-02. **Cierra Semana 02.** Revisar si hay sesión en vivo hoy (patrón miércoles). | 02 |
+| Mié 9-dic | 2 h | Terminar retos 03-04 + bitácora semana-02. **Cierra Semana 02.**  | 02 |
 | Jue 10-dic | 2 h | Ver Sesión 7 (apertura de KubeCafé al público / Services, 2:03:41, 1.25x) + leer README semana-03 + ejemplos 01-04. | 03 |
-| Vie 11-dic | 2 h | Ver Sesión 8 (laboratorio Gateway, 2:12:42) + ejemplos 05-07 y 10a/10b (se dejan 08/09, son el AI Gateway con Ollama, opcional) + empezar retos 01-02. Revisar sesión en vivo. | 03 |
+| Vie 11-dic | 2 h | Ver Sesión 8 (laboratorio Gateway, 2:12:42) + ejemplos 05-07 y 10a/10b (se dejan 08/09, son el AI Gateway con Ollama, opcional) + empezar retos 01-02. | 03 |
 | Sáb 12-dic | 4 h | Retos 03-04 con evidencia QA + bitácora semana-03. **Cierra Semana 03.** | 03 |
 | Dom 13-dic | — | Descanso | — |
 | Lun 14-dic | 2 h | Ver Sesión 9 (ConfigMaps/Secrets, 1:57:47, 1.25x) + ejemplos 01-04 de semana-04. | 04 |
@@ -78,7 +78,7 @@ Si Cloud Native Medellín confirma una fecha de cierre o evento final antes del 
 
 2. **No hay fecha de cierre, certificado ni evento final publicado.** Revisé README, FAQ (`recursos/faq.md`), `CONTRIBUTING.md`, Discussions (deshabilitadas: `has_discussions: false`) e issues (búsqueda por "certificado", "cronograma", "horario", "fecha" sin resultados) y las descripciones de los últimos 4 videos: ninguno menciona un cierre, certificado o evento de graduación. Toda mención de "certificado" en el repo es sobre certificados TLS, no del curso. Esto es una ausencia real de dato, no una omisión mía.
 
-3. **Cadencia inferida, no confirmada oficialmente.** Las 11 sesiones grabadas caen en: mié 28-oct, mié 4-nov (x2 el mismo día), vie 6-nov, jue 12-nov, vie 13-nov, mié 18-nov, vie 20-nov, mié 25-nov, vie 27-nov, mié 2-dic. Patrón: ~2 sesiones por semana, casi siempre miércoles + viernes (con una excepción jueves), aproximadamente 1 módulo completo (teoría + laboratorio) cada 2 sesiones. Con ese ritmo, Semana 06 (Helm) tomaría 2 sesiones más (~viernes 4-dic y miércoles 9-dic, sin confirmar), lo que ubicaría el fin de las clases en vivo alrededor del 9-11 de diciembre — dato **estimado por patrón, no confirmado por ningún anuncio**.
+3. **Cadencia (corregida por el coordinador el 2-dic).** El instructor fija las sesiones **martes y jueves de 6 a 8 p.m.** (sesión 1, transcripción línea 2997: "nos vemos martes y jueves de 6 a 8 p.m."). Las fechas de subida a YouTube (miércoles y viernes) van un día después de la sesión. La sesión 11 fue el martes 1-dic; la próxima en vivo es el **jueves 3-dic**. El análisis original por fechas de subida decía "miércoles y viernes": quedó descartado.
 
 4. **Ollama/IA local es siempre opcional, nunca entra en el puntaje.** Aparece en ejemplos de semana-00 (`06-ia-local-ollama`), semana-01 (`06-pod-inferencia-ia-ollama.yaml`) y semana-03 (`08-gateway-ia-ollama-modelos.yaml`, y `09-bonus-...` explícitamente marcado "Bonus"). Ninguno de los `CHALLENGE_VALIDATORS` de `scripts/generar-asistentes.js` depende de Ollama: no suma XP, se puede posponer sin riesgo para el ranking. **Trivy** aparece como buena práctica recomendada en semana-00 (`recursos/guia-trivy-seguridad.md`) pero tampoco es parte de ningún validador. **Hadolint y kubeconform no se mencionan en ningún archivo del repositorio** (`git grep` sin resultados): no son requisito de este curso, pueden haberse mezclado con otro contexto.
 
