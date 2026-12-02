@@ -1,0 +1,24 @@
+# Aprende: Kubernetes en lenguaje sencillo
+
+Dos documentos que cuentan, en español de Colombia y sin tecnicismos sin explicar, todo el curso **"De Cero a Capitán en Kubernetes"** (Cloud Native Medellín) y el trabajo de calidad que se le hizo encima en este repositorio: los misterios resueltos semana por semana, cómo se probó cada cosa como un detective de calidad, y qué más se hizo (el robot calificador corregido, la revisión de seguridad, las figuras 3D y los dos laboratorios).
+
+## Los dos documentos
+
+- **[kubernetes-para-jovenes.md](kubernetes-para-jovenes.md)** — el documento principal. Es un artículo narrativo completo, pensado para leer de un tirón o por partes, con la analogía de una cafetería (KubeCafé) de principio a fin. Sirve como material de referencia del repo: para repasar, para explicarle esto a alguien más, o para releer antes de seguir con la semana 06.
+- **[guion-video.md](guion-video.md)** — la misma historia, pero en forma de conversación entre dos voces, **Profe** y **Aprendiz**, dividida en bloques cortos (30 a 60 segundos hablados cada uno). Está pensado para convertirse en audio o video, no para leer como artículo.
+
+## Cómo usarlos en NotebookLM
+
+1. Entra a [notebooklm.google.com](https://notebooklm.google.com) y crea un cuaderno nuevo (o usa uno que ya tengas de este proyecto).
+2. Para un **video o pódcast conversado** (dos voces, tipo entrevista): sube `guion-video.md` como fuente. Es el que mejor le va a la generación de audio/video de NotebookLM, porque ya viene dividido en turnos cortos de pregunta y respuesta.
+3. Para un **resumen más completo, un informe, o preguntas de repaso**: sube también `kubernetes-para-jovenes.md`. Le da a NotebookLM todo el detalle de cada semana y cada misterio, por si la conversación necesita apoyarse en algo más completo.
+4. Puedes subir los dos archivos al mismo cuaderno sin problema: NotebookLM los combina como fuentes de un mismo tema.
+5. Dentro del cuaderno, usa la opción de generar **Audio Overview** (o la opción de video, si está disponible) y, si te pide elegir un enfoque, pide algo "ameno, para explicarle esto a un estudiante nuevo, con dos voces que preguntan y responden".
+
+Ninguno de los dos documentos toca ningún clúster ni ninguna máquina: son solo texto, escrito a partir de lo que ya está documentado en este repositorio (guías, hallazgos, informe del validador y plan de estudio).
+
+## Aprende en video (NotebookLM)
+
+Cuando se genere el video/pódcast en NotebookLM a partir de estos documentos, el enlace para verlo irá aquí:
+
+- Aprende en video: _(pendiente de generar en NotebookLM)_
