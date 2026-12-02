@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-04/04-volumen-mountpath-roto/pod.yaml: '- name: volumen-bodega' -> '        - name: datos-kubecafe'
+The Pod "pod-volumen-reto-04" is invalid: spec.containers[0].volumeMounts[0].name: Not found: "datos-kubecafe"
+exit apply: 1
+Error from server (NotFound): pods "pod-volumen-reto-04" not found

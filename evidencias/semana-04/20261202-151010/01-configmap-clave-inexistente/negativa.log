@@ -1,0 +1,5 @@
+configmap/menu-precios-cfg created
+pod/barista-reto-01 created
+NAME              READY   STATUS                       RESTARTS   AGE   IP            NODE              NOMINATED NODE   READINESS GATES
+barista-reto-01   0/1     CreateContainerConfigError   0          5s    10.244.1.68   kubecafe-worker   <none>           <none>
+status.phase='Pending' waiting.reason='CreateContainerConfigError'

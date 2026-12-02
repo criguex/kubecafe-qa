@@ -1,0 +1,33 @@
+# 💥 Reto 01: ConfigMap con clave inexistente (CreateContainerConfigError)
+# Objetivo: El Pod falla al iniciar porque intenta leer una clave que no existe en el ConfigMap.
+# Pista: Usa `kubectl describe pod barista-reto-01` para ver qué clave falta.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: menu-precios-cfg
+data:
+  PRECIO_TINTO: "3500"
+  MONEDA: "COP"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: barista-reto-01
+spec:
+  containers:
+    - name: barista
+      image: busybox:1.36
+      command: ["sh", "-c", "echo Precio: $PRECIO_CAFE && sleep 3600"]
+      env:
+        - name: PRECIO_CAFE
+          valueFrom:
+            configMapKeyRef:
+              name: menu-precios-cfg
+              # FALLO ORIGINAL: key: PRECIO_ESPRESSO no existe en menu-precios-cfg (solo
+              # existen PRECIO_TINTO y MONEDA) -> CreateContainerConfigError.
+              # DESCUBIERTO CON: kubectl describe pod barista-reto-01 (Events: Error:
+              # configmap "menu-precios-cfg" key "PRECIO_ESPRESSO" not found) y
+              # kubectl get cm menu-precios-cfg -o yaml (lista las claves reales).
+              # AJUSTE: apuntar a una clave que SI existe en el ConfigMap (PRECIO_TINTO).
+              key: PRECIO_TINTO

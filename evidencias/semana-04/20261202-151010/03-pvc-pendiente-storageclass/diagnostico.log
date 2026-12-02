@@ -1,0 +1,20 @@
+--- kubectl describe pvc bodega-reto-03-pvc ---
+Name:          bodega-reto-03-pvc
+Namespace:     kcqa-s04-r03-pvc
+StorageClass:  ssd-ultra-inexistente
+Status:        Pending
+Volume:        
+Labels:        <none>
+Annotations:   <none>
+Finalizers:    [kubernetes.io/pvc-protection]
+Capacity:      
+Access Modes:  
+VolumeMode:    Filesystem
+Used By:       <none>
+Events:
+  Type     Reason              Age              From                         Message
+  ----     ------              ----             ----                         -------
+  Warning  ProvisioningFailed  1s (x2 over 8s)  persistentvolume-controller  storageclass.storage.k8s.io "ssd-ultra-inexistente" not found
+--- kubectl get storageclass ---
+NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  115m

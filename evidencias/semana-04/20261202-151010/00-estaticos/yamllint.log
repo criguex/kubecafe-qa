@@ -1,0 +1,10 @@
+--- aportes-comunidad/soluciones-retos/criguex/semana-04/01-configmap-clave-inexistente.yaml ---
+exit=0
+--- aportes-comunidad/soluciones-retos/criguex/semana-04/02-secret-base64-roto.yaml ---
+exit=0
+--- aportes-comunidad/soluciones-retos/criguex/semana-04/03-pvc-pendiente-storageclass.yaml ---
+exit=0
+--- aportes-comunidad/soluciones-retos/criguex/semana-04/04-volumen-mountpath-roto.yaml ---
+exit=0
+--- aportes-comunidad/soluciones-retos/criguex/semana-04/05-configmap-volumen-roto.yaml ---
+exit=0

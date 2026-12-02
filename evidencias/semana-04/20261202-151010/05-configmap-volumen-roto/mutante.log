@@ -1,0 +1,6 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-04/05-configmap-volumen-roto/pod.yaml: '- key: pagina.html' -> '          - key: menu.html'
+configmap/menu-html-reto-05 created
+pod/web-reto-05 created
+NAME          READY   STATUS              RESTARTS   AGE   IP       NODE              NOMINATED NODE   READINESS GATES
+web-reto-05   0/1     ContainerCreating   0          9s    <none>   kubecafe-worker   <none>           <none>
+status.phase mutante='Pending'

@@ -1,0 +1,6 @@
+configmap/menu-precios-cfg created
+pod/barista-reto-01 created
+pod/barista-reto-01 condition met
+NAME              READY   STATUS    RESTARTS   AGE   IP            NODE              NOMINATED NODE   READINESS GATES
+barista-reto-01   1/1     Running   0          6s    10.244.1.51   kubecafe-worker   <none>           <none>
+status.phase='Running' restartCount=0 ; kubectl exec -- echo $PRECIO_CAFE -> '3500'

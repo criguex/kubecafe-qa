@@ -1,0 +1,5 @@
+configmap/menu-html-reto-05 created
+pod/web-reto-05 created
+NAME          READY   STATUS              RESTARTS   AGE   IP       NODE              NOMINATED NODE   READINESS GATES
+web-reto-05   0/1     ContainerCreating   0          11s   <none>   kubecafe-worker   <none>           <none>
+status.phase='Pending' waiting.reason='ContainerCreating'

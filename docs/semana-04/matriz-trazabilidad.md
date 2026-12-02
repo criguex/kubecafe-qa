@@ -1,0 +1,37 @@
+# Matriz de trazabilidad - Semana 04 (ConfigMaps, Secrets, Volumes y PV/PVC) - criguex
+
+Generado automaticamente por `qa/semana-04/run.sh` en la corrida `20261202-151010`.
+Evidencia completa de esta corrida: `evidencias/semana-04/20261202-151010/`
+
+| REQ-ID | Reto | Caso | Comando | Esperado | Obtenido | Evidencia | Estado |
+|---|---|---|---|---|---|---|---|
+| Validador del bot (generar-asistentes.js) debe reportar 5/5 en semana-04 | validador-oficial | oficial | `bash scripts/verificar-reto.sh criguex semana-04 && node evaluateUserProgress + test-validadores.js` | exit 0 en los 3 (5/5) | verif=0 eval=0 smoke=0 | `evidencias/semana-04/20261202-151010/{validador-oficial.log,evaluateUserProgress.log,test-validadores.log}` | PASA |
+| Los 5 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml | estaticos | dry-run+yamllint | `kubectl apply --dry-run=server -f <archivo>; yamllint -c .yamllint.yml <archivo>` | exit 0 en todos | ver logs (ok=1) | `evidencias/semana-04/20261202-151010/00-estaticos/{dry-run-server.log,yamllint.log}` | PASA |
+| REQ-01 | 01-configmap-clave-inexistente | negativa | `kubectl apply -f 01-configmap-clave-inexistente.yaml (original) -n kcqa-s04-r01-configmap; sleep 6; kubectl get pod -o jsonpath status.phase` | NO CUMPLE (CreateContainerConfigError: la clave PRECIO_ESPRESSO no existe en el ConfigMap) | NO CUMPLE (phase='Pending' reason='CreateContainerConfigError') | `evidencias/semana-04/20261202-151010/01-configmap-clave-inexistente/negativa.log` | PASA |
+| REQ-01 | 01-configmap-clave-inexistente | positiva | `kubectl apply -f 01-configmap-clave-inexistente.yaml (criguex) -n kcqa-s04-r01-configmap; kubectl exec barista-reto-01 -- sh -c 'echo $PRECIO_CAFE'` | CUMPLE (Running, 0 restarts, PRECIO_CAFE=3500) | CUMPLE (phase='Running' restarts=0 valor='3500') | `evidencias/semana-04/20261202-151010/01-configmap-clave-inexistente/positiva.log` | PASA |
+| REQ-01 | 01-configmap-clave-inexistente | mutante | `revertir key a PRECIO_ESPRESSO en copia temporal (mutate_line.py); kubectl apply; kubectl get pod -o jsonpath status.phase` | NO CUMPLE (mutante debe quedar MUERTO/detectado: CreateContainerConfigError de nuevo) | NO CUMPLE (phase='Pending') | `evidencias/semana-04/20261202-151010/01-configmap-clave-inexistente/mutante.log` | PASA |
+| REQ-02 | 02-secret-base64-roto | negativa | `kubectl apply -f 02-secret-base64-roto.yaml (original) -n kcqa-s04-r02-secret; sleep 6; kubectl get pod -o jsonpath status.phase` | NO CUMPLE (CreateContainerConfigError: Secret secreto-inexistente no existe) | NO CUMPLE (phase='Pending' reason='CreateContainerConfigError') | `evidencias/semana-04/20261202-151010/02-secret-base64-roto/negativa.log` | PASA |
+| REQ-02 | 02-secret-base64-roto | positiva | `kubectl apply -f 02-secret-base64-roto.yaml (criguex) -n kcqa-s04-r02-secret; kubectl exec caja-reto-02 -- sh -c 'echo $TOKEN'` | CUMPLE (Running, 0 restarts, TOKEN=kubecafe-super-token-2026) | CUMPLE (phase='Running' restarts=0 valor='kubecafe-super-token-2026') | `evidencias/semana-04/20261202-151010/02-secret-base64-roto/positiva.log` | PASA |
+| REQ-02 | 02-secret-base64-roto | mutante | `revertir key a TOKEN_SECRETO en copia temporal (mutate_line.py); kubectl apply; kubectl get pod -o jsonpath status.phase` | NO CUMPLE (mutante debe quedar MUERTO/detectado: CreateContainerConfigError de nuevo) | NO CUMPLE (phase='Pending') | `evidencias/semana-04/20261202-151010/02-secret-base64-roto/mutante.log` | PASA |
+| REQ-03 | 03-pvc-pendiente-storageclass | negativa | `kubectl apply -f 03-pvc-pendiente-storageclass.yaml (original) -n kcqa-s04-r03-pvc; sleep 8; kubectl get pvc -o jsonpath status.phase` | NO CUMPLE (Pending: StorageClass ssd-ultra-inexistente no existe y/o 50Gi no cabe en el PV de 1Gi) | NO CUMPLE (phase='Pending') | `evidencias/semana-04/20261202-151010/03-pvc-pendiente-storageclass/negativa.log` | PASA |
+| REQ-03 | 03-pvc-pendiente-storageclass | positiva | `kubectl apply -f 03-pvc-pendiente-storageclass.yaml (criguex) -n kcqa-s04-r03-pvc; sleep 8; kubectl get pvc -o jsonpath status.phase` | CUMPLE (Bound) | CUMPLE (phase='Bound') | `evidencias/semana-04/20261202-151010/03-pvc-pendiente-storageclass/positiva.log` | PASA |
+| REQ-03 | 03-pvc-pendiente-storageclass | mutante | `revertir storageClassName del PVC a ssd-ultra-inexistente en copia temporal (mutate_service_selector.py con marcador); kubectl apply; kubectl get pvc -o jsonpath status.phase` | NO CUMPLE (mutante debe quedar MUERTO/detectado: Pending de nuevo) | NO CUMPLE (phase='Pending') | `evidencias/semana-04/20261202-151010/03-pvc-pendiente-storageclass/mutante.log` | PASA |
+| REQ-04 | 04-volumen-mountpath-roto | negativa | `kubectl apply -f 04-volumen-mountpath-roto.yaml (original) -n kcqa-s04-r04-volumen` | NO CUMPLE (el API Server rechaza el Pod: volumeMounts[0].name 'datos-kubecafe' no existe en volumes) | NO CUMPLE (exit=1) | `evidencias/semana-04/20261202-151010/04-volumen-mountpath-roto/negativa.log` | PASA |
+| REQ-04 | 04-volumen-mountpath-roto | positiva | `kubectl apply -f 04-volumen-mountpath-roto.yaml (criguex) -n kcqa-s04-r04-volumen; kubectl exec pod-volumen-reto-04 -- ls -la /datos` | CUMPLE (apply aceptado, Running, 0 restarts, /datos montado) | CUMPLE (exit=0 phase='Running' restarts=0) | `evidencias/semana-04/20261202-151010/04-volumen-mountpath-roto/positiva.log` | PASA |
+| REQ-04 | 04-volumen-mountpath-roto | mutante | `revertir volumeMounts[0].name a datos-kubecafe en copia temporal (mutate_line.py, primera coincidencia); kubectl apply` | NO CUMPLE (mutante debe quedar MUERTO/detectado: rechazo del API Server de nuevo) | NO CUMPLE (exit=1) | `evidencias/semana-04/20261202-151010/04-volumen-mountpath-roto/mutante.log` | PASA |
+| REQ-05 | 05-configmap-volumen-roto | negativa | `kubectl apply -f 05-configmap-volumen-roto.yaml (original) -n kcqa-s04-r05-configmap-vol; sleep 10; kubectl get pod -o jsonpath status.phase` | NO CUMPLE (ContainerCreating indefinido: items[].key 'menu.html' no existe en el ConfigMap) | NO CUMPLE (phase='Pending' reason='ContainerCreating') | `evidencias/semana-04/20261202-151010/05-configmap-volumen-roto/negativa.log` | PASA |
+| REQ-05 | 05-configmap-volumen-roto | positiva | `kubectl apply -f 05-configmap-volumen-roto.yaml (criguex) -n kcqa-s04-r05-configmap-vol; curl desde Pod cliente a http://<podIP>/; kubectl exec cat index.html` | CUMPLE (Running, 0 restarts, curl 200, contenido de pagina.html visible) | CUMPLE (phase='Running' restarts=0 http_code=200) | `evidencias/semana-04/20261202-151010/05-configmap-volumen-roto/positiva.log` | PASA |
+| REQ-05 | 05-configmap-volumen-roto | mutante | `revertir items[0].key a menu.html en copia temporal (mutate_line.py); kubectl apply; kubectl get pod -o jsonpath status.phase` | NO CUMPLE (mutante debe quedar MUERTO/detectado: ContainerCreating indefinido de nuevo) | NO CUMPLE (phase='Pending') | `evidencias/semana-04/20261202-151010/05-configmap-volumen-roto/mutante.log` | PASA |
+
+## Resumen
+
+- Pasadas: **17**
+- Falladas: **0**
+- Informativas: **0**
+- Total de casos: 17
+
+Una fila `negativa` en PASA significa que la prueba detecto correctamente que el reto 
+ORIGINAL no cumple el comportamiento esperado (CreateContainerConfigError, PVC Pending, 
+rechazo del API Server, o ContainerCreating indefinido segun el reto). Una fila `mutante` 
+en PASA significa que el mutante quedo MUERTO (detectado). Una fila en FALLA es una alarma real.
+

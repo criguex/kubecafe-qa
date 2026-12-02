@@ -1,0 +1,14 @@
+configmap/menu-precios-cfg created (server dry run)
+pod/barista-reto-01 created (server dry run)
+exit(01-configmap-clave-inexistente.yaml)=0
+secret/credenciales-kubecafe created (server dry run)
+pod/caja-reto-02 created (server dry run)
+exit(02-secret-base64-roto.yaml)=0
+persistentvolume/bodega-reto-03-pv created (server dry run)
+persistentvolumeclaim/bodega-reto-03-pvc created (server dry run)
+exit(03-pvc-pendiente-storageclass.yaml)=0
+pod/pod-volumen-reto-04 created (server dry run)
+exit(04-volumen-mountpath-roto.yaml)=0
+configmap/menu-html-reto-05 created (server dry run)
+pod/web-reto-05 created (server dry run)
+exit(05-configmap-volumen-roto.yaml)=0

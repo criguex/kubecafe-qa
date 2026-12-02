@@ -1,0 +1,3 @@
+The Pod "pod-volumen-reto-04" is invalid: spec.containers[0].volumeMounts[0].name: Not found: "datos-kubecafe"
+exit apply: 1
+Error from server (NotFound): pods "pod-volumen-reto-04" not found

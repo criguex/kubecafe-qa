@@ -1,0 +1,54 @@
+--- kubectl describe pod web-reto-05 ---
+Name:             web-reto-05
+Namespace:        kcqa-s04-r05-configmap-vol
+Priority:         0
+Service Account:  default
+Node:             kubecafe-worker/172.20.0.4
+Start Time:       Wed, 02 Dec 2026 15:15:05 -0500
+Labels:           <none>
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Containers:
+  nginx:
+    Container ID:   
+    Image:          nginx:alpine
+    Image ID:       
+    Port:           80/TCP
+    Host Port:      0/TCP
+    State:          Waiting
+      Reason:       ContainerCreating
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /usr/share/nginx/html from html-vol (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dgh5z (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  html-vol:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      menu-html-reto-05
+    Optional:  false
+  kube-api-access-dgh5z:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason       Age               From               Message
+  ----     ------       ----              ----               -------
+  Normal   Scheduled    12s               default-scheduler  Successfully assigned kcqa-s04-r05-configmap-vol/web-reto-05 to kubecafe-worker
+  Warning  FailedMount  4s (x5 over 11s)  kubelet            MountVolume.SetUp failed for volume "html-vol" : configmap references non-existent config key: menu.html

@@ -1,0 +1,9 @@
+pod/pod-volumen-reto-04 created
+pod/pod-volumen-reto-04 condition met
+NAME                  READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+pod-volumen-reto-04   1/1     Running   0          7s    10.244.1.208   kubecafe-worker   <none>           <none>
+exit apply=0 status.phase='Running' restartCount=0
+kubectl exec -- ls -la /datos ->
+total 8
+drwxrwxrwx    2 root     root          4096 Dec  2 20:14 .
+drwxr-xr-x    1 root     root          4096 Dec  2 20:14 ..

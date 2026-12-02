@@ -1,0 +1,26 @@
+# 💥 Reto 04: volumeMounts no coincide con volumes
+# Objetivo: Al aplicar el Pod, el API Server lo rechaza porque el nombre del volumeMount no existe en volumes.
+# Pista: Compara `spec.containers[0].volumeMounts[0].name` con `spec.volumes[0].name`.
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-volumen-reto-04
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "ls -la /datos && sleep 3600"]
+      volumeMounts:
+        # FALLO ORIGINAL: name: datos-kubecafe no coincide con ningun volumen declarado en
+        # spec.volumes (el volumen real se llama volumen-bodega) -> el API Server rechaza el
+        # Pod completo (error de validacion de esquema, el objeto nunca se crea).
+        # DESCUBIERTO CON: kubectl apply -f 04-volumen-mountpath-roto.yaml (el propio apply
+        # devuelve: Pod "pod-volumen-reto-04" is invalid: spec.containers[0].volumeMounts[0]
+        # .name: Not found: "datos-kubecafe").
+        # AJUSTE: usar el mismo nombre que spec.volumes[0].name (volumen-bodega).
+        - name: volumen-bodega
+          mountPath: /datos
+  volumes:
+    - name: volumen-bodega
+      emptyDir: {}

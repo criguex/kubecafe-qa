@@ -12,7 +12,7 @@ Laboratorio de calidad sobre el workshop [De Cero a Capitán en Kubernetes](http
 | 01 | Arquitectura y Pods | 4/4 | 18 PASA, 0 FALLA | [PR #179](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/179) |
 | 02 | Deployments | 4/4 | verificado en vivo | [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180) |
 | 03 | Services y Gateway API | 4/4 | 14 PASA, 0 FALLA | [PR #183](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/183) |
-| 04 | Configuración y almacenamiento | 0/5 | pendiente | |
+| 04 | Configuración y almacenamiento | 5/5 | 17 PASA, 0 FALLA | [PR #184](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/184) |
 | 05 | Salud, recursos y RBAC | 0/4 | pendiente | |
 | 06 | Helm | 0/6 | pendiente | |
 

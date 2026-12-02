@@ -1,0 +1,9 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-04/03-pvc-pendiente-storageclass/pv-pvc.yaml: tras 'name: bodega-reto-03-pvc' -> 'storageClassName: manual' => '  storageClassName: ssd-ultra-inexistente'
+persistentvolume/bodega-reto-03-pv created
+persistentvolumeclaim/bodega-reto-03-pvc created
+NAME                                 CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS      CLAIM   STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE   VOLUMEMODE
+persistentvolume/bodega-reto-03-pv   1Gi        RWO            Retain           Available           manual         <unset>                          8s    Filesystem
+
+NAME                                       STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS            VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/bodega-reto-03-pvc   Pending                                      ssd-ultra-inexistente   <unset>                 8s    Filesystem
+pvc.status.phase mutante='Pending'

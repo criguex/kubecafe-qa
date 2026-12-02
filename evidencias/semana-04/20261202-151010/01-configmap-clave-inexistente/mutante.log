@@ -1,0 +1,6 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-04/01-configmap-clave-inexistente/pod.yaml: 'key: PRECIO_TINTO' -> '              key: PRECIO_ESPRESSO'
+configmap/menu-precios-cfg created
+pod/barista-reto-01 created
+NAME              READY   STATUS                       RESTARTS   AGE   IP            NODE              NOMINATED NODE   READINESS GATES
+barista-reto-01   0/1     CreateContainerConfigError   0          6s    10.244.1.17   kubecafe-worker   <none>           <none>
+status.phase mutante='Pending'

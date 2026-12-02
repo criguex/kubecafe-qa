@@ -1,0 +1,7 @@
+secret/credenciales-kubecafe created
+pod/caja-reto-02 created
+NAME           READY   STATUS                       RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+caja-reto-02   0/1     CreateContainerConfigError   0          6s    10.244.1.205   kubecafe-worker   <none>           <none>
+NAME                    TYPE     DATA   AGE
+credenciales-kubecafe   Opaque   1      6s
+status.phase='Pending' waiting.reason='CreateContainerConfigError'

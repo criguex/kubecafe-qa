@@ -1,0 +1,7 @@
+secret/credenciales-kubecafe created
+pod/caja-reto-02 created
+pod/caja-reto-02 condition met
+NAME           READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+caja-reto-02   1/1     Running   0          7s    10.244.1.100   kubecafe-worker   <none>           <none>
+status.phase='Running' restartCount=0 ; kubectl exec -- echo $TOKEN -> 'kubecafe-super-token-2026'
+secret.data.API_TOKEN (base64)='a3ViZWNhZmUtc3VwZXItdG9rZW4tMjAyNg==' ; decodificado='kubecafe-super-token-2026' (evidencia de que stringData SI produjo base64 valido, ver hallazgos.md)

@@ -1,0 +1,36 @@
+# 💥 Reto 03: PersistentVolumeClaim atascado en Pending
+# Objetivo: El PVC nunca pasa a Bound porque su StorageClass y capacidad no coinciden con el PV.
+# Pista: Usa `kubectl get pv,pvc` y `kubectl describe pvc bodega-reto-03-pvc`.
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: bodega-reto-03-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  hostPath:
+    path: /tmp/reto-03-bodega
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bodega-reto-03-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # FALLO ORIGINAL: storageClassName: ssd-ultra-inexistente (ninguna StorageClass con ese
+  # nombre existe en el cluster) y requests.storage: 50Gi (el unico PV manual disponible
+  # ofrece 1Gi). Cualquiera de los dos deja el PVC en Pending para siempre.
+  # DESCUBIERTO CON: kubectl get pvc bodega-reto-03-pvc (STATUS Pending) y kubectl describe
+  # pvc bodega-reto-03-pvc (Events: failed to provision/bind volume). kubectl get
+  # storageclass confirma que solo existen "standard" (local-path) y "manual".
+  # AJUSTE: usar la StorageClass real "manual" (la misma del PV estatico) y pedir una
+  # capacidad que SI quepa en el PV (1Gi).
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 1Gi

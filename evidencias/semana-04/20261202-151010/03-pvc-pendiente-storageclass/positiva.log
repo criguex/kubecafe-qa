@@ -1,0 +1,8 @@
+persistentvolume/bodega-reto-03-pv created
+persistentvolumeclaim/bodega-reto-03-pvc created
+NAME                                 CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                                 STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE   VOLUMEMODE
+persistentvolume/bodega-reto-03-pv   1Gi        RWO            Retain           Bound    kcqa-s04-r03-pvc/bodega-reto-03-pvc   manual         <unset>                          8s    Filesystem
+
+NAME                                       STATUS   VOLUME              CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/bodega-reto-03-pvc   Bound    bodega-reto-03-pv   1Gi        RWO            manual         <unset>                 8s    Filesystem
+pvc.status.phase corregido='Bound'
