@@ -43,6 +43,14 @@ Figura navegable: una máquina por etapa, del `docker build` al `curl` que respo
 
 ![Por dentro: el scheduler elige nodo y el kubelet corre las probes](docs/gifs/salas-por-dentro.gif)
 
+## Diagnóstico de fallos en 3D
+
+Segunda figura navegable, centrada en el troubleshooting: siete estaciones, una por cada estado de fallo real del curso (ImagePullBackOff, CrashLoopBackOff, Pending, CreateContainerConfigError, Service sin Endpoints, OOMKilled, y el probe/securityContext). Cada máquina muestra cómo se diagnostica y se repara, con el comando exacto. Abre [docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html](docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html).
+
+![Recorrido del diagnóstico](docs/gifs/diagnostico-recorrido.gif)
+
+![Flujo completo con los puntos de control de diagnóstico](docs/gifs/diagnostico-flujo-completo.gif)
+
 Las fuentes de cada dato están en `docs/3d/de-docker-a-kubernetes/datos.js` y en [docs/3d/README.md](docs/3d/README.md). Lo que es ilustrativo (nombres de Pod, hashes, IPs) está marcado en la figura.
 
 ## Hallazgos
