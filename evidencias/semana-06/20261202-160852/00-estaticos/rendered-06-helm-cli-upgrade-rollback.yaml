@@ -1,0 +1,21 @@
+---
+# Source: reto-06-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcqa-s06-reto-06
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-06-web
+  template:
+    metadata:
+      labels:
+        app: reto-06-web
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - containerPort: 80

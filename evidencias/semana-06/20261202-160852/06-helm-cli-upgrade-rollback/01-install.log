@@ -1,0 +1,7 @@
+NAME: kcqa-s06-r06
+LAST DEPLOYED: Wed Dec  2 16:17:17 2026
+NAMESPACE: kcqa-s06-r06
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+tras install: phase=Running ready=true

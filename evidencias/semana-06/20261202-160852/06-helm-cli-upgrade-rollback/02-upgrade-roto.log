@@ -1,0 +1,12 @@
+Release "kcqa-s06-r06" has been upgraded. Happy Helming!
+NAME: kcqa-s06-r06
+LAST DEPLOYED: Wed Dec  2 16:17:23 2026
+NAMESPACE: kcqa-s06-r06
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+NAME                                    READY   STATUS         RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+kcqa-s06-r06-reto-06-696984fd68-5lwjb   1/1     Running        0          14s   10.244.1.57    kubecafe-worker    <none>           <none>
+kcqa-s06-r06-reto-06-696984fd68-xk8s8   1/1     Running        0          8s    10.244.2.194   kubecafe-worker2   <none>           <none>
+kcqa-s06-r06-reto-06-7dcbc9dbd7-hngxj   0/1     ErrImagePull   0          8s    10.244.1.38    kubecafe-worker    <none>           <none>
+waiting.reason (cualquier pod/contenedor)=ErrImagePull

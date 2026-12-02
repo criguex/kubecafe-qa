@@ -1,0 +1,1 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/s06-04-service-port-mismatch-mutante/templates/service.yaml: 'app: reto-04-web' -> '    app: reto-04-equivocado'

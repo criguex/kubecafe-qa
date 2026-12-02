@@ -1,0 +1,332 @@
+[
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "negativa",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart",
+    "comando": "helm lint /root/k8s/Fundamentos-Kubernetes/semana-06-helm/2.reto-roto/01-chart-metadata-roto",
+    "esperado": "NO CUMPLE (helm lint debe rechazar apiVersion v1 + type: application)",
+    "obtenido": "NO CUMPLE (lint falla, como se espera del original roto)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/01-chart-metadata-roto/negativa-lint.log"
+  },
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "positiva-lint",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart",
+    "comando": "helm lint /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto",
+    "esperado": "CUMPLE (helm lint sin errores)",
+    "obtenido": "CUMPLE",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/01-chart-metadata-roto/positiva-lint.log"
+  },
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "positiva-live",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart (en vivo)",
+    "comando": "helm install kcqa-s06-r01 /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto -n kcqa-s06-r01; kubectl get pods -l app=reto-01",
+    "esperado": "CUMPLE (Pod Running/Ready, 0 restarts)",
+    "obtenido": "CUMPLE (Running, Ready, 0 restarts)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/01-chart-metadata-roto/positiva-install.log"
+  },
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "mutante",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart (mutante)",
+    "comando": "mutate_line.py Chart.yaml 'apiVersion: v2'->'apiVersion: v1'; helm lint",
+    "esperado": "NO CUMPLE (mutante MUERTO/detectado)",
+    "obtenido": "CUMPLE (mutante detectado: lint vuelve a fallar)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/01-chart-metadata-roto/{mutante-aplicar.log,mutante-lint.log}"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "negativa-lint",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template",
+    "comando": "helm lint /root/k8s/Fundamentos-Kubernetes/semana-06-helm/2.reto-roto/02-template-values-roto",
+    "esperado": "NO CUMPLE (nil pointer evaluating interface {}.tag)",
+    "obtenido": "NO CUMPLE (lint/template fallan por nil pointer en .Values.imagen.tag)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/02-template-values-roto/negativa-lint.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "negativa-live",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template (en vivo)",
+    "comando": "helm install kcqa-s06-r02 /root/k8s/Fundamentos-Kubernetes/semana-06-helm/2.reto-roto/02-template-values-roto -n kcqa-s06-r02",
+    "esperado": "NO CUMPLE (INSTALLATION FAILED: error de template)",
+    "obtenido": "NO CUMPLE (helm install falla en vivo, template invalido)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/02-template-values-roto/negativa-install.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "positiva-lint",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template",
+    "comando": "helm lint /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/02-template-values-roto",
+    "esperado": "CUMPLE (sin error de template)",
+    "obtenido": "CUMPLE",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/02-template-values-roto/positiva-lint.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "positiva-live",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template (en vivo)",
+    "comando": "helm install; kubectl get pods -o jsonpath image",
+    "esperado": "CUMPLE (Ready, imagen nginx:alpine)",
+    "obtenido": "CUMPLE (Running/Ready, imagen=nginx:alpine)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/02-template-values-roto/positiva-install.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "mutante",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template (mutante)",
+    "comando": "mutate_line.py deployment.yaml -> reintroduce .Values.imagen.tag; helm lint",
+    "esperado": "NO CUMPLE (mutante MUERTO)",
+    "obtenido": "CUMPLE (mutante detectado)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/02-template-values-roto/{mutante-aplicar.log,mutante-lint.log}"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "negativa",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido",
+    "comando": "helm template + yamllint + kubectl apply --dry-run=server sobre el original",
+    "esperado": "NO CUMPLE (helm template falla, o el YAML resultante es invalido/con campos desconocidos)",
+    "obtenido": "CUMPLE (helm template, yamllint o kubectl --dry-run=server detectan el YAML invalido)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/03-template-indentacion-nindent/{negativa-rendered.yaml,negativa-yamllint.log,negativa-dryrun.log}"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "negativa-live",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido (en vivo)",
+    "comando": "helm install kcqa-s06-r03 /root/k8s/Fundamentos-Kubernetes/semana-06-helm/2.reto-roto/03-template-indentacion-nindent -n kcqa-s06-r03",
+    "esperado": "NO CUMPLE (INSTALLATION FAILED: parse error en deployment.yaml)",
+    "obtenido": "NO CUMPLE (helm install falla en vivo, parse error)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/03-template-indentacion-nindent/negativa-install.log"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "positiva",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido",
+    "comando": "helm template + yamllint + kubectl apply --dry-run=server sobre el corregido",
+    "esperado": "CUMPLE (YAML valido y acepta el esquema)",
+    "obtenido": "CUMPLE",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/03-template-indentacion-nindent/{positiva-rendered.yaml,positiva-yamllint.log,positiva-dryrun.log}"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "positiva-live",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido (en vivo)",
+    "comando": "helm install; kubectl get pods -o jsonpath resources.requests.cpu",
+    "esperado": "CUMPLE (Ready, requests.cpu=25m)",
+    "obtenido": "CUMPLE (Ready, resources.requests.cpu=25m aplicado)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/03-template-indentacion-nindent/positiva-install.log"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "mutante",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido (mutante)",
+    "comando": "mutate_raw deployment.yaml -> quita nindent (sin comentario, ver nota); helm template + yamllint + kubectl apply --dry-run=server",
+    "esperado": "NO CUMPLE (mutante MUERTO: campos desconocidos / YAML invalido de nuevo)",
+    "obtenido": "CUMPLE (mutante detectado)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/03-template-indentacion-nindent/{mutante-aplicar.log,mutante-rendered.yaml,mutante-yamllint.log,mutante-dryrun.log}"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "negativa",
+    "req_id": "REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)",
+    "comando": "kubectl get endpoints; wget interno al Service",
+    "esperado": "NO CUMPLE (Endpoints vacios / curl falla)",
+    "obtenido": "NO CUMPLE (Endpoints vacios, selector no coincide con ningun Pod) (curl_rc=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/04-service-port-mismatch/negativa-install.log"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "positiva",
+    "req_id": "REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)",
+    "comando": "kubectl get endpoints; wget interno al Service",
+    "esperado": "CUMPLE (Endpoints no vacios, curl 200/contenido)",
+    "obtenido": "CUMPLE (Endpoints no vacios, curl exitoso) (curl_rc=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/04-service-port-mismatch/positiva-install.log"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "mutante",
+    "req_id": "REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx) (mutante)",
+    "comando": "mutate_line.py service.yaml -> reintroduce selector equivocado; kubectl get endpoints",
+    "esperado": "NO CUMPLE (mutante MUERTO: Endpoints vacios de nuevo)",
+    "obtenido": "CUMPLE (mutante detectado: Endpoints vuelven a quedar vacios)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/04-service-port-mismatch/{mutante-aplicar.log,mutante-install.log}"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "negativa",
+    "req_id": "REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release",
+    "comando": "helm install kcqa-s06-r05 .; helm test kcqa-s06-r05 --logs",
+    "esperado": "NO CUMPLE (helm test falla, Phase: Failed)",
+    "obtenido": "NO CUMPLE (helm test falla, Phase=Failed, puerto 9999 sin backend)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/05-helm-hook-test-roto/negativa-helmtest.log"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "positiva",
+    "req_id": "REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release",
+    "comando": "helm install kcqa-s06-r05 .; helm test kcqa-s06-r05 --logs",
+    "esperado": "CUMPLE (Phase: Succeeded)",
+    "obtenido": "CUMPLE (helm test OK, Phase: Succeeded)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/05-helm-hook-test-roto/positiva-helmtest.log"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "mutante",
+    "req_id": "REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release (mutante)",
+    "comando": "mutate_line.py test-connection.yaml -> reintroduce puerto 9999; helm test",
+    "esperado": "NO CUMPLE (mutante MUERTO: Phase: Failed de nuevo)",
+    "obtenido": "CUMPLE (mutante detectado: helm test vuelve a fallar)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/05-helm-hook-test-roto/{mutante-aplicar.log,mutante-install.log,mutante-helmtest.log}"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "01-install-v1",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release",
+    "comando": "helm install kcqa-s06-r06 /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/06-helm-cli-upgrade-rollback",
+    "esperado": "CUMPLE (Release instalado, Pod Ready)",
+    "obtenido": "CUMPLE (v1 Running/Ready)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/06-helm-cli-upgrade-rollback/01-install.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "02-negativa-upgrade",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release (negativa)",
+    "comando": "helm upgrade kcqa-s06-r06 . -f /root/k8s/Fundamentos-Kubernetes/semana-06-helm/2.reto-roto/06-helm-cli-upgrade-rollback/values-prod.yaml; kubectl get pods",
+    "esperado": "NO CUMPLE en runtime (ErrImagePull/ImagePullBackOff por tag version-fantasma-999)",
+    "obtenido": "CUMPLE (tag inexistente: ErrImagePull)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/06-helm-cli-upgrade-rollback/02-upgrade-roto.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "03-history",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release (auditoria)",
+    "comando": "helm history kcqa-s06-r06",
+    "esperado": ">=2 revisiones",
+    "obtenido": "revisiones=2",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/06-helm-cli-upgrade-rollback/03-history.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "04-rollback",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release (recuperacion)",
+    "comando": "helm rollback kcqa-s06-r06 1; kubectl get pods",
+    "esperado": "CUMPLE (Pod Ready, imagen nginx:alpine)",
+    "obtenido": "CUMPLE (rollback recupero imagen nginx:alpine, Pod Ready)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/06-helm-cli-upgrade-rollback/04-rollback.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "05-positiva-upgrade",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release (positiva)",
+    "comando": "helm upgrade kcqa-s06-r06 . -f /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/06-helm-cli-upgrade-rollback/values-prod.yaml; kubectl get deploy",
+    "esperado": "CUMPLE (readyReplicas=2)",
+    "obtenido": "CUMPLE (2/2 replicas Ready con values-prod.yaml corregido)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/06-helm-cli-upgrade-rollback/05-upgrade-corregido.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "06-mutante",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release (mutante)",
+    "comando": "mutate_line.py values-prod.yaml -> reintroduce tag roto; helm upgrade; kubectl get pods",
+    "esperado": "NO CUMPLE en runtime (mutante MUERTO: ImagePull error de nuevo)",
+    "obtenido": "CUMPLE (mutante detectado: ErrImagePull de nuevo)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/06-helm-cli-upgrade-rollback/{06-mutante-aplicar.log,06-mutante-upgrade.log}"
+  },
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "estaticos",
+    "req_id": "El chart corregido debe pasar helm lint, helm template, yamllint y kubectl apply --dry-run=server",
+    "comando": "helm lint/template + yamllint -c + kubectl apply --dry-run=server sobre el render",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/00-estaticos/{log.txt,rendered-01-chart-metadata-roto.yaml,yamllint-01-chart-metadata-roto.log,dry-run-01-chart-metadata-roto.log}"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "estaticos",
+    "req_id": "El chart corregido debe pasar helm lint, helm template, yamllint y kubectl apply --dry-run=server",
+    "comando": "helm lint/template + yamllint -c + kubectl apply --dry-run=server sobre el render",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/00-estaticos/{log.txt,rendered-02-template-values-roto.yaml,yamllint-02-template-values-roto.log,dry-run-02-template-values-roto.log}"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "estaticos",
+    "req_id": "El chart corregido debe pasar helm lint, helm template, yamllint y kubectl apply --dry-run=server",
+    "comando": "helm lint/template + yamllint -c + kubectl apply --dry-run=server sobre el render",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/00-estaticos/{log.txt,rendered-03-template-indentacion-nindent.yaml,yamllint-03-template-indentacion-nindent.log,dry-run-03-template-indentacion-nindent.log}"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "estaticos",
+    "req_id": "El chart corregido debe pasar helm lint, helm template, yamllint y kubectl apply --dry-run=server",
+    "comando": "helm lint/template + yamllint -c + kubectl apply --dry-run=server sobre el render",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/00-estaticos/{log.txt,rendered-04-service-port-mismatch.yaml,yamllint-04-service-port-mismatch.log,dry-run-04-service-port-mismatch.log}"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "estaticos",
+    "req_id": "El chart corregido debe pasar helm lint, helm template, yamllint y kubectl apply --dry-run=server",
+    "comando": "helm lint/template + yamllint -c + kubectl apply --dry-run=server sobre el render",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/00-estaticos/{log.txt,rendered-05-helm-hook-test-roto.yaml,yamllint-05-helm-hook-test-roto.log,dry-run-05-helm-hook-test-roto.log}"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "estaticos",
+    "req_id": "El chart corregido debe pasar helm lint, helm template, yamllint y kubectl apply --dry-run=server",
+    "comando": "helm lint/template + yamllint -c + kubectl apply --dry-run=server sobre el render",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/00-estaticos/{log.txt,rendered-06-helm-cli-upgrade-rollback.yaml,yamllint-06-helm-cli-upgrade-rollback.log,dry-run-06-helm-cli-upgrade-rollback.log}"
+  },
+  {
+    "reto": "validador-oficial",
+    "caso": "oficial",
+    "req_id": "Validador del bot (generar-asistentes.js) debe reportar 6/6 en semana-06",
+    "comando": "bash scripts/verificar-reto.sh criguex semana-06 && node evaluateUserProgress + test-validadores.js",
+    "esperado": "exit 0 en los 3 (6/6)",
+    "obtenido": "verif=0 eval=0 smoke=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/20261202-160852/{validador-oficial.log,evaluateUserProgress.log,test-validadores.log}"
+  }
+]

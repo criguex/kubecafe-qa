@@ -1,0 +1,3 @@
+service/kcqa-s06-reto-05-svc created (server dry run)
+deployment.apps/kcqa-s06-reto-05 created (server dry run)
+pod/kcqa-s06-test-connection created (server dry run)

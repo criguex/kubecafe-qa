@@ -1,0 +1,1 @@
+mutacion (sin comentario, por el recorte '{{-') aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/s06-03-template-indentacion-nindent-mutante/templates/deployment.yaml: '{{- toYaml .Values.resources | nindent 12 }}' -> '            {{- toYaml .Values.resources }}'

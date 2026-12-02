@@ -1,0 +1,1 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/s06-02-template-values-roto-mutante/templates/deployment.yaml: 'image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"' -> '          image: "{{ .Values.image.repository }}:{{ .Values.imagen.tag }}"'

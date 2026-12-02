@@ -1,0 +1,8 @@
+Release "kcqa-s06-r06" has been upgraded. Happy Helming!
+NAME: kcqa-s06-r06
+LAST DEPLOYED: Wed Dec  2 16:17:38 2026
+NAMESPACE: kcqa-s06-r06
+STATUS: deployed
+REVISION: 4
+TEST SUITE: None
+tras upgrade corregido: phase=Running ready=true readyReplicas=2

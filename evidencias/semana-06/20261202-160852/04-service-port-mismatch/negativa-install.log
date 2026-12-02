@@ -1,0 +1,13 @@
+NAME: kcqa-s06-r04
+LAST DEPLOYED: Wed Dec  2 16:10:18 2026
+NAMESPACE: kcqa-s06-r04
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NAME                       ENDPOINTS   AGE
+kcqa-s06-r04-reto-04-svc   <none>      5s
+subsets=[]
+pod/kcqa-curl created
+wget: can't connect to remote host (10.96.27.15): Connection refused
+command terminated with exit code 1
+pod "kcqa-curl" deleted from kcqa-s06-r04 namespace

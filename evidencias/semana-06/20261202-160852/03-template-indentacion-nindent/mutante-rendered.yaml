@@ -1,0 +1,49 @@
+---
+# Source: reto-03-chart/templates/deployment.yaml
+# 💥 Reto 03: Falta nindent al inyectar resources con toYaml
+# Pista: Agrega nindent 12 al inyectar resources para que quede bien indentado.
+#
+# Fallo original: la clave "resources:" inyectaba el bloque de .Values.resources
+# convertido a YAML (toYaml) SIN pasarlo por "nindent 12" despues.
+# NOTA para quien edite este archivo: no reproducir aqui, ni en ningun comentario con
+# '#', la sintaxis de template con doble llave de apertura/cierre; Helm renderiza
+# cualquier expresion de template que encuentre en el ARCHIVO COMPLETO antes de que
+# YAML trate los '#' como comentario, asi que una expresion de ejemplo dentro de un
+# comentario se evalua de verdad (ver docs/semana-06/hallazgos.md: eso fue justo lo
+# que le paso al comentario-pista del archivo ORIGINAL de este mismo reto, que quedo
+# reemplazado por el YAML crudo de resources al hacer "helm template"). Descubierto con:
+#   helm template r3 03-template-indentacion-nindent > rendered.yaml
+#   -> "resources:limits:\n  cpu: 100m\n  memory: 64Mi\nrequests:\n..." (sin indentar,
+#      pegado a la clave "resources:" porque toYaml devuelve el bloque empezando en
+#      columna 0 y sin nindent no se reindenta a la columna del padre)
+#   yamllint sobre lo renderizado -> "7:1 error syntax error: expected '<document
+#      start>', but found '<block mapping start>'" (YAML invalido)
+#   kubectl apply --dry-run=server -f rendered.yaml -> "error validating data:
+#      [apiVersion not set, kind not set]" (el manifiesto queda irreconocible)
+# Ajuste aplicado: agregar el filtro "nindent 12" para que el bloque de resources
+# quede indentado a la misma columna que sus hermanos dentro de containers[0].
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: x-reto-03
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-03
+  template:
+    metadata:
+      labels:
+        app: reto-03
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - containerPort: 80
+          resources:limits:
+  cpu: 100m
+  memory: 64Mi
+requests:
+  cpu: 25m
+  memory: 32Mi

@@ -1,7 +1,0 @@
-Corrida: 20261202-155733
-kubectl: Client Version: v1.37.3 Kustomize Version: v5.8.1 Server Version: v1.34.0 Warning: version difference between client (1.37) and server (1.34) exceeds the supported minor version skew of +/-1 
-helm: version.BuildInfo{Version:"v3.19.0", GitCommit:"3d8990f0836691f0229297773f3524598f46bda6", GitTreeState:"clean", GoVersion:"go1.24.7"}
-cluster: NAME                     STATUS   ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                      CONTAINER-RUNTIME
-kubecafe-control-plane   Ready    control-plane   159m   v1.34.0   172.20.0.3    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.1.3
-kubecafe-worker          Ready    <none>          159m   v1.34.0   172.20.0.4    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.1.3
-kubecafe-worker2         Ready    <none>          159m   v1.34.0   172.20.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.1.3

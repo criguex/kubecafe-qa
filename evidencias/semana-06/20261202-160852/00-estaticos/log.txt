@@ -1,0 +1,42 @@
+### 01-chart-metadata-roto: helm lint (corregido) ###
+==> Linting /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+### 01-chart-metadata-roto: helm template (corregido) ###
+lint_rc=0 template_rc=0
+### 02-template-values-roto: helm lint (corregido) ###
+==> Linting /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/02-template-values-roto
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+### 02-template-values-roto: helm template (corregido) ###
+lint_rc=0 template_rc=0
+### 03-template-indentacion-nindent: helm lint (corregido) ###
+==> Linting /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/03-template-indentacion-nindent
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+### 03-template-indentacion-nindent: helm template (corregido) ###
+lint_rc=0 template_rc=0
+### 04-service-port-mismatch: helm lint (corregido) ###
+==> Linting /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+### 04-service-port-mismatch: helm template (corregido) ###
+lint_rc=0 template_rc=0
+### 05-helm-hook-test-roto: helm lint (corregido) ###
+==> Linting /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/05-helm-hook-test-roto
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+### 05-helm-hook-test-roto: helm template (corregido) ###
+lint_rc=0 template_rc=0
+### 06-helm-cli-upgrade-rollback: helm lint (corregido) ###
+==> Linting /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/06-helm-cli-upgrade-rollback
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+### 06-helm-cli-upgrade-rollback: helm template (corregido) ###
+lint_rc=0 template_rc=0

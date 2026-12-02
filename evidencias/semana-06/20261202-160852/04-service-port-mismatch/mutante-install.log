@@ -1,0 +1,9 @@
+NAME: kcqa-s06-r04
+LAST DEPLOYED: Wed Dec  2 16:11:46 2026
+NAMESPACE: kcqa-s06-r04
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NAME                       ENDPOINTS   AGE
+kcqa-s06-r04-reto-04-svc   <none>      3s
+subsets=[]

@@ -1,0 +1,19 @@
+NAME: kcqa-s06-r05
+LAST DEPLOYED: Wed Dec  2 16:14:49 2026
+NAMESPACE: kcqa-s06-r05
+STATUS: deployed
+REVISION: 1
+TEST SUITE:     kcqa-s06-r05-test-connection
+Last Started:   Wed Dec  2 16:14:55 2026
+Last Completed: Wed Dec  2 16:17:06 2026
+Phase:          Failed
+
+POD LOGS: kcqa-s06-r05-test-connection
+wget: can't connect to remote host (10.96.39.149): Connection timed out
+
+Error: 1 error occurred:
+	* pod kcqa-s06-r05-test-connection failed
+
+
+exit=1
+pod test phase=Failed

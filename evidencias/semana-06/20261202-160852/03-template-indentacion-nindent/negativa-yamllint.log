@@ -1,0 +1,4 @@
+/root/k8s/kubecafe-qa/evidencias/semana-06/20261202-160852/03-template-indentacion-nindent/negativa-rendered.yaml
+  5:3       warning  wrong indentation: expected 0 but found 2  (indentation)
+  7:1       error    syntax error: expected '<document start>', but found '<block mapping start>' (syntax)
+

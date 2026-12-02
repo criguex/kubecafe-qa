@@ -1,0 +1,1 @@
+error: error validating "/root/k8s/kubecafe-qa/evidencias/semana-06/20261202-160852/03-template-indentacion-nindent/negativa-rendered.yaml": error validating data: [apiVersion not set, kind not set]; if you choose to ignore these errors, turn validation off with --validate=false

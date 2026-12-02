@@ -1,0 +1,63 @@
+---
+# Source: reto-05-chart/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kcqa-s06-reto-05-svc
+spec:
+  selector:
+    app: reto-05-web
+  ports:
+    - port: 80
+      targetPort: 80
+---
+# Source: reto-05-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcqa-s06-reto-05
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-05-web
+  template:
+    metadata:
+      labels:
+        app: reto-05-web
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - containerPort: 80
+---
+# Source: reto-05-chart/templates/tests/test-connection.yaml
+# 💥 Reto 05 (Interactivo con helm test): El hook de prueba apunta al puerto equivocado
+# 1. Instala el release: helm install r5 .
+# 2. Ejecuta: helm test r5 --logs  (verás que falla conectándose al puerto 9999)
+# 3. Corrige el puerto usando el valor real del Service y vuelve a probar hasta ver Phase: Succeeded.
+#
+# Fallo original: los args del wget apuntaban al puerto fijo 9999 contra el Service del
+# Release (el Service solo escucha en el puerto 80, segun values.yaml service.port=80).
+# Descubierto en vivo, namespace kcqa-s06-r05:
+#   helm install kcqa-s06-r05 . ; helm test kcqa-s06-r05 --logs
+#   -> Pod de prueba "kcqa-s06-r05-test-connection" termina en Phase: Failed
+#   -> log: "wget: can't connect to remote host (...): Connection refused" (puerto 9999
+#      no tiene nada escuchando detras del Service)
+# Ajuste aplicado: cambiar el puerto fijo 9999 por el valor real de service.port en
+# values.yaml, para que el test siempre apunte al puerto que realmente expone el
+# Service del Release.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "kcqa-s06-test-connection"
+  annotations:
+    "helm.sh/hook": test
+spec:
+  restartPolicy: Never
+  containers:
+    - name: wget
+      image: busybox:1.36
+      command: ["wget"]
+      args: ["-qO-", "http://kcqa-s06-reto-05-svc:80"]

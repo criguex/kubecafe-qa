@@ -1,0 +1,1 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/s06-06-helm-cli-upgrade-rollback-values-prod-mutante.yaml: 'tag: alpine' -> '  tag: version-fantasma-999'

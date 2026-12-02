@@ -1,0 +1,1 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/s06-05-helm-hook-test-roto-mutante/templates/tests/test-connection.yaml: 'args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:{{ .Values.service.port }}"]' -> '      args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:9999"]'
