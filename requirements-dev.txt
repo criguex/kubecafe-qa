@@ -1,0 +1,10 @@
+# Testing frameworks
+pytest>=7.4.0
+pytest-bdd>=6.1.0
+pytest-timeout>=2.1.0
+
+# YAML/JSON parsing
+PyYAML>=6.0
+
+# Utility
+python-dotenv>=1.0.0
