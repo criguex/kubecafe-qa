@@ -1,4 +1,4 @@
-**Estado:** según `README.md` del repo, 6/6 retos "verificado" — [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186). Ver la nota de verificación abajo: la evidencia guardada en el repo cubre completo solo el reto 01 y parcialmente el reto 02.
+**Estado:** 6/6 retos verificados — validador oficial 6/6 y 33 casos PASA en `evidencias/semana-06/20261202-160852/` — [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186).
 
 # Semana 06 — Empaquetado con Helm
 
@@ -26,7 +26,7 @@ Guía completa: `docs/guias/semana-06-helm.md`.
 ### Reto 01 — chart-metadata-roto
 
 - **Síntoma:** `helm lint` falla antes de renderizar ningún template.
-- **Verificado en evidencia real** (`evidencias/semana-06/20261202-155733/01-chart-metadata-roto/`): la negativa confirma que el lint del original falla; la positiva confirma `helm lint` limpio y, en vivo, `helm install` deja el Pod `Running`/`Ready`, 0 restarts; el mutante (mutar `apiVersion: v2` → `v1` con `bin/mutate_line.py`) hace que el lint vuelva a fallar — mutante detectado.
+- **Verificado en evidencia real** (`evidencias/semana-06/20261202-160852/01-chart-metadata-roto/`): la negativa confirma que el lint del original falla; la positiva confirma `helm lint` limpio y, en vivo, `helm install` deja el Pod `Running`/`Ready`, 0 restarts; el mutante (mutar `apiVersion: v2` → `v1` con `bin/mutate_line.py`) hace que el lint vuelva a fallar — mutante detectado.
 - **Causa raíz / arreglo (según la guía):** `apiVersion` debe ser `v2` para Helm v3, y `version` debe ser SemVer válido.
 
 ### Reto 02 — template-values-roto
@@ -52,7 +52,8 @@ Nota de proceso honesta ([[LINEAMIENTOS]], punto 5): la corrida automatizada del
 
 ## Evidencia
 
-- Evidencia parcial: `evidencias/semana-06/20261202-155733/` (retos 01-02)
+- Corrida completa: `evidencias/semana-06/20261202-160852/` (6 retos + estáticos + validador oficial, 33 PASA)
 - Arnés: `qa/semana-06/run.sh`
+- Validador oficial: `.../validador-oficial.log`, `.../evaluateUserProgress.log`
 
-Método esperado para completar esta semana: el mismo de [[pruebas-negativa-positiva-mutante]] y [[trazabilidad-y-evidencia]] ya aplicado en las semanas 00-05.
+Método: el mismo de [[pruebas-negativa-positiva-mutante]] y [[trazabilidad-y-evidencia]] aplicado en las semanas 00-05.
