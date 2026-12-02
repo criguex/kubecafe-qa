@@ -16,7 +16,7 @@ Laboratorio de calidad sobre el workshop [De Cero a Capitán en Kubernetes](http
 | 05 | Salud, recursos y RBAC | 0/4 | pendiente | |
 | 06 | Helm | 0/6 | pendiente | |
 
-Calendario y brechas en [docs/plan-ponerse-al-dia.md](docs/plan-ponerse-al-dia.md).
+Calendario y brechas en [docs/plan-ponerse-al-dia.md](docs/plan-ponerse-al-dia.md). Explicación sin palabras técnicas en [Kubernetes explicado para niños](docs/para-ninos/README.md).
 
 ## Cómo se prueba cada reto
 
