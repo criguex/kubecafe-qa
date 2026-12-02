@@ -20,7 +20,7 @@
 set -uo pipefail
 
 QA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-FORK="$HOME/k8s/Fundamentos-Kubernetes"
+FORK="${FORK:-$HOME/k8s/Fundamentos-Kubernetes}"
 ORIG_BASE="$FORK/semana-00-fundamentos-docker/2.reto-roto"
 FIX_BASE="$FORK/aportes-comunidad/soluciones-retos/criguex/semana-00"
 export PATH="$QA_ROOT/bin:$HOME/.local/bin:$PATH"

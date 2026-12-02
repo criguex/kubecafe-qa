@@ -1,0 +1,38 @@
+name: QA
+
+# Corre el arnés de cada semana contra el repo del curso (upstream main) con las
+# soluciones entregadas (fork-snapshot). Rojo = una solución dejó de cumplir, un
+# mutante sobrevivió o el validador oficial cambió de criterio.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 11 * * 1"
+
+jobs:
+  docker:
+    name: Semana 00 (Docker)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Montar las soluciones entregadas en el clon del curso
+        run: |
+          mkdir -p fk/aportes-comunidad/soluciones-retos/criguex
+          cp -R fork-snapshot/semana-00 fk/aportes-comunidad/soluciones-retos/criguex/
+      - name: Arnés semana 00 (negativa, positiva y mutante por reto)
+        run: FORK="$GITHUB_WORKSPACE/fk" bash qa/semana-00/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-semana-00
+          path: evidencias/semana-00
+          retention-days: 30

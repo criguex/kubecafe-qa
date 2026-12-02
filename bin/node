@@ -1,6 +1,16 @@
 #!/bin/bash
-# Shim local (no toca /usr/local/bin ni el sistema): WSL Ubuntu-24.04 no trae un
-# binario 'node' nativo de Linux, pero sí hay Node para Windows accesible via
-# interop de WSL como 'node.exe'. Este shim solo se usa anteponiendo
-# ~/k8s/kubecafe-qa/bin al PATH en los comandos de este arnes QA.
-exec node.exe "$@"
+# Shim de node para el arnés QA.
+# En WSL sin Node nativo usa Node de Windows por interop (node.exe).
+# En Linux normal (por ejemplo GitHub Actions) delega en el primer 'node' del PATH
+# que no sea este mismo archivo.
+if command -v node.exe >/dev/null 2>&1; then
+  exec node.exe "$@"
+fi
+self_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+IFS=: read -ra dirs <<< "$PATH"
+for d in "${dirs[@]}"; do
+  [ "$(cd "$d" 2>/dev/null && pwd)" = "$self_dir" ] && continue
+  [ -x "$d/node" ] && exec "$d/node" "$@"
+done
+echo "node no encontrado" >&2
+exit 127
