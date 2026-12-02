@@ -28,4 +28,4 @@ Dos mundos navegables (un solo archivo HTML cada uno, abren sin internet) que ex
 
 Cuando se genere el video/pódcast en NotebookLM a partir de estos documentos, el enlace para verlo irá aquí:
 
-- Aprende en video: _(pendiente de generar en NotebookLM)_
+- **[Aprende en video / pódcast (NotebookLM)](https://notebook.google.com/notebook/aa4a313a-609a-4a91-899b-e6901d89a33a)** — cuaderno con las dos fuentes y un video explicativo generado a partir de ellas (puede tardar unos minutos en aparecer la primera vez). Acceso: cualquiera con el enlace.

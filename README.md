@@ -16,7 +16,7 @@ Laboratorio de calidad sobre el workshop [De Cero a Capitán en Kubernetes](http
 | 05 | Salud, recursos y RBAC | 4/4 | 19 PASA, 0 FALLA | [PR #185](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/185) |
 | 06 | Helm | 6/6 | verificado | [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186) |
 
-Calendario y brechas en [docs/plan-ponerse-al-dia.md](docs/plan-ponerse-al-dia.md). Explicación sin palabras técnicas en [Kubernetes explicado para niños](docs/para-ninos/README.md).
+Calendario y brechas en [docs/plan-ponerse-al-dia.md](docs/plan-ponerse-al-dia.md). Explicación sin palabras técnicas en [Kubernetes explicado para niños](docs/para-ninos/README.md). Explicación completa y guion en [docs/aprende](docs/aprende/README.md), con [video de aprendizaje en NotebookLM](https://notebook.google.com/notebook/aa4a313a-609a-4a91-899b-e6901d89a33a).
 
 ## Cómo se prueba cada reto
 
