@@ -1,0 +1,74 @@
+Name:             reto-02-oom
+Namespace:        kcqa2-s05-r02
+Priority:         0
+Service Account:  default
+Node:             kubecafe2-worker/172.20.0.5
+Start Time:       Wed, 02 Dec 2026 15:14:53 -0500
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.24
+IPs:
+  IP:  10.244.1.24
+Containers:
+  app:
+    Container ID:  containerd://95541bfc1244141b6861e2fb9f885195cbccd142fae68203f6c3903a98fca4be
+    Image:         python:3.12-alpine
+    Image ID:      docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      python3
+      -c
+      import time
+      data = "A" * (24 * 1024 * 1024)
+      print("Memoria asignada correctamente:", len(data))
+      time.sleep(3600)
+      
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Wed, 02 Dec 2026 15:15:12 -0500
+      Finished:     Wed, 02 Dec 2026 15:15:12 -0500
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Wed, 02 Dec 2026 15:14:55 -0500
+      Finished:     Wed, 02 Dec 2026 15:14:55 -0500
+    Ready:          False
+    Restart Count:  2
+    Limits:
+      cpu:     100m
+      memory:  8Mi
+    Requests:
+      cpu:        50m
+      memory:     8Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-tdq9m (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-tdq9m:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  20s               default-scheduler  Successfully assigned kcqa2-s05-r02/reto-02-oom to kubecafe2-worker
+  Normal   Pulled     2s (x3 over 19s)  kubelet            spec.containers{app}: Container image "python:3.12-alpine" already present on machine
+  Normal   Created    2s (x3 over 19s)  kubelet            spec.containers{app}: Created container: app
+  Normal   Started    1s (x3 over 19s)  kubelet            spec.containers{app}: Started container app
+  Warning  BackOff    1s (x2 over 17s)  kubelet            spec.containers{app}: Back-off restarting failed container app in pod reto-02-oom_kcqa2-s05-r02(b323872d-7805-483a-a128-4ef67ae5142a)

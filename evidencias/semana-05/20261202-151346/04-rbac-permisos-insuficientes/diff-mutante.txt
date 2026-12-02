@@ -1,0 +1,13 @@
+--- /root/k8s/fk-s05/aportes-comunidad/soluciones-retos/criguex/semana-05/04-rbac-permisos-insuficientes.yaml	2026-12-02 14:56:40.228586696 -0500
++++ /root/k8s/kcqa2-s05/mutantes-tmp/04-rbac-permisos-insuficientes-mutante.yaml	2026-12-02 15:17:20.490432149 -0500
+@@ -21,8 +21,8 @@
+   # pedido por el enunciado; el RoleBinding ya enlazaba bien el ServiceAccount con este Role,
+   # el problema real estaba solo en las reglas del Role).
+   - apiGroups: [""]
+-    resources: ["pods"]
+-    verbs: ["get", "list"]
++    resources: ["configmaps"]
++    verbs: ["create"]
+ ---
+ apiVersion: rbac.authorization.k8s.io/v1
+ kind: RoleBinding

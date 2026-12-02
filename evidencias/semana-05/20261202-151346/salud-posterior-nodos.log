@@ -1,0 +1,3 @@
+NAME                      STATUS   ROLES           AGE   VERSION
+kubecafe2-control-plane   Ready    control-plane   27m   v1.34.0
+kubecafe2-worker          Ready    <none>          27m   v1.34.0

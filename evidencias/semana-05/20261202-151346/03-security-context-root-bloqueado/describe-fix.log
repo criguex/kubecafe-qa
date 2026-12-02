@@ -1,0 +1,51 @@
+Name:             reto-03-nonroot
+Namespace:        kcqa2-s05-r03
+Priority:         0
+Service Account:  default
+Node:             kubecafe2-worker/172.20.0.5
+Start Time:       Wed, 02 Dec 2026 15:16:28 -0500
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.28
+IPs:
+  IP:  10.244.1.28
+Containers:
+  web:
+    Container ID:   containerd://49377b36cdea47f96ddfa09a8cf7259144344f950e92f414aa6b90064a236708
+    Image:          nginxinc/nginx-unprivileged:alpine
+    Image ID:       docker.io/nginxinc/nginx-unprivileged@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+    Port:           8080/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Wed, 02 Dec 2026 15:16:29 -0500
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-ws8td (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-ws8td:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  16s   default-scheduler  Successfully assigned kcqa2-s05-r03/reto-03-nonroot to kubecafe2-worker
+  Normal  Pulled     15s   kubelet            spec.containers{web}: Container image "nginxinc/nginx-unprivileged:alpine" already present on machine
+  Normal  Created    15s   kubelet            spec.containers{web}: Created container: web
+  Normal  Started    15s   kubelet            spec.containers{web}: Started container web

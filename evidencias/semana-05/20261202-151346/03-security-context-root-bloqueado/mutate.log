@@ -1,0 +1,1 @@
+mutacion aplicada en /root/k8s/kcqa2-s05/mutantes-tmp/03-security-context-root-bloqueado-mutante.yaml:21: 'image: nginxinc/nginx-unprivileged:alpine' -> 'image: nginx:alpine'

@@ -1,0 +1,33 @@
+# 💥 Reto 02: Contenedor muere con OOMKilled (Exit Code 137)
+# Objetivo: El proceso necesita ~24Mi de memoria, pero el límite es demasiado bajo (8Mi).
+# Pista: Revisa 'kubectl describe pod reto-02-oom' y sube limits.memory (y requests.memory) a al menos 64Mi.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reto-02-oom
+spec:
+  containers:
+    - name: app
+      image: python:3.12-alpine
+      command:
+        - python3
+        - -c
+        - |
+          import time
+          data = "A" * (24 * 1024 * 1024)
+          print("Memoria asignada correctamente:", len(data))
+          time.sleep(3600)
+      resources:
+        requests:
+          memory: "32Mi"
+          cpu: "50m"
+        limits:
+          # FALLO ORIGINAL: limits.memory: "8Mi" era insuficiente para un string de 24Mi
+          # más el overhead del intérprete de Python; el kernel mataba al proceso (cgroup OOM).
+          # DESCUBIERTO CON: kubectl --context kind-kubecafe2 -n <ns> describe pod reto-02-oom
+          #   (Last State: Terminated, Reason: OOMKilled, Exit Code: 137)
+          # AJUSTE: se sube limits.memory (y requests.memory) a "32Mi". Verificado en vivo:
+          # con este límite el Pod queda 1/1 Running, restartCount=0 y lastState vacío tras
+          # 35s de observación sostenida (sin OOMKilled).
+          memory: "32Mi"
+          cpu: "100m"

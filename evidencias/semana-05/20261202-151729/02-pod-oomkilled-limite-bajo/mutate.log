@@ -1,0 +1,2 @@
+mutacion aplicada en /root/k8s/kcqa2-s05/mutantes-tmp/02-pod-oomkilled-limite-bajo-mutante.yaml:22: 'memory: "32Mi"' -> 'memory: "8Mi"'
+mutacion aplicada en /root/k8s/kcqa2-s05/mutantes-tmp/02-pod-oomkilled-limite-bajo-mutante.yaml:32: 'memory: "32Mi"' -> 'memory: "8Mi"'

@@ -1,0 +1,3 @@
+serviceaccount/auditor-reto-04 unchanged
+role.rbac.authorization.k8s.io/auditor-pods-role configured
+rolebinding.rbac.authorization.k8s.io/auditor-pods-binding unchanged

@@ -1,0 +1,21 @@
+=== fecha ===
+2026-12-02T15:13:46-05:00
+=== kubectl version ===
+Client Version: v1.37.3
+Kustomize Version: v5.8.1
+Server Version: v1.34.0
+Warning: version difference between client (1.37) and server (1.34) exceeds the supported minor version skew of +/-1
+=== nodos ===
+NAME                      STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                      CONTAINER-RUNTIME
+kubecafe2-control-plane   Ready    control-plane   24m   v1.34.0   172.20.0.6    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.1.3
+kubecafe2-worker          Ready    <none>          24m   v1.34.0   172.20.0.5    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.1.3
+=== contexto ===
+kind-kubecafe2
+=== FORK ===
+/root/k8s/fk-s05 (74627c6 branch=criguex/semana-05)
+=== python3 ===
+Python 3.12.3
+=== node (shim) ===
+v24.19.0
+=== yamllint ===
+yamllint 1.38.0

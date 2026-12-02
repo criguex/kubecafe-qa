@@ -1,0 +1,3 @@
+role.rbac.authorization.k8s.io "auditor-pods-role" deleted from default namespace
+rolebinding.rbac.authorization.k8s.io "auditor-pods-binding" deleted from default namespace
+serviceaccount "auditor-reto-04" deleted from default namespace

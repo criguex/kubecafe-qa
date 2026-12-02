@@ -1,0 +1,18 @@
+--- /root/k8s/fk-s05/aportes-comunidad/soluciones-retos/criguex/semana-05/02-pod-oomkilled-limite-bajo.yaml	2026-12-02 14:56:40.195213553 -0500
++++ /root/k8s/kcqa2-s05/mutantes-tmp/02-pod-oomkilled-limite-bajo-mutante.yaml	2026-12-02 15:15:48.743624014 -0500
+@@ -19,7 +19,7 @@
+           time.sleep(3600)
+       resources:
+         requests:
+-          memory: "32Mi"
++          memory: "8Mi"
+           cpu: "50m"
+         limits:
+           # FALLO ORIGINAL: limits.memory: "8Mi" era insuficiente para un string de 24Mi
+@@ -29,5 +29,5 @@
+           # AJUSTE: se sube limits.memory (y requests.memory) a "32Mi". Verificado en vivo:
+           # con este límite el Pod queda 1/1 Running, restartCount=0 y lastState vacío tras
+           # 35s de observación sostenida (sin OOMKilled).
+-          memory: "32Mi"
++          memory: "8Mi"
+           cpu: "100m"

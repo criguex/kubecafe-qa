@@ -1,0 +1,65 @@
+Name:             reto-02-oom
+Namespace:        kcqa2-s05-r02
+Priority:         0
+Service Account:  default
+Node:             kubecafe2-worker/172.20.0.5
+Start Time:       Wed, 02 Dec 2026 15:15:14 -0500
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.25
+IPs:
+  IP:  10.244.1.25
+Containers:
+  app:
+    Container ID:  containerd://9cdf34b072a073f45b857b4de6e6791bf21d7d4778b1014d08a7e079dfc5fb91
+    Image:         python:3.12-alpine
+    Image ID:      docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      python3
+      -c
+      import time
+      data = "A" * (24 * 1024 * 1024)
+      print("Memoria asignada correctamente:", len(data))
+      time.sleep(3600)
+      
+    State:          Running
+      Started:      Wed, 02 Dec 2026 15:15:15 -0500
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     100m
+      memory:  32Mi
+    Requests:
+      cpu:        50m
+      memory:     32Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-fchg6 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-fchg6:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  34s   default-scheduler  Successfully assigned kcqa2-s05-r02/reto-02-oom to kubecafe2-worker
+  Normal  Pulled     34s   kubelet            spec.containers{app}: Container image "python:3.12-alpine" already present on machine
+  Normal  Created    34s   kubelet            spec.containers{app}: Created container: app
+  Normal  Started    33s   kubelet            spec.containers{app}: Started container app

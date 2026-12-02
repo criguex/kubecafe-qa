@@ -1,0 +1,39 @@
+# 💥 Reto 04: RBAC con permisos insuficientes y RoleBinding mal enlazado
+# Objetivo: El ServiceAccount 'auditor-reto-04' debe poder hacer 'get' y 'list' de 'pods'.
+# Pista: El Role tiene el recurso equivocado ('configmaps') y el verbo 'create' en lugar de 'pods' con ['get', 'list'].
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: auditor-reto-04
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: auditor-pods-role
+  namespace: default
+rules:
+  # FALLO ORIGINAL: resources: ["configmaps"] y verbs: ["create"] no otorgaban permiso de
+  # lectura sobre pods; 'kubectl auth can-i list pods --as=...' devolvía 'no'.
+  # DESCUBIERTO CON: kubectl --context kind-kubecafe2 auth can-i list pods
+  #   --as=system:serviceaccount:default:auditor-reto-04 -n default   -> no
+  # AJUSTE: se cambia resources a ["pods"] y verbs a ["get", "list"] (mínimo privilegio
+  # pedido por el enunciado; el RoleBinding ya enlazaba bien el ServiceAccount con este Role,
+  # el problema real estaba solo en las reglas del Role).
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: auditor-pods-binding
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: auditor-reto-04
+    namespace: default
+roleRef:
+  kind: Role
+  name: auditor-pods-role
+  apiGroup: rbac.authorization.k8s.io

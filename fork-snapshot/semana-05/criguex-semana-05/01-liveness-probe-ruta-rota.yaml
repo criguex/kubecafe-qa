@@ -1,0 +1,28 @@
+# 💥 Reto 01: LivenessProbe apuntando a ruta inexistente (HTTP 404)
+# Objetivo: Nginx responde HTTP 200 en '/' pero devuelve 404 en '/ruta-inexistente-999'.
+# Pista: Revisa 'kubectl describe pod reto-01-probe' y corrige livenessProbe.httpGet.path.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reto-01-probe
+spec:
+  containers:
+    - name: web
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
+      # FALLO ORIGINAL: livenessProbe.httpGet.path apuntaba a /ruta-inexistente-999 (HTTP 404).
+      # El kubelet mataba el contenedor tras 2 fallos seguidos (failureThreshold: 2) y el Pod
+      # entraba en reinicios continuos.
+      # DESCUBIERTO CON: kubectl --context kind-kubecafe2 -n <ns> describe pod reto-01-probe
+      #   (Events: "Liveness probe failed: HTTP probe failed with statuscode: 404", luego
+      #   "Killing container with id ...: Container failed liveness probe, will be restarted")
+      # AJUSTE: se cambia el path a '/' (ruta real que nginx:alpine sirve con 200 OK en el
+      # mismo puerto 80 del contenedor), sin tocar el resto del probe.
+      livenessProbe:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 2
+        periodSeconds: 3
+        failureThreshold: 2

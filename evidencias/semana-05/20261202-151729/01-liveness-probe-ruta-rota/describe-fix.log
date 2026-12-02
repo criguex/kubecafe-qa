@@ -1,0 +1,52 @@
+Name:             reto-01-probe
+Namespace:        kcqa2-s05-r01
+Priority:         0
+Service Account:  default
+Node:             kubecafe2-worker/172.20.0.5
+Start Time:       Wed, 02 Dec 2026 15:17:52 -0500
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.32
+IPs:
+  IP:  10.244.1.32
+Containers:
+  web:
+    Container ID:   containerd://a334c84a2bd70a2a0b6f8e950810fe0fef6c2bd0005d2d5c51633c174cc57819
+    Image:          nginx:alpine
+    Image ID:       docker.io/library/nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    Port:           80/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Wed, 02 Dec 2026 15:17:52 -0500
+    Ready:          True
+    Restart Count:  0
+    Liveness:       http-get http://:80/ delay=2s timeout=1s period=3s successThreshold=1 failureThreshold=2
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-lkprm (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-lkprm:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  19s   default-scheduler  Successfully assigned kcqa2-s05-r01/reto-01-probe to kubecafe2-worker
+  Normal  Pulled     19s   kubelet            spec.containers{web}: Container image "nginx:alpine" already present on machine
+  Normal  Created    19s   kubelet            spec.containers{web}: Created container: web
+  Normal  Started    19s   kubelet            spec.containers{web}: Started container web

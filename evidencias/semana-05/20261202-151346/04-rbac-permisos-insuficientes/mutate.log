@@ -1,0 +1,2 @@
+mutacion aplicada en /root/k8s/kcqa2-s05/mutantes-tmp/04-rbac-permisos-insuficientes-mutante.yaml:24: 'resources: ["pods"]' -> 'resources: ["configmaps"]'
+mutacion aplicada en /root/k8s/kcqa2-s05/mutantes-tmp/04-rbac-permisos-insuficientes-mutante.yaml:25: 'verbs: ["get", "list"]' -> 'verbs: ["create"]'

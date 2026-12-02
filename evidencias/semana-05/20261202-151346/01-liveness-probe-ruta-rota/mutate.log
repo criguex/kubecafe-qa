@@ -1,0 +1,1 @@
+mutacion aplicada en /root/k8s/kcqa2-s05/mutantes-tmp/01-liveness-probe-ruta-rota-mutante.yaml:24: 'path: /' -> 'path: /ruta-inexistente-999'

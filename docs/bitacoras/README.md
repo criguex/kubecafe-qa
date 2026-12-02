@@ -7,3 +7,4 @@ Borradores para revisar y enviar por el [formulario de bitácora](https://github
 - [Semana 02 — Deployments](semana-02.md)
 - [Semana 03 — Services y Gateway](semana-03.md)
 - [Semana 04 — Configuración y almacenamiento](semana-04.md)
+- [Semana 05 — Salud, recursos y RBAC](semana-05.md)

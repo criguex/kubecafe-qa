@@ -1,0 +1,11 @@
+--- /root/k8s/fk-s05/aportes-comunidad/soluciones-retos/criguex/semana-05/01-liveness-probe-ruta-rota.yaml	2026-12-02 14:56:40.182888245 -0500
++++ /root/k8s/kcqa2-s05/mutantes-tmp/01-liveness-probe-ruta-rota-mutante.yaml	2026-12-02 15:14:28.091866331 -0500
+@@ -21,7 +21,7 @@
+       # mismo puerto 80 del contenedor), sin tocar el resto del probe.
+       livenessProbe:
+         httpGet:
+-          path: /
++          path: /ruta-inexistente-999
+           port: 80
+         initialDelaySeconds: 2
+         periodSeconds: 3

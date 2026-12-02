@@ -1,0 +1,60 @@
+Name:             reto-01-probe
+Namespace:        kcqa2-s05-r01
+Priority:         0
+Service Account:  default
+Node:             kubecafe2-worker/172.20.0.5
+Start Time:       Wed, 02 Dec 2026 15:13:48 -0500
+Labels:           <none>
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.21
+IPs:
+  IP:  10.244.1.21
+Containers:
+  web:
+    Container ID:   containerd://c2effeffc8d70c57d0df9386585049f43a9d80ab1c9acf923bc5eaba4778fd35
+    Image:          nginx:alpine
+    Image ID:       docker.io/library/nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    Port:           80/TCP
+    Host Port:      0/TCP
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Wed, 02 Dec 2026 15:14:00 -0500
+      Finished:     Wed, 02 Dec 2026 15:14:06 -0500
+    Ready:          False
+    Restart Count:  2
+    Liveness:       http-get http://:80/ruta-inexistente-999 delay=2s timeout=1s period=3s successThreshold=1 failureThreshold=2
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-s46hn (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-s46hn:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  19s               default-scheduler  Successfully assigned kcqa2-s05-r01/reto-01-probe to kubecafe2-worker
+  Normal   Pulled     7s (x3 over 18s)  kubelet            spec.containers{web}: Container image "nginx:alpine" already present on machine
+  Normal   Created    7s (x3 over 18s)  kubelet            spec.containers{web}: Created container: web
+  Normal   Started    7s (x3 over 18s)  kubelet            spec.containers{web}: Started container web
+  Warning  Unhealthy  1s (x6 over 16s)  kubelet            spec.containers{web}: Liveness probe failed: HTTP probe failed with statuscode: 404
+  Normal   Killing    1s (x3 over 13s)  kubelet            spec.containers{web}: Container web failed liveness probe, will be restarted
+  Warning  BackOff    1s (x2 over 1s)   kubelet            spec.containers{web}: Back-off restarting failed container web in pod reto-01-probe_kcqa2-s05-r01(bbc2431f-cfc0-43ba-8ab1-f6f43dffc2b7)
