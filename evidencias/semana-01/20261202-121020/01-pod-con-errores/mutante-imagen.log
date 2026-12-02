@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-01/01-pod-con-errores-imagen/pod.yaml: 'image: nginx:alpine' -> '      image: nginx:version-fantasma-999'
+pod/reto-01-imagen created
+NAME             READY   STATUS         RESTARTS   AGE   IP            NODE              NOMINATED NODE   READINESS GATES
+reto-01-imagen   0/1     ErrImagePull   0          10s   10.244.1.56   kubecafe-worker   <none>           <none>

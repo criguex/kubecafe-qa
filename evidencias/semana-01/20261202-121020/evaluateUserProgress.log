@@ -1,0 +1,21 @@
+{
+  "semana01": {
+    "weekKey": "semana-01",
+    "weekDirName": "semana-01",
+    "solvedCount": 4,
+    "totalExpected": 4,
+    "isComplete": true,
+    "hasBitacora": false,
+    "solvedNums": [
+      "01",
+      "02",
+      "03",
+      "04"
+    ],
+    "missingNums": []
+  },
+  "points": 140,
+  "rango": "🧭 Timonel"
+}
+RESULTADO: OK 4/4 semana-01 completa
+exit code evaluateUserProgress: 0

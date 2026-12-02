@@ -1,0 +1,8 @@
+pod/reto-01-imagen created (server dry run)
+exit(01-pod-con-errores.yaml)=0
+pod/reto-02-crash created (server dry run)
+exit(02-pod-crashloop.yaml)=0
+pod/reto-03-exigente created (server dry run)
+exit(03-pod-pendiente-infinito.yaml)=0
+pod/reto-04-sintaxis created (server dry run)
+exit(04-pod-yaml-molesto.yaml)=0

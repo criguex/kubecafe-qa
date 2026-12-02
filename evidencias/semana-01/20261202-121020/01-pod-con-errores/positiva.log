@@ -1,0 +1,5 @@
+pod/reto-01-imagen created
+medicion 1 (t=10s): phase=Running restarts=0
+medicion 2 (t=30s): phase=Running restarts=0
+NAME             READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+reto-01-imagen   1/1     Running   0          30s   10.244.1.172   kubecafe-worker   <none>           <none>

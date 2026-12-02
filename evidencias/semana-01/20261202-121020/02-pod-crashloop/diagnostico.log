@@ -1,0 +1,1 @@
+kubectl logs reto-02-crash (original): sh: line 0: echho: not found

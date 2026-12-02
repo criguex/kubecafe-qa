@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-01/02-pod-crashloop/pod.yaml: 'command: ["sh", "-c", "echo \'¡Hola Cloud Native Medellín!\' && sleep 3600"]' -> '      command: ["sh", "-c", "echho \'¡Hola Cloud Native Medellín!\' && sleep 3600"]'
+pod/reto-02-crash created
+NAME            READY   STATUS             RESTARTS     AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+reto-02-crash   0/1     CrashLoopBackOff   1 (7s ago)   10s   10.244.1.205   kubecafe-worker   <none>           <none>

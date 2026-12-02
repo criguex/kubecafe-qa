@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-01/04-pod-yaml-molesto-apiversion/pod.yaml: 'apiVersion: v1' -> 'apiVersion: v2'
+error: resource mapping not found for name: "reto-04-sintaxis" namespace: "" from "/root/k8s/kubecafe-qa/mutantes-tmp/semana-01/04-pod-yaml-molesto-apiversion/pod.yaml": no matches for kind "Pod" in version "v2"
+ensure CRDs are installed first
+exit apply: 1

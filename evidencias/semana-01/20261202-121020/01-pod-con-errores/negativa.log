@@ -1,0 +1,3 @@
+The Pod "reto-01-imagen" is invalid: spec.containers[0].ports[0].containerPort: Invalid value: 80809: must be between 1 and 65535, inclusive
+--- get pod ---
+Error from server (NotFound): pods "reto-01-imagen" not found

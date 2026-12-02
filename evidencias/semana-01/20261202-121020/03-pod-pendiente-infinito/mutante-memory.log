@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-01/03-pod-pendiente-infinito-memory/pod.yaml: 'memory: "128Mi"' -> '          memory: "500Gi"'
+pod/reto-03-exigente created
+NAME               READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+reto-03-exigente   0/1     Pending   0          8s    <none>   <none>   <none>           <none>

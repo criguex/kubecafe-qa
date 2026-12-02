@@ -1,0 +1,6 @@
+pod/reto-02-crash created
+--- get pod ---
+NAME            READY   STATUS             RESTARTS     AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+reto-02-crash   0/1     CrashLoopBackOff   1 (8s ago)   10s   10.244.1.134   kubecafe-worker   <none>           <none>
+--- logs ---
+sh: line 0: echho: not found

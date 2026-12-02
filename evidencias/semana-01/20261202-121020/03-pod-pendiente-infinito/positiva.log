@@ -1,0 +1,5 @@
+pod/reto-03-exigente created
+medicion 1 (t=10s): phase=Running
+medicion 2 (t=30s): phase=Running
+NAME               READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+reto-03-exigente   1/1     Running   0          30s   10.244.1.179   kubecafe-worker   <none>           <none>

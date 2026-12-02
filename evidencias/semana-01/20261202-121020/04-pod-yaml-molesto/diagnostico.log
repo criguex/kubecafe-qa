@@ -1,0 +1,3 @@
+error: resource mapping not found for name: "reto-04-sintaxis" namespace: "" from "/root/k8s/Fundamentos-Kubernetes/semana-01-arquitectura/2.reto-roto/04-pod-yaml-molesto.yaml": no matches for kind "Pod" in version "v2"
+ensure CRDs are installed first
+exit apply: 1

@@ -1,0 +1,5 @@
+pod/reto-04-sintaxis created
+medicion 1 (t=10s): phase=Running
+medicion 2 (t=30s): phase=Running
+NAME               READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+reto-04-sintaxis   1/1     Running   0          30s   10.244.1.129   kubecafe-worker   <none>           <none>

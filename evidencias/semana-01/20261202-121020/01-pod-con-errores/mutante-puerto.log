@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-01/01-pod-con-errores-puerto/pod.yaml: '- containerPort: 80' -> '        - containerPort: 80809'
+The Pod "reto-01-imagen" is invalid: spec.containers[0].ports[0].containerPort: Invalid value: 80809: must be between 1 and 65535, inclusive
+exit apply: 1
+Error from server (NotFound): pods "reto-01-imagen" not found
