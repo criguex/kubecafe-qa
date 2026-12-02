@@ -14,23 +14,26 @@
 // FUENTES (resumen; cada etapa repite la suya):
 //   - Curso: ~/Projects/Fundamentos-Kubernetes — README.md (convención "2.reto-roto/", línea ~1121)
 //     y, por semana, sus 2.reto-roto/*.yaml y 2.reto-roto/README.md (semana 01, 04 y 05).
-//   - QA: ~/Projects/kubecafe-qa/docs/semana-{00,01,02,03}/hallazgos.md — corridas reales contra el
-//     clúster Kind "kubecafe" (kubectl describe/get/logs, salida citada). NO existen todavía
-//     docs/semana-04/ ni docs/semana-05/ en kubecafe-qa: las etapas que dependen de esas semanas
-//     (parte de la 3, la 4, la 6 y la 7) solo tienen la fuente del curso, marcado con `caveat` en
-//     su propia ficha.
+//   - QA: ~/Projects/kubecafe-qa/docs/semana-{00,01,03,04,05}/hallazgos.md — corridas reales contra
+//     los clústeres Kind "kubecafe" y "kubecafe2" (kubectl describe/get/logs, salida citada). Las
+//     siete etapas de esta figura ya tienen una corrida de QA propia (semana-04 y semana-05 se
+//     agregaron después de la primera versión de esta figura; antes de eso, cuatro etapas solo
+//     tenían la fuente del curso — ver el campo `caveat` de cada una, actualizado para citar esa
+//     corrida real en vez de señalar que faltaba).
+//   - Biblioteca de metáforas: ~/Projects/explain-in-3d/docs/metaforas-y-semantica.md (el mismo
+//     mapeo concepto → metáfora → máquina → fuente, reutilizado en esta figura).
 //   - Documentación oficial: kubernetes.io (inglés; las citas literales se verificaron contra esa
 //     versión).
 //
 // HONESTIDAD: los nombres de Pods, Deployments, Services, ConfigMaps y Secrets (reto-01-imagen,
 // reto-02-crash, kubecafe-barra, menu-precios-cfg, credenciales-kubecafe...) son LITERALES del
 // repositorio del curso, no inventados ni ilustrativos. Lo que sí sería ilustrativo (un hash, una
-// IP, una réplica puntual) no aparece en esta figura. Dos avisos quedan marcados explícitamente con
-// `caveat`: (a) cuatro de las siete etapas no tienen todavía una corrida de QA documentada porque
-// kubecafe-qa no ha llegado a la semana 04 ni a la 05; (b) la etapa 7 junta dos retos del curso que
-// el taller agrupa bajo "salud y seguridad" pero que NO producen el mismo estado — un probe roto sí
-// causa CrashLoopBackOff, pero un runAsNonRoot sin usuario válido produce CreateContainerConfigError,
-// y esta figura lo dice de forma explícita en vez de igualarlos.
+// IP, una réplica puntual) no aparece en esta figura. Un aviso queda marcado explícitamente con
+// `caveat`: la etapa 7 junta dos retos del curso que el taller agrupa bajo "salud y seguridad" pero
+// que NO producen el mismo estado — un probe roto sí causa CrashLoopBackOff, pero un runAsNonRoot
+// sin usuario válido produce CreateContainerConfigError, y esta figura lo dice de forma explícita en
+// vez de igualarlos. Los demás `caveat` de esta figura ahora documentan un matiz verificado en vivo
+// (no una falta de datos), con su hallazgos.md citado.
 
 const K8S = "https://kubernetes.io/docs";
 
@@ -50,7 +53,7 @@ export default {
     "Esta figura no toca ningún clúster: es solo una explicación.",
   numbers: [
     "<b>7</b> estados de fallo, cada uno con su comando de diagnóstico exacto y su causa raíz confirmada en el curso o en kubernetes.io.",
-    "Las etapas <code>imagepull</code>, <code>crashloop</code>, la mitad de <code>pending</code> y <code>sinendpoints</code> citan una corrida real de QA (kubecafe-qa, semana 00 a 03); <code>configerror</code>, <code>oomkilled</code>, <code>probecrash</code> y la otra mitad de <code>pending</code> solo tienen la fuente del curso — sin hallazgos.md todavía (semana 04 y 05) — marcado en su ficha.",
+    "Las <b>7</b> etapas citan ahora una corrida real de QA (kubecafe-qa, semana 00, 01, 03, 04 y 05 — semana 02 no tiene un estado de fallo propio en esta figura); el único <code>caveat</code> que queda documenta un matiz real, no datos faltantes: que <code>probecrash</code> agrupa dos retos del curso que NO producen el mismo estado.",
   ],
   sources: [
     "Fundamentos-Kubernetes/README.md (convención «2.reto-roto/», sección «Rangos de Navegación y Puntaje»)",
@@ -58,7 +61,8 @@ export default {
     "Fundamentos-Kubernetes/semana-03-services-gateway/2.reto-roto/*.yaml y README.md",
     "Fundamentos-Kubernetes/semana-04-configuracion-almacenamiento/2.reto-roto/*.yaml y README.md",
     "Fundamentos-Kubernetes/semana-05-operacion-seguridad/2.reto-roto/*.yaml y README.md",
-    "kubecafe-qa/docs/semana-00/hallazgos.md, semana-01/hallazgos.md, semana-02/NOTA.md y matriz-trazabilidad.md, semana-03/hallazgos.md",
+    "kubecafe-qa/docs/semana-00/hallazgos.md, semana-01/hallazgos.md, semana-02/NOTA.md y matriz-trazabilidad.md, semana-03/hallazgos.md, semana-04/hallazgos.md, semana-05/hallazgos.md",
+    "explain-in-3d/docs/metaforas-y-semantica.md (biblioteca de metáforas KubeCafé reutilizada en esta figura, con la fuente de cada fila)",
     `${K8S}/tasks/debug/debug-application/debug-pods/`,
     `${K8S}/tasks/debug/debug-application/debug-running-pod/`,
     `${K8S}/tasks/debug/debug-application/debug-service/`,
@@ -218,8 +222,8 @@ export default {
     {
       key: "pending", name: "Pending — recursos imposibles o un PVC sin StorageClass",
       summary: "El Pod nunca se liga a un nodo: o pide más CPU/memoria de la que existe, o espera por un volumen que depende de una StorageClass que no existe.",
-      approved: "Causa raíz: 64 cpu / 500Gi no caben en ningún nodo (cada worker tiene ~12 cpu / ~39Gi asignable) y, por separado, un PVC pedía una StorageClass (ssd-ultra-inexistente) que no existe. Arreglo: cpu 250m / memory 128Mi, y una storageClassName válida.",
-      caveat: "La parte de recursos imposibles (CPU/memoria) tiene una corrida real citada en kubecafe-qa/docs/semana-01/hallazgos.md. La parte del PVC sin StorageClass es solo del repositorio del curso (semana 04): no existe todavía docs/semana-04/hallazgos.md en kubecafe-qa, así que no hay una corrida de QA que confirme el describe/Events exacto de ese PVC.",
+      approved: "Causa raíz: 64 cpu / 500Gi no caben en ningún nodo (cada worker tiene ~12 cpu / ~39Gi asignable) y, por separado, un PVC pedía una StorageClass (ssd-ultra-inexistente) que no existe, además de pedir 50Gi contra un PV manual de solo 1Gi. Arreglo verificado en vivo: cpu 250m / memory 128Mi, y storageClassName: manual + requests.storage: 1Gi (cabe exacto en el PV estático).",
+      caveat: "Matiz verificado en vivo (kubecafe-qa/docs/semana-04/hallazgos.md, Reto 03): storageClassName: manual sí liga el PVC con el PV estático aunque kubectl get storageclass no liste ningún objeto manual en este clúster (solo standard, dinámica). En aprovisionamiento ESTÁTICO, storageClassName es solo una cadena que el binder controller compara entre el PV y la PVC; un objeto StorageClass real solo hace falta para el aprovisionamiento DINÁMICO. El Evento original lo confirma de forma literal: storageclass.storage.k8s.io \"ssd-ultra-inexistente\" not found — el controlador sí intenta resolver ese nombre y falla porque no existe, pero para manual esa misma resolución nunca bloquea el Bound porque ya hay un PV estático que coincide por nombre de clase, acceso y capacidad.",
       gate: {
         id: "failedscheduling", approver: "SDET", knob: "round",
         title: "Events → FailedScheduling / PVC Pending",
@@ -231,6 +235,7 @@ export default {
         { label: "Capacidad real por worker", value: "~12 cpu / ~39Gi asignable (kubectl get nodes -o jsonpath sobre .status.allocatable)" },
         { label: "Comando de diagnóstico (PVC)", value: "kubectl get pv,pvc  ·  kubectl describe pvc bodega-reto-03-pvc" },
         { label: "Causa raíz (PVC)", value: "storageClassName: ssd-ultra-inexistente no existe, y el tamaño pedido (50Gi) no coincide con el único PV manual disponible (1Gi)" },
+        { label: "Evento real (PVC)", value: "storageclass.storage.k8s.io \"ssd-ultra-inexistente\" not found (kubecafe-qa/docs/semana-04/hallazgos.md, Reto 03; corrida real contra el clúster)" },
       ],
       issues: [
         { id: "no-es-bug-yaml", text: "Pending no es un error de esquema: el YAML es válido, solo no hay dónde programarlo (ni nodo con los recursos, ni StorageClass que exista)." },
@@ -245,6 +250,7 @@ export default {
         "Fundamentos-Kubernetes/semana-01-arquitectura/2.reto-roto/03-pod-pendiente-infinito.yaml",
         "kubecafe-qa/docs/semana-01/hallazgos.md (Reto 03)",
         "Fundamentos-Kubernetes/semana-04-configuracion-almacenamiento/2.reto-roto/03-pvc-pendiente-storageclass.yaml y README.md",
+        "kubecafe-qa/docs/semana-04/hallazgos.md (Reto 03; corrida real contra el clúster, incluye el matiz de storageClassName: manual)",
         `${K8S}/concepts/configuration/manage-resources-containers/`,
         `${K8S}/concepts/storage/storage-classes/`,
       ],
@@ -285,8 +291,8 @@ export default {
     {
       key: "configerror", name: "CreateContainerConfigError — un ConfigMap o Secret que no existe",
       summary: "El contenedor nunca llega a arrancar: le falta una pieza de configuración (una clave de un ConfigMap, o un Secret completo) que el manifiesto da por hecha.",
-      approved: "Causa raíz: el Pod pide la clave PRECIO_ESPRESSO (no existe en menu-precios-cfg) y, en otro reto, un Secret y clave que tampoco existen (secreto-inexistente / TOKEN_SECRETO). Arreglo: agregar la clave al ConfigMap, o corregir el nombre/clave en secretKeyRef.",
-      caveat: "No existe todavía docs/semana-04/hallazgos.md en kubecafe-qa: los dos casos de esta etapa (ConfigMap y Secret) vienen solo del repositorio del curso (los YAML y el README de 2.reto-roto), no de una corrida de QA documentada contra el clúster.",
+      approved: "Causa raíz: el Pod pide la clave PRECIO_ESPRESSO (no existe en menu-precios-cfg) y, en otro reto, un Secret y clave que tampoco existen (secreto-inexistente / TOKEN_SECRETO). Arreglo verificado en vivo: cambiar la clave a PRECIO_TINTO, o apuntar name/key a credenciales-kubecafe / API_TOKEN.",
+      caveat: "El reto del Secret se llama «secret-base64-roto», pero la corrida real (kubecafe-qa/docs/semana-04/hallazgos.md, Reto 02) confirmó que el YAML usa stringData (no data): Kubernetes codifica el valor a Base64 del lado del servidor, y no había ningún base64 inválido escrito a mano. Se verificó decodificando el Secret real (kubectl get secret credenciales-kubecafe -o jsonpath='{.data.API_TOKEN}' | base64 -d) y dio exactamente kubecafe-super-token-2026: la codificación siempre fue válida. El fallo real es la referencia rota (name/key), no la codificación; el nombre del reto es temático, no un defecto del curso.",
       gate: {
         id: "configmap_secret", approver: "SDET", knob: "square",
         title: "¿Existen el ConfigMap/Secret y la clave?",
@@ -295,22 +301,27 @@ export default {
       facts: [
         { label: "Comando de diagnóstico", value: "kubectl describe pod <pod>  ·  kubectl get configmap  ·  kubectl get secret" },
         { label: "Caso ConfigMap", value: "menu-precios-cfg define PRECIO_TINTO y MONEDA; el Pod barista-reto-01 pide la clave PRECIO_ESPRESSO" },
+        { label: "Evento real (ConfigMap)", value: "Error: configmap \"menu-precios-cfg\" key \"PRECIO_ESPRESSO\" not found (kubecafe-qa/docs/semana-04/hallazgos.md, Reto 01; corrida real contra el clúster)" },
         { label: "Caso Secret", value: "El Secret real es credenciales-kubecafe (clave API_TOKEN); el Pod caja-reto-02 referencia secreto-inexistente / TOKEN_SECRETO" },
+        { label: "Evento real (Secret)", value: "CreateContainerConfigError: secret \"secreto-inexistente\" not found (hallazgos.md, Reto 02)" },
         { label: "Estado reportado por el curso", value: "CreateContainerConfigError (tabla de 2.reto-roto/README.md, semana 04)" },
       ],
       issues: [
         { id: "nombre-vs-clave", text: "Hay dos formas de fallar en el mismo lugar: el ConfigMap/Secret existe pero la clave no (caso PRECIO_ESPRESSO), o ni el ConfigMap/Secret existe (caso secreto-inexistente)." },
         { id: "optional-false", text: "Por defecto una referencia a ConfigMap/Secret es obligatoria (optional no está en true); si falta, el contenedor no llega a crearse." },
+        { id: "containercreating-distinto", text: "Un ConfigMap montado como volumen con un items[].key inexistente NO da CreateContainerConfigError: el Pod se programa, pero el kubelet nunca termina de montar el volumen y queda en ContainerCreating (MountVolume.SetUp failed: references non-existent config key, hallazgos.md semana-04 Reto 05). Es un estado distinto, aunque la causa también sea una clave de ConfigMap mal referenciada." },
       ],
       tests: [
         "kubectl describe pod <pod> → Reason: CreateContainerConfigError",
         "kubectl get configmap <nombre> -o yaml",
         "kubectl get secret <nombre> -o yaml",
+        "kubectl get secret credenciales-kubecafe -o jsonpath='{.data.API_TOKEN}' | base64 -d   # confirma la codificación, no la referencia",
       ],
       sources: [
         "Fundamentos-Kubernetes/semana-04-configuracion-almacenamiento/2.reto-roto/01-configmap-clave-inexistente.yaml",
         "Fundamentos-Kubernetes/semana-04-configuracion-almacenamiento/2.reto-roto/02-secret-base64-roto.yaml",
         "Fundamentos-Kubernetes/semana-04-configuracion-almacenamiento/2.reto-roto/README.md",
+        "kubecafe-qa/docs/semana-04/hallazgos.md (Retos 01, 02 y 05; corridas reales contra el clúster)",
         `${K8S}/tasks/configure-pod-container/configure-pod-configmap/`,
       ],
       machines: [
@@ -413,8 +424,7 @@ export default {
     {
       key: "oomkilled", name: "OOMKilled — el límite de memoria se queda corto",
       summary: "El proceso pide más memoria de la que su limits.memory permite; el kernel lo mata (OOM kill) y Kubernetes lo reporta como Exit Code 137.",
-      approved: "Causa raíz: el proceso reserva ~24Mi pero limits.memory es de 8Mi. Arreglo: subir limits.memory (y requests.memory) a al menos 64Mi.",
-      caveat: "No existe todavía docs/semana-05/hallazgos.md en kubecafe-qa: el Exit Code 137 y la causa raíz vienen de la tabla del README del curso (2.reto-roto/README.md) y del propio YAML, no de un kubectl describe pod capturado por QA con el Events o el lastState.terminated exactos.",
+      approved: "Causa raíz: el proceso reserva ~24Mi (más el overhead del intérprete python3.12-alpine) pero limits.memory es de 8Mi. Arreglo verificado en vivo: subir requests.memory y limits.memory a 32Mi (Running, restartCount=0, sostenido 35s de observación en una prueba aislada antes de fijar el valor).",
       gate: {
         id: "oom_exit137", approver: "SDET", knob: "square",
         title: "lastState.terminated → OOMKilled",
@@ -425,6 +435,8 @@ export default {
         { label: "Límite configurado", value: 'resources.requests.memory y limits.memory: "8Mi"' },
         { label: "Lo que el proceso pide", value: 'data = "A" * (24 * 1024 * 1024)  → ~24Mi, el triple del límite' },
         { label: "Síntoma reportado por el curso", value: "El contenedor muere con OOMKilled (Exit Code 137)" },
+        { label: "Diagnóstico real (corrida en vivo)", value: "lastState.terminated.reason = OOMKilled, exitCode = 137, restarts=2 a los 20s del original (kubecafe-qa/docs/semana-05/hallazgos.md, Reto 02, clúster kind-kubecafe2)" },
+        { label: "Dato verificado en vivo, no adivinado", value: "8Mi era insuficiente; se subió a 32Mi (no a un número arbitrario) y se confirmó Running sin OOMKilled sostenido en una prueba aislada" },
       ],
       issues: [
         { id: "reactivo", text: "Kubernetes.io documenta que el límite de memoria se aplica de forma reactiva: el kernel mata el proceso cuando detecta presión de memoria, no apenas se supera el número." },
@@ -437,6 +449,7 @@ export default {
       sources: [
         "Fundamentos-Kubernetes/semana-05-operacion-seguridad/2.reto-roto/02-pod-oomkilled-limite-bajo.yaml",
         "Fundamentos-Kubernetes/semana-05-operacion-seguridad/2.reto-roto/README.md",
+        "kubecafe-qa/docs/semana-05/hallazgos.md (Reto 02; corrida real contra el clúster kind-kubecafe2, arreglo verificado en vivo con 32Mi)",
         `${K8S}/concepts/configuration/manage-resources-containers/`,
       ],
       machines: [
@@ -462,10 +475,10 @@ export default {
         {
           id: "fix", type: "press",
           title: "Sube el límite y reaplica",
-          text: "El límite debe alcanzar lo que el proceso realmente necesita, con margen.",
+          text: "El límite debe alcanzar lo que el proceso realmente necesita, con margen, medido en vivo y no adivinado.",
           sub: [
-            { t: "limits.memory: 8Mi → 64Mi", d: "Por encima de los ~24Mi que el proceso reserva.", flow: ["kill", "fix"] },
-            { t: "requests.memory también sube", d: "Para que el scheduler reserve ese espacio de verdad." },
+            { t: "limits.memory: 8Mi → 32Mi", d: "Por encima de los ~24Mi que el proceso reserva; verificado en vivo antes de fijar el valor.", flow: ["kill", "fix"] },
+            { t: "requests.memory también sube a 32Mi", d: "Para que el scheduler reserve ese espacio de verdad; confirmado Running, 0 reinicios." },
           ],
         },
       ],
@@ -475,8 +488,8 @@ export default {
     {
       key: "probecrash", name: "CrashLoopBackOff por probe (y CreateContainerConfigError por securityContext)",
       summary: "Un liveness probe que apunta a una ruta rota reinicia el contenedor una y otra vez; un runAsNonRoot sin usuario válido en la imagen, en cambio, ni lo deja arrancar.",
-      approved: "Causa raíz 1: livenessProbe.httpGet.path apunta a /ruta-inexistente-999 (nginx solo responde 200 en /) → reinicios por Unhealthy. Causa raíz 2 (reto aparte): runAsNonRoot: true con nginx:alpine (que arranca como root) da CreateContainerConfigError, no CrashLoopBackOff.",
-      caveat: 'No existe todavía docs/semana-05/hallazgos.md en kubecafe-qa. Además: el curso agrupa el probe roto y el securityContext bloqueado bajo la misma semana de "salud y seguridad", pero sus síntomas NO son el mismo estado — el probe roto sí reinicia el contenedor (Unhealthy → CrashLoopBackOff, confirmado en el README del curso); runAsNonRoot sin un usuario no-root válido en la imagen da CreateContainerConfigError (el contenedor nunca llega a arrancar, no hay reinicios). Esta figura muestra ambos con esa diferencia marcada de forma explícita, en vez de igualarlos bajo "CrashLoopBackOff".',
+      approved: "Causa raíz 1: livenessProbe.httpGet.path apunta a /ruta-inexistente-999 (nginx solo responde 200 en /) → reinicios por Unhealthy. Causa raíz 2 (reto aparte): runAsNonRoot: true con nginx:alpine (que arranca como root) da CreateContainerConfigError, no CrashLoopBackOff. Arreglo 2 verificado en vivo: cambiar a nginxinc/nginx-unprivileged:alpine (puerto 8080), confirmado sirviendo tráfico real.",
+      caveat: 'El curso agrupa el probe roto y el securityContext bloqueado bajo la misma semana de "salud y seguridad", pero sus síntomas NO son el mismo estado — el probe roto sí reinicia el contenedor (Unhealthy → CrashLoopBackOff, confirmado en vivo en kubecafe-qa/docs/semana-05/hallazgos.md); runAsNonRoot sin un usuario no-root válido en la imagen da CreateContainerConfigError (el contenedor nunca llega a arrancar, no hay reinicios). Esta figura muestra ambos con esa diferencia marcada de forma explícita, en vez de igualarlos bajo "CrashLoopBackOff".',
       gate: {
         id: "unhealthy_or_configerror", approver: "SDET", knob: "round",
         title: "Unhealthy vs CreateContainerConfigError",
@@ -485,13 +498,15 @@ export default {
       facts: [
         { label: "Comando de diagnóstico", value: "kubectl describe pod <pod> → Events" },
         { label: "Probe roto", value: "livenessProbe.httpGet.path: /ruta-inexistente-999 (nginx solo responde 200 en /)" },
-        { label: "Mensaje de Events (probe, patrón documentado)", value: "Warning  Unhealthy  Liveness probe failed: HTTP probe failed with statuscode: 404" },
+        { label: "Evento real (probe)", value: "Liveness probe failed: HTTP probe failed with statuscode: 404 · Killing container ...: Container failed liveness probe, will be restarted; a los 20s, ready=false restarts=2 (kubecafe-qa/docs/semana-05/hallazgos.md, Reto 01, clúster kind-kubecafe2)" },
         { label: "securityContext roto", value: "runAsNonRoot: true a nivel de Pod + image: nginx:alpine (arranca como UID 0)" },
         { label: "Mensaje reportado (securityContext)", value: "CreateContainerConfigError: container has runAsNonRoot and image will run as root" },
+        { label: "Arreglo real verificado en vivo (securityContext)", value: "Imagen nginxinc/nginx-unprivileged:alpine (UID 101, puerto 8080); con el Pod Ready, un Pod cliente busybox:1.36 confirmó HTTP/1.1 200 OK real contra ese puerto (hallazgos.md, Reto 03)" },
       ],
       issues: [
         { id: "no-es-el-mismo-estado", text: "runAsNonRoot sin un usuario no-root válido en la imagen NO produce CrashLoopBackOff: el contenedor ni llega a crearse, así que tampoco hay reinicios que contar." },
         { id: "codigo-http", text: "kubernetes.io documenta que cualquier código HTTP fuera de 200-399 cuenta como fallo del probe; un 404 por una ruta que no existe basta para marcar Unhealthy." },
+        { id: "politica-no-instruccion", text: "runAsNonRoot: true es una política de admisión, no una instrucción que cambie cómo arranca la imagen: si la imagen no soporta ejecutarse sin root, hay que cambiar de imagen (o fijar runAsUser con una imagen que sí lo soporte), no solo «forzar» el flag (lección citada en hallazgos.md, Reto 03)." },
       ],
       tests: [
         "kubectl describe pod <pod> → Events (Unhealthy / CreateContainerConfigError)",
@@ -502,6 +517,7 @@ export default {
         "Fundamentos-Kubernetes/semana-05-operacion-seguridad/2.reto-roto/01-liveness-probe-ruta-rota.yaml",
         "Fundamentos-Kubernetes/semana-05-operacion-seguridad/2.reto-roto/03-security-context-root-bloqueado.yaml",
         "Fundamentos-Kubernetes/semana-05-operacion-seguridad/2.reto-roto/README.md",
+        "kubecafe-qa/docs/semana-05/hallazgos.md (Retos 01 y 03; corridas reales contra el clúster kind-kubecafe2)",
         `${K8S}/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/`,
       ],
       machines: [

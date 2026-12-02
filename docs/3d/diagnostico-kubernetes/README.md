@@ -57,23 +57,27 @@ sobre una estación del resumen entra a esa sala.
 Los nombres de Pods, Deployments, Services, ConfigMaps y Secrets (`reto-01-imagen`,
 `reto-02-crash`, `kubecafe-barra` / `barra-svc`, `menu-precios-cfg`, `credenciales-kubecafe`...) son
 **literales** del repositorio del curso, no son ilustrativos. Los comandos, mensajes de Events/logs
-y causas raíz vienen del curso, de los hallazgos de QA (`kubecafe-qa/docs/semana-00` a `semana-03`)
-o de kubernetes.io, con su fuente exacta en la ficha de cada etapa.
+y causas raíz vienen del curso, de los hallazgos de QA (`kubecafe-qa/docs/semana-00` a `semana-05`)
+o de kubernetes.io, con su fuente exacta en la ficha de cada etapa. La biblioteca de metáforas
+reutilizada para mantener el lenguaje consistente con el curso vive en
+`~/Projects/explain-in-3d/docs/metaforas-y-semantica.md`.
 
-Dos avisos (`caveat`) quedan marcados explícitamente en el HTML:
+Un aviso (`caveat`) queda marcado explícitamente en el HTML:
 
-1. **Cobertura de QA desigual.** Las etapas `imagepull`, `crashloop`, la mitad de `pending`
-   (recursos) y `sinendpoints` citan una corrida real de QA contra el clúster Kind. Las etapas
-   `configerror`, `oomkilled`, `probecrash` y la otra mitad de `pending` (el PVC) solo tienen la
-   fuente del propio repositorio del curso, porque `kubecafe-qa` todavía no tiene
-   `docs/semana-04/hallazgos.md` ni `docs/semana-05/hallazgos.md` (ver
-   `../../plan-ponerse-al-dia.md`).
-2. **La etapa 7 no es un solo estado.** El curso agrupa el liveness probe roto y el
-   `securityContext` bloqueado bajo la misma semana de "salud y seguridad", pero sus síntomas no
-   son el mismo: el probe roto sí reinicia el contenedor (`Unhealthy` → `CrashLoopBackOff`); un
-   `runAsNonRoot: true` sin un usuario no-root válido en la imagen da `CreateContainerConfigError`
-   — el contenedor nunca llega a arrancar, no hay reinicios que contar. La figura muestra ambos con
-   esa diferencia marcada en vez de igualarlos.
+- **La etapa 7 no es un solo estado.** El curso agrupa el liveness probe roto y el
+  `securityContext` bloqueado bajo la misma semana de "salud y seguridad", pero sus síntomas no
+  son el mismo: el probe roto sí reinicia el contenedor (`Unhealthy` → `CrashLoopBackOff`,
+  confirmado en vivo en `semana-05/hallazgos.md`); un `runAsNonRoot: true` sin un usuario no-root
+  válido en la imagen da `CreateContainerConfigError` — el contenedor nunca llega a arrancar, no
+  hay reinicios que contar. La figura muestra ambos con esa diferencia marcada en vez de igualarlos.
+
+Las siete etapas citan ahora una corrida real de QA (`kubecafe-qa/docs/semana-{00,01,03,04,05}/hallazgos.md`
+contra los clústeres Kind `kubecafe` y `kubecafe2`): `semana-04/hallazgos.md` y
+`semana-05/hallazgos.md` no existían cuando se construyó la primera versión de esta figura (quedaba
+marcado con `caveat` en las etapas `pending`, `configerror`, `oomkilled` y `probecrash`); al
+aparecer esos hallazgos se actualizaron esas cuatro etapas con el mensaje exacto de `kubectl` y, en
+`pending` y `oomkilled`, con un valor de arreglo verificado en vivo en vez de uno solo sugerido
+(`32Mi`, no `64Mi`, para el límite de memoria del Reto 02 de la semana 05).
 
 ## GIFs
 
@@ -97,6 +101,11 @@ Verificación hecha antes de entregar (capturas PNG descargadas con `scp` y revi
 de imágenes, no solo generadas): la línea completa, las 7 salas por dentro, una ficha de puntero
 real (etapa `pending`), la vista superior y el flujo completo a ×8 hasta el final del hilo (37
 entradas) — consola del navegador con **0 console errors, 0 page errors** en la corrida final. Los
-tres GIFs se revisaron extrayendo varios frames de cada uno con `ffmpeg` (no solo el primero) para
-confirmar que ninguno sale vacío; duran 12.6 s, 13.0 s y 9.6 s respectivamente, por debajo del
-límite de 5 MB (2.0 MB, 2.7 MB y 360 KB).
+tres GIFs se revisaron extrayendo 3 frames de cada uno (inicio, mitad, final) con `ffmpeg`, no solo
+el primero, para confirmar que ninguno sale vacío; duran 12.6 s, 13.0 s y 9.6 s respectivamente, por
+debajo del límite de 5 MB (1.99 MB, 3.04 MB y 0.37 MB).
+
+Regenerados el 2026-12-02 (mismo entorno y scripts) después de actualizar las etapas `pending`,
+`configerror`, `oomkilled` y `probecrash` con los hallazgos reales de `semana-04` y `semana-05`;
+repetida la misma verificación en esa corrida (0 console errors, 0 page errors, 37 entradas en el
+hilo del flujo completo).

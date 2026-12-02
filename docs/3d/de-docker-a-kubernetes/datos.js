@@ -56,6 +56,7 @@ export default {
     "https://docs.docker.com/develop/develop-images/dockerfile_best-practices/",
     "https://github.com/hadolint/hadolint (herramienta de industria, no está en el material del curso)",
     "https://github.com/yannh/kubeconform (herramienta de industria, no está en el material del curso)",
+    "explain-in-3d/docs/metaforas-y-semantica.md (biblioteca de metáforas KubeCafé reutilizada en esta figura, con la fuente de cada fila)",
   ],
   ui: {
     overview: "Resumen", compare: "Comparar", step: "Paso", of: "de",
@@ -163,6 +164,7 @@ export default {
         reviews: "trivy image --severity HIGH,CRITICAL sin hallazgos sin parche y digest sha256 generado; si Harbor tiene activada la política de prevención, bloquea el pull de cualquier imagen que la incumpla.",
       },
       facts: [
+        { label: "Analogía KubeCafé (tabla oficial)", value: "Registry (Harbor / Hub) = bodega mayorista: catálogo central donde se almacenan, versionan y escanean las bolsas selladas" },
         { label: "Nomenclatura OCI", value: "<servidor-harbor>/<proyecto>/<imagen>:<tag>, p. ej. harbor.local:8080/kubecafe/kubecafe-api:v1" },
         { label: "Mensaje real de bloqueo", value: "\"Error response from daemon: unknown: The image is vulnerable and cannot be pulled according to the project policy.\"" },
         { label: "Experimento del curso (Alpine vs. Debian)", value: "python:3.12 (~1.0 GB): 15–30+ CVEs críticas/altas · python:3.12-alpine (~50 MB): 0 CVEs (comparación ilustrativa tal como la presenta el curso)" },
@@ -220,6 +222,7 @@ export default {
         reviews: "kubectl apply --dry-run=server (valida esquema, RBAC, cuotas y admission controllers sin escribir en etcd) y, antes de eso, kubeconform contra el esquema oficial de Kubernetes.",
       },
       facts: [
+        { label: "Analogía KubeCafé (tabla oficial)", value: "kube-apiserver = caja / mostrador: ventanilla única donde entran y se validan todos los pedidos (kubectl)" },
         { label: "Modo imperativo vs. declarativo", value: "k run (orden verbal) vs. k apply -f (formulario impreso); este curso usa casi siempre el declarativo" },
         { label: "dry-run=client", value: "Simula localmente, sin tocar el clúster; sirve para generar la plantilla YAML" },
         { label: "dry-run=server", value: "Envía la petición al API Server real: valida permisos RBAC, cuotas y admission controllers, pero no persiste el objeto en etcd" },
@@ -285,6 +288,7 @@ export default {
         reviews: "El objeto queda persistido como la única fuente de verdad del estado deseado; sin quorum, el apiserver no puede confirmar escrituras nuevas (las lecturas existentes pueden seguir sirviendo).",
       },
       facts: [
+        { label: "Analogía KubeCafé (tabla oficial)", value: "etcd = libro contable: registro absoluto, oficial e inmutable de todas las órdenes y el estado de las mesas" },
         { label: "Qué es", value: "Base de datos llave-valor distribuida; guarda todo el estado del clúster (objetos, configuración, estado)" },
         { label: "Quién lo lee", value: "Solo el kube-apiserver habla directo con etcd; el resto de componentes observan (watch) al apiserver" },
         { label: "Producción (oficial, no este laboratorio)", value: "Kubernetes recomienda 3 o 5 miembros con consenso Raft para tolerar la caída de uno sin perder quorum" },
@@ -333,6 +337,7 @@ export default {
         reviews: "El Pod solo se liga (bind) a un nodo que cumpla sus resources.requests y no tenga un taint sin tolerancia correspondiente.",
       },
       facts: [
+        { label: "Analogía KubeCafé (tabla oficial)", value: "kube-scheduler = despachador de mesas: revisa qué mesa de barismo tiene cafetera y agua libres para asignar la bandeja" },
         { label: "Qué filtra", value: "resources.requests (CPU/RAM mínimos garantizados) y taints/tolerations de cada nodo" },
         { label: "Qué NO hace", value: "El scheduler no arranca contenedores: solo decide y anota en qué nodo debería vivir el Pod" },
         { label: "Diagnóstico", value: "kubectl describe pod muestra en Events por qué un nodo fue descartado (p. ej. Insufficient cpu)" },
@@ -383,6 +388,7 @@ export default {
         reviews: "Running + Ready 1/1: readinessProbe en verde y el Pod aparece Ready:true, Serving:true en el EndpointSlice del Service.",
       },
       facts: [
+        { label: "Analogía KubeCafé (tabla oficial)", value: "kubelet = barista de la mesa: recibe órdenes de la gerencia, prepara la bandeja y vigila que las tazas no se enfríen" },
         { label: "startupProbe", value: "Protege apps lentas al arrancar; mientras no pase, no corren ni readiness ni liveness" },
         { label: "readinessProbe", value: "Decide si el Pod entra al EndpointSlice (recibe tráfico); si falla, Kubernetes NO reinicia el contenedor, solo lo saca de la lista de tráfico" },
         { label: "livenessProbe", value: "Si falla 3 veces seguidas, Kubernetes mata y reinicia el contenedor (Killing container)" },
@@ -441,6 +447,7 @@ export default {
         reviews: "Replicas Ready == Replicas Desired; el rollout queda \"successfully rolled out\" o se revierte con rollout undo antes de darse por bueno.",
       },
       facts: [
+        { label: "Analogía KubeCafé (tabla oficial)", value: "Controller Manager / ReplicaSet = supervisor de salón: vigila que todo coincida con el libro contable; si una taza se derrama, ordena otra al instante" },
         { label: "Jerarquía", value: "Deployment → ReplicaSet → Pods; el Deployment administra versiones y rollouts, el ReplicaSet cuenta réplicas" },
         { label: "Autorreparación citada", value: "\"El Controlador de Réplicas detectó que Actual: 2 != Desired: 3 y ordenó crear un nuevo Pod idéntico\"" },
         { label: "RollingUpdate", value: "maxSurge / maxUnavailable: reemplaza Pods de a poco, sin apagar el servicio completo" },
@@ -494,6 +501,7 @@ export default {
         reviews: "Endpoints / EndpointSlices no vacíos, HTTPRoute con Accepted=True y ResolvedRefs=True, y un curl de punta a punta responde 200 OK: recién ahí se certifica el despliegue completo.",
       },
       facts: [
+        { label: "Analogía KubeCafé (tabla oficial)", value: "Service = mesero de barra fija; Gateway + HTTPRoute = puerta y recepción que reciben a los clientes de la calle" },
         { label: "Service (ClusterIP)", value: "IP virtual estable; balancea tráfico solo hacia Pods con label correcto Y Ready:true" },
         { label: "EndpointSlice reemplaza a Endpoints", value: "discovery.k8s.io/v1 divide las IPs en bloques de hasta 100; Endpoints (v1) está deprecado desde Kubernetes v1.33+" },
         { label: "Gateway API", value: "Sucesor oficial de Ingress: Gateway gestiona TLS/puertos de entrada, HTTPRoute decide el enrutamiento por path, host o header" },
