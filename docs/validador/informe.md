@@ -97,3 +97,7 @@ Ningún estudiante de las semanas 01 a 06 cambia. Los nombres no se publican aqu
 ## Nota de infraestructura (no es del curso)
 
 La verificación con el oráculo se hizo en un clúster Kind de un solo host. La carga concurrente de varias pruebas a la vez degradó el CNI (Cilium) y dejó namespaces en `Terminating`; se recuperó reiniciando Cilium y liberando esos namespaces. No afecta a los hallazgos (cada uno se confirmó antes), pero es un recordatorio: las corridas contra un Kind compartido deben ser secuenciales.
+
+## Performance / ReDoS
+
+Se alimentó cada validador con entradas adversarias crecientes (hasta archivos de ~1MB) para buscar backtracking catastrófico (`qa/validador/redos.cjs`). **No se encontró ReDoS:** los regex son lineales sobre entradas realistas. El único caso que se desvía, `04-volumen-mountpath-roto`, llega a ~100ms solo con un archivo sintético de miles de nombres idénticos de varios KB cada uno (comparación de cadenas O(n·longitud)); con nombres normales un archivo de 1MB se evalúa en ~11ms. No es explotable para colgar el runner; se deja anotado como nota de rendimiento, no como defecto.
