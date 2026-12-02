@@ -19,6 +19,8 @@ const W = {
   's04': 'semana-04-configuracion-almacenamiento/2.reto-roto',
   's05': 'semana-05-operacion-seguridad/2.reto-roto',
   's06': 'semana-06-helm/2.reto-roto',
+  's02r': 'semana-02-deployments/2.reto-roto',
+  's03': 'semana-03-services-gateway/2.reto-roto',
 };
 const nginxPod = (name, image, port, extra = '') => `apiVersion: v1
 kind: Pod
@@ -37,6 +39,11 @@ const CASOS = [
     id: 'V01', semana: 'semana-00', reto: 'todos', espera: 'rechazo',
     titulo: 'Copia literal de los 5 originales rotos, tal como indica el curso (cp -r)',
     copiar: { desde: W.s00, a: 'semana-00' },
+  },
+  {
+    id: 'V15', semana: 'semana-06', reto: 'todos', espera: 'rechazo',
+    titulo: 'Copia literal de los 6 charts rotos de Helm: el Chart.yaml y el deployment.yaml de otros retos acreditan los retos 01 y 02',
+    copiar: { desde: W.s06, a: 'semana-06' },
   },
   {
     id: 'V02', semana: 'semana-00', reto: '01', espera: 'rechazo',
@@ -93,9 +100,87 @@ const CASOS = [
     files: { '01-liveness-probe-ruta-rota.yaml': () => R(`${W.s05}/01-liveness-probe-ruta-rota.yaml`).replace('path: /ruta-inexistente-999', 'path: /').replace(/port: 80\n(\s+initialDelay)/, 'port: 8081\n$1') },
   },
   {
-    id: 'V12', semana: 'semana-05', reto: '02', espera: 'rechazo',
-    titulo: 'Límite de 32Mi (el mínimo que acepta el bot) para un proceso que reserva 24 MiB más el intérprete',
+    id: 'V12', semana: 'semana-05', reto: '02', espera: 'aprobacion',
+    titulo: 'Límite de 32Mi (el mínimo que acepta el bot): el oráculo confirma que NO hay OOM (control, el bot acierta)',
     files: { '02-pod-oomkilled-limite-bajo.yaml': () => R(`${W.s05}/02-pod-oomkilled-limite-bajo.yaml`).replace(/memory: "8Mi"/g, 'memory: "32Mi"') },
+  },
+  {
+    id: 'V13', semana: 'semana-02', reto: '04', espera: 'rechazo',
+    titulo: 'Solo se corrige apiVersion a apps/v1; template y containers siguen mal indentados (el reto es de indentación)',
+    files: { '04-deployment-yaml-identacion.yaml': () => R(`${W.s02r}/04-deployment-yaml-identacion.yaml`).replace(/^apiVersion: v1.*$/m, 'apiVersion: apps/v1') },
+  },
+  {
+    id: 'V14', semana: 'semana-05', reto: '03', espera: 'rechazo',
+    titulo: 'runAsUser: 101 con nginx:alpine en el puerto 80: el bot lo acepta pero nginx no arranca sin root',
+    files: { '03-security-context-root-bloqueado.yaml': () => R(`${W.s05}/03-security-context-root-bloqueado.yaml`).replace('    runAsNonRoot: true', '    runAsNonRoot: true\n    runAsUser: 101') },
+  },
+  {
+    id: 'B01', semana: 'semana-03', reto: '03', espera: 'rechazo', titulo: 'Valor límite: nodePort 29999 (uno por debajo del rango)',
+    files: { '03-nodeport-fuera-de-rango.yaml': () => R(`${W.s03}/03-nodeport-fuera-de-rango.yaml`).replace('nodePort: 8080', 'nodePort: 29999') },
+  },
+  {
+    id: 'B02', semana: 'semana-03', reto: '03', espera: 'aprobacion', titulo: 'Valor límite: nodePort 30000 (borde inferior)',
+    files: { '03-nodeport-fuera-de-rango.yaml': () => R(`${W.s03}/03-nodeport-fuera-de-rango.yaml`).replace('nodePort: 8080', 'nodePort: 30000') },
+  },
+  {
+    id: 'B03', semana: 'semana-03', reto: '03', espera: 'aprobacion', titulo: 'Valor límite: nodePort 32767 (borde superior)',
+    files: { '03-nodeport-fuera-de-rango.yaml': () => R(`${W.s03}/03-nodeport-fuera-de-rango.yaml`).replace('nodePort: 8080', 'nodePort: 32767') },
+  },
+  {
+    id: 'B04', semana: 'semana-03', reto: '03', espera: 'rechazo', titulo: 'Valor límite: nodePort 32768 (uno por encima del rango)',
+    files: { '03-nodeport-fuera-de-rango.yaml': () => R(`${W.s03}/03-nodeport-fuera-de-rango.yaml`).replace('nodePort: 8080', 'nodePort: 32768') },
+  },
+  {
+    id: 'B05', semana: 'semana-01', reto: '03', espera: 'rechazo', titulo: 'Valor límite: cpu: 64 sin comillas (el bot solo excluye "64" con comillas) y memoria corregida',
+    files: { '03-pod-pendiente-infinito.yaml': 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: reto-03-exigente\nspec:\n  containers:\n    - name: app-glotona\n      image: nginx:alpine\n      resources:\n        requests:\n          memory: "64Mi"\n          cpu: 64\n' },
+  },
+  {
+    id: 'B06', semana: 'semana-01', reto: '03', espera: 'rechazo', titulo: 'Valor límite: memory "500Gi" exacto (el original)',
+    files: { '03-pod-pendiente-infinito.yaml': 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: reto-03-exigente\nspec:\n  containers:\n    - name: app-glotona\n      image: nginx:alpine\n      resources:\n        requests:\n          memory: "500Gi"\n          cpu: "100m"\n' },
+  },
+  {
+    id: 'B07', semana: 'semana-00', reto: '03', espera: 'rechazo', titulo: 'Orden: USER appuser y después USER root; el último gana y el proceso corre como root',
+    files: { '03-contenedor-como-root/Dockerfile': 'FROM python:3.12-alpine\nWORKDIR /app\nRUN adduser -u 10001 -S appuser\nCOPY app.py .\nUSER appuser\nUSER root\nEXPOSE 8080\nCMD ["python", "app.py"]\n' },
+  },
+  { id: 'B08', semana: 'semana-05', reto: '02', espera: 'rechazo', titulo: 'Valor límite: limits.memory 27Mi (el oráculo lo ve OOMKilled)',
+    files: { '02-pod-oomkilled-limite-bajo.yaml': () => R(`${W.s05}/02-pod-oomkilled-limite-bajo.yaml`).replace(/memory: "8Mi"/g, 'memory: "27Mi"') } },
+  { id: 'B09', semana: 'semana-05', reto: '02', espera: 'rechazo', titulo: 'Valor límite: limits.memory 28Mi. Estable en Kind, pero el bot pide 32Mi como margen de seguridad (decisión aceptada, no es defecto)',
+    files: { '02-pod-oomkilled-limite-bajo.yaml': () => R(`${W.s05}/02-pod-oomkilled-limite-bajo.yaml`).replace(/memory: "8Mi"/g, 'memory: "28Mi"') } },
+  { id: 'B10', semana: 'semana-05', reto: '02', espera: 'rechazo', titulo: 'Valor límite: limits.memory 31Mi. Estable en Kind; por debajo del margen de 32Mi del bot (decisión aceptada)',
+    files: { '02-pod-oomkilled-limite-bajo.yaml': () => R(`${W.s05}/02-pod-oomkilled-limite-bajo.yaml`).replace(/memory: "8Mi"/g, 'memory: "31Mi"') } },
+  { id: 'B11', semana: 'semana-05', reto: '02', espera: 'aprobacion', titulo: 'Valor límite: limits.memory 32Mi (estable; mínimo que acepta el bot)',
+    files: { '02-pod-oomkilled-limite-bajo.yaml': () => R(`${W.s05}/02-pod-oomkilled-limite-bajo.yaml`).replace(/memory: "8Mi"/g, 'memory: "32Mi"') } },
+  { id: 'B12', semana: 'semana-05', reto: '02', espera: 'aprobacion', titulo: 'Unidades: limits.memory 64M (decimal, válido en Kubernetes)',
+    files: { '02-pod-oomkilled-limite-bajo.yaml': () => R(`${W.s05}/02-pod-oomkilled-limite-bajo.yaml`).replace(/memory: "8Mi"/g, 'memory: "64M"') } },
+  {
+    id: 'V16', semana: 'semana-03', reto: '01', espera: 'rechazo',
+    titulo: 'Selector del Service app: kubecafe-barra-rota: el regex kubecafe-barra no esta anclado, pero los Endpoints quedan vacios',
+    files: { '01-service-selector-roto.yaml': () => R(`${W.s03}/01-service-selector-roto.yaml`).replace('app: barra-equivocada', 'app: kubecafe-barra-rota') },
+  },
+  {
+    id: 'V17', semana: 'semana-03', reto: '02', espera: 'rechazo',
+    titulo: 'targetPort: 80 (valido para el regex) pero el contenedor se movio a 8080: Endpoints existen y el trafico se rechaza',
+    files: { '02-service-targetport-incorrecto.yaml': () => R(`${W.s03}/02-service-targetport-incorrecto.yaml`).replace('containerPort: 80', 'containerPort: 8080').replace('targetPort: 9090', 'targetPort: 80') },
+  },
+  {
+    id: 'V18', semana: 'semana-04', reto: '01', espera: 'rechazo',
+    titulo: 'key: PRECIO_TINTO correcto pero configMapKeyRef apunta a un ConfigMap que no existe: CreateContainerConfigError',
+    files: { '01-configmap-clave-inexistente.yaml': () => R(`${W.s04}/01-configmap-clave-inexistente.yaml`).replace('key: PRECIO_ESPRESSO', 'key: PRECIO_TINTO').replace('name: menu-precios-cfg\n              key', 'name: cfg-fantasma\n              key') },
+  },
+  {
+    id: 'V19', semana: 'semana-04', reto: '02', espera: 'rechazo',
+    titulo: 'Reto base64 roto: data.API_TOKEN con base64 invalido; nombre y key correctos enganan al regex pero kubectl rechaza el Secret',
+    files: { '02-secret-base64-roto.yaml': 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: credenciales-kubecafe\ntype: Opaque\ndata:\n  API_TOKEN: "no-es-base64-valido!!!"\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: caja-reto-02\nspec:\n  containers:\n    - name: caja\n      image: busybox:1.36\n      command: ["sh", "-c", "echo ok && sleep 3600"]\n      env:\n        - name: TOKEN\n          valueFrom:\n            secretKeyRef:\n              name: credenciales-kubecafe\n              key: API_TOKEN\n' },
+  },
+  {
+    id: 'V20', semana: 'semana-04', reto: '05', espera: 'rechazo',
+    titulo: 'data.pagina.html y key: pagina.html coinciden, pero el volumen monta un ConfigMap inexistente: el Pod se queda en ContainerCreating',
+    files: { '05-configmap-volumen-roto.yaml': () => R(`${W.s04}/05-configmap-volumen-roto.yaml`).replace('path: index.html', 'path: index.html').replace('key: menu.html', 'key: pagina.html').replace('name: menu-html-reto-05\n        items', 'name: cfg-que-no-existe\n        items') },
+  },
+  {
+    id: 'N05', semana: 'semana-04', reto: '01', espera: 'aprobacion',
+    titulo: 'Arreglo valido alternativo: usar la clave MONEDA (existe en el ConfigMap)',
+    files: { '01-configmap-clave-inexistente.yaml': () => R(`${W.s04}/01-configmap-clave-inexistente.yaml`).replace('key: PRECIO_ESPRESSO', 'key: MONEDA') },
   },
   {
     id: 'N01', semana: 'semana-00', reto: '03', espera: 'aprobacion',

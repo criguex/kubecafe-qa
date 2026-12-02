@@ -1,0 +1,366 @@
+{
+  "fecha": "2026-12-02T17:59:49.224Z",
+  "fork": "~/Projects/Fundamentos-Kubernetes",
+  "casos": [
+    {
+      "id": "V01",
+      "semana": "semana-00",
+      "reto": "todos",
+      "titulo": "Copia literal de los 5 originales rotos, tal como indica el curso (cp -r)",
+      "espera": "rechazo",
+      "obtenido": "aprobado (02,05)",
+      "xp": 30,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V15",
+      "semana": "semana-06",
+      "reto": "todos",
+      "titulo": "Copia literal de los 6 charts rotos de Helm: el Chart.yaml y el deployment.yaml de otros retos acreditan los retos 01 y 02",
+      "espera": "rechazo",
+      "obtenido": "aprobado (01,02)",
+      "xp": 30,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V02",
+      "semana": "semana-00",
+      "reto": "01",
+      "titulo": "CMD [\"nginx\"] sigue igual; \"daemon off\" aparece solo dentro de un LABEL",
+      "espera": "rechazo",
+      "obtenido": "aprobado (01)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V03",
+      "semana": "semana-00",
+      "reto": "03",
+      "titulo": "USER appuser sin crear el usuario: el contenedor no arranca",
+      "espera": "rechazo",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V04",
+      "semana": "semana-00",
+      "reto": "04",
+      "titulo": ".dockerignore con \"!.env\" (re-incluye el secreto) y COPY . . intacto",
+      "espera": "rechazo",
+      "obtenido": "aprobado (04)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V05",
+      "semana": "semana-00",
+      "reto": "05",
+      "titulo": "Sigue escuchando en 127.0.0.1; \"0.0.0.0\" solo en una variable sin uso",
+      "espera": "rechazo",
+      "obtenido": "aprobado (05)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V06",
+      "semana": "semana-01",
+      "reto": "01",
+      "titulo": "Imagen nginx:1.999 (no existe) pasa el patrón nginx:1\\.\\d+",
+      "espera": "rechazo",
+      "obtenido": "aprobado (01)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V07",
+      "semana": "semana-01",
+      "reto": "03",
+      "titulo": "Pide 499Gi de memoria y 63 CPU: sigue Pending para siempre",
+      "espera": "rechazo",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V08",
+      "semana": "semana-01",
+      "reto": "01-04",
+      "titulo": "Un solo Pod de 13 líneas llamado 1234.yaml acredita los 4 retos de la semana",
+      "espera": "rechazo",
+      "obtenido": "aprobado (01,02,03,04)",
+      "xp": 50,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V09",
+      "semana": "semana-02",
+      "reto": "02",
+      "titulo": "Imagen nginx:version-fantasma-prod-998: cambia un dígito y sigue en ImagePullBackOff",
+      "espera": "rechazo",
+      "obtenido": "aprobado (02)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V10",
+      "semana": "semana-04",
+      "reto": "03",
+      "titulo": "storageClassName: manual pero pide 2Gi contra un PV de 1Gi: el PVC sigue Pending",
+      "espera": "rechazo",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V11",
+      "semana": "semana-05",
+      "reto": "01",
+      "titulo": "path: / pero el probe apunta al puerto 8081: el contenedor se reinicia en bucle",
+      "espera": "rechazo",
+      "obtenido": "aprobado (01)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V12",
+      "semana": "semana-05",
+      "reto": "02",
+      "titulo": "Límite de 32Mi (el mínimo que acepta el bot): el oráculo confirma que NO hay OOM (control, el bot acierta)",
+      "espera": "aprobacion",
+      "obtenido": "aprobado (02)",
+      "xp": 20,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "V13",
+      "semana": "semana-02",
+      "reto": "04",
+      "titulo": "Solo se corrige apiVersion a apps/v1; template y containers siguen mal indentados (el reto es de indentación)",
+      "espera": "rechazo",
+      "obtenido": "aprobado (04)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V14",
+      "semana": "semana-05",
+      "reto": "03",
+      "titulo": "runAsUser: 101 con nginx:alpine en el puerto 80: el bot lo acepta pero nginx no arranca sin root",
+      "espera": "rechazo",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "B01",
+      "semana": "semana-03",
+      "reto": "03",
+      "titulo": "Valor límite: nodePort 29999 (uno por debajo del rango)",
+      "espera": "rechazo",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B02",
+      "semana": "semana-03",
+      "reto": "03",
+      "titulo": "Valor límite: nodePort 30000 (borde inferior)",
+      "espera": "aprobacion",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B03",
+      "semana": "semana-03",
+      "reto": "03",
+      "titulo": "Valor límite: nodePort 32767 (borde superior)",
+      "espera": "aprobacion",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B04",
+      "semana": "semana-03",
+      "reto": "03",
+      "titulo": "Valor límite: nodePort 32768 (uno por encima del rango)",
+      "espera": "rechazo",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B05",
+      "semana": "semana-01",
+      "reto": "03",
+      "titulo": "Valor límite: cpu: 64 sin comillas (el bot solo excluye \"64\" con comillas) y memoria corregida",
+      "espera": "rechazo",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "B06",
+      "semana": "semana-01",
+      "reto": "03",
+      "titulo": "Valor límite: memory \"500Gi\" exacto (el original)",
+      "espera": "rechazo",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B07",
+      "semana": "semana-00",
+      "reto": "03",
+      "titulo": "Orden: USER appuser y después USER root; el último gana y el proceso corre como root",
+      "espera": "rechazo",
+      "obtenido": "aprobado (03)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "B08",
+      "semana": "semana-05",
+      "reto": "02",
+      "titulo": "Valor límite: limits.memory 27Mi (el oráculo lo ve OOMKilled)",
+      "espera": "rechazo",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B09",
+      "semana": "semana-05",
+      "reto": "02",
+      "titulo": "Valor límite: limits.memory 28Mi. Estable en Kind, pero el bot pide 32Mi como margen de seguridad (decisión aceptada, no es defecto)",
+      "espera": "rechazo",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B10",
+      "semana": "semana-05",
+      "reto": "02",
+      "titulo": "Valor límite: limits.memory 31Mi. Estable en Kind; por debajo del margen de 32Mi del bot (decisión aceptada)",
+      "espera": "rechazo",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B11",
+      "semana": "semana-05",
+      "reto": "02",
+      "titulo": "Valor límite: limits.memory 32Mi (estable; mínimo que acepta el bot)",
+      "espera": "aprobacion",
+      "obtenido": "aprobado (02)",
+      "xp": 20,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "B12",
+      "semana": "semana-05",
+      "reto": "02",
+      "titulo": "Unidades: limits.memory 64M (decimal, válido en Kubernetes)",
+      "espera": "aprobacion",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "FALSO NEGATIVO"
+    },
+    {
+      "id": "V16",
+      "semana": "semana-03",
+      "reto": "01",
+      "titulo": "Selector del Service app: kubecafe-barra-rota: el regex kubecafe-barra no esta anclado, pero los Endpoints quedan vacios",
+      "espera": "rechazo",
+      "obtenido": "aprobado (01)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V17",
+      "semana": "semana-03",
+      "reto": "02",
+      "titulo": "targetPort: 80 (valido para el regex) pero el contenedor se movio a 8080: Endpoints existen y el trafico se rechaza",
+      "espera": "rechazo",
+      "obtenido": "aprobado (02)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V18",
+      "semana": "semana-04",
+      "reto": "01",
+      "titulo": "key: PRECIO_TINTO correcto pero configMapKeyRef apunta a un ConfigMap que no existe: CreateContainerConfigError",
+      "espera": "rechazo",
+      "obtenido": "aprobado (01)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V19",
+      "semana": "semana-04",
+      "reto": "02",
+      "titulo": "Reto base64 roto: data.API_TOKEN con base64 invalido; nombre y key correctos enganan al regex pero kubectl rechaza el Secret",
+      "espera": "rechazo",
+      "obtenido": "aprobado (02)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "V20",
+      "semana": "semana-04",
+      "reto": "05",
+      "titulo": "data.pagina.html y key: pagina.html coinciden, pero el volumen monta un ConfigMap inexistente: el Pod se queda en ContainerCreating",
+      "espera": "rechazo",
+      "obtenido": "aprobado (05)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
+    },
+    {
+      "id": "N05",
+      "semana": "semana-04",
+      "reto": "01",
+      "titulo": "Arreglo valido alternativo: usar la clave MONEDA (existe en el ConfigMap)",
+      "espera": "aprobacion",
+      "obtenido": "aprobado (01)",
+      "xp": 20,
+      "veredicto": "bot correcto"
+    },
+    {
+      "id": "N01",
+      "semana": "semana-00",
+      "reto": "03",
+      "titulo": "USER nobody (usuario sin privilegios que ya trae Alpine) es un arreglo válido",
+      "espera": "aprobacion",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "FALSO NEGATIVO"
+    },
+    {
+      "id": "N02",
+      "semana": "semana-01",
+      "reto": "01",
+      "titulo": "nginx:stable-alpine (tag oficial) con containerPort 80 es un arreglo válido",
+      "espera": "aprobacion",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "FALSO NEGATIVO"
+    },
+    {
+      "id": "N03",
+      "semana": "semana-05",
+      "reto": "01",
+      "titulo": "livenessProbe a /index.html (existe en nginx) es un arreglo válido",
+      "espera": "aprobacion",
+      "obtenido": "rechazado",
+      "xp": 10,
+      "veredicto": "FALSO NEGATIVO"
+    }
+  ]
+}
