@@ -1,0 +1,38 @@
+# ==============================================================================
+# 💥 RETO ROTO 04: HTTPRoute Desconectado del Gateway y Backend
+# Síntoma: La ruta `kubecafe-api-route` queda en estado `Accepted: False` o no enruta,
+#          porque apunta a un Gateway inexistente (`gateway-fantasma`) y a un puerto
+#          equivocado (`8080`) en `cocina-svc`.
+# Objetivo: Conecta el HTTPRoute al Gateway `kubecafe-gateway` y al backend `cocina-svc`
+#           en el puerto correcto (`80`).
+# ==============================================================================
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kubecafe-api-route
+spec:
+  parentRefs:
+    # FALLO ORIGINAL: parentRefs.name apuntaba a "gateway-fantasma", un Gateway que no
+    # existe en el cluster (ni en este ni en ningun namespace), por lo que el HTTPRoute
+    # nunca se enlazaba a ningun listener (status.parents vacio / condicion Accepted en
+    # False). Se descubrio con:
+    #   kubectl get gateway -A                              -> no existe "gateway-fantasma"
+    #   kubectl get httproute kubecafe-api-route -o yaml     -> status.parents: [] (sin entradas)
+    # El nombre real del Gateway instalado con Cilium (ver 1.ejemplos/04-gateway-api-httproute.yaml)
+    # es "kubecafe-gateway" (gatewayClassName: cilium, listener HTTP en el puerto 80).
+    # AJUSTE: se cambia parentRefs.name a "kubecafe-gateway".
+    - name: kubecafe-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: cocina-svc
+          # FALLO ORIGINAL: port: 8080 no es el puerto real del Service "cocina-svc" (expone
+          # el 80, ver 1.ejemplos/04-gateway-api-httproute.yaml), por lo que la condicion
+          # ResolvedRefs del HTTPRoute quedaba en False (referencia de backend invalida).
+          # Se descubrio con:
+          #   kubectl get svc cocina-svc -o jsonpath='{.spec.ports[0].port}'  -> 80
+          # AJUSTE: se cambia el puerto del backendRef a 80.
+          port: 80

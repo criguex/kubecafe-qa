@@ -11,7 +11,7 @@ Laboratorio de calidad sobre el workshop [De Cero a Capitán en Kubernetes](http
 | 00 | Docker | 5/5 | 16 PASA, 0 FALLA | [PR #178](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/178) |
 | 01 | Arquitectura y Pods | 4/4 | 18 PASA, 0 FALLA | [PR #179](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/179) |
 | 02 | Deployments | 4/4 | verificado en vivo | [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180) |
-| 03 | Services y Gateway API | 0/4 | pendiente | |
+| 03 | Services y Gateway API | 4/4 | 14 PASA, 0 FALLA | [PR #183](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/183) |
 | 04 | Configuración y almacenamiento | 0/5 | pendiente | |
 | 05 | Salud, recursos y RBAC | 0/4 | pendiente | |
 | 06 | Helm | 0/6 | pendiente | |
@@ -47,7 +47,7 @@ Las fuentes de cada dato están en `docs/3d/de-docker-a-kubernetes/datos.js` y e
 
 ## Hallazgos
 
-- **Validador del bot: 25 defectos (21 falsos positivos, 4 falsos negativos)**, confirmados en un clúster real con una [suite de 36 mutantes](qa/validador/mutantes.cjs). Informe: [docs/validador/informe.md](docs/validador/informe.md). Reportado al curso en el [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181) con el arreglo en el [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
+- **Validador del bot: 26 defectos (22 falsos positivos, 4 falsos negativos)**, confirmados en un clúster real con una [suite de 37 mutantes](qa/validador/mutantes.cjs). Informe: [docs/validador/informe.md](docs/validador/informe.md). Reportado al curso en el [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181) con el arreglo en el [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
 
 - **Semana 00, reto 02:** el validador oficial da por resuelto el reto aunque el Dockerfile siga roto, porque busca la variable también en el README del reto, que ya trae esas palabras. El arnés lo detecta porque levanta el contenedor. Detalle en [docs/semana-00/hallazgos.md](docs/semana-00/hallazgos.md).
 

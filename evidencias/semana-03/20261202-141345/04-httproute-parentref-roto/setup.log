@@ -1,0 +1,8 @@
+deployment.apps/kubecafe-cocina created
+service/cocina-svc created
+Waiting for deployment "kubecafe-cocina" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kubecafe-cocina" successfully rolled out
+gateway.gateway.networking.k8s.io/kubecafe-gateway created
+NAME               CLASS    ADDRESS   PROGRAMMED   AGE
+kubecafe-gateway   cilium             False        8s
+cilium-gateway-kubecafe-gateway ClusterIP (Envoy): 10.96.24.22

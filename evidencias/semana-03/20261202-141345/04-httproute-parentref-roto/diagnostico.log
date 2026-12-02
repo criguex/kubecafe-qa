@@ -1,0 +1,32 @@
+--- kubectl get gateway -A (no existe gateway-fantasma) ---
+NAMESPACE                   NAME               CLASS    ADDRESS   PROGRAMMED   AGE
+kcqa-s03-r04-httproute-gw   kubecafe-gateway   cilium             False        48s
+--- kubectl describe httproute kubecafe-api-route ---
+Name:         kubecafe-api-route
+Namespace:    kcqa-s03-r04-httproute-gw
+Labels:       <none>
+Annotations:  <none>
+API Version:  gateway.networking.k8s.io/v1
+Kind:         HTTPRoute
+Metadata:
+  Creation Timestamp:  2026-12-02T19:19:19Z
+  Generation:          1
+  Resource Version:    11428
+  UID:                 5448be15-662d-4f35-9135-810214109815
+Spec:
+  Parent Refs:
+    Group:  gateway.networking.k8s.io
+    Kind:   Gateway
+    Name:   gateway-fantasma
+  Rules:
+    Backend Refs:
+      Group:   
+      Kind:    Service
+      Name:    cocina-svc
+      Port:    8080
+      Weight:  1
+    Matches:
+      Path:
+        Type:   PathPrefix
+        Value:  /api
+Events:         <none>

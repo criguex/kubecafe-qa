@@ -1,0 +1,10 @@
+deployment.apps/kubecafe-barra created (server dry run)
+service/barra-svc created (server dry run)
+exit(01-service-selector-roto.yaml)=0
+deployment.apps/kubecafe-caja created (server dry run)
+service/caja-svc created (server dry run)
+exit(02-service-targetport-incorrecto.yaml)=0
+service/vitrina-svc created (server dry run)
+exit(03-nodeport-fuera-de-rango.yaml)=0
+httproute.gateway.networking.k8s.io/kubecafe-api-route created (server dry run)
+exit(04-httproute-parentref-roto.yaml)=0

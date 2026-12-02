@@ -1,0 +1,25 @@
+# ==============================================================================
+# 💥 RETO ROTO 03: NodePort Fuera de Rango Válido
+# Síntoma: Al ejecutar `kubectl apply`, el API Server rechaza el Service indicando:
+#          "provided port is not in the valid range. The range of valid ports is 30000-32767"
+# Objetivo: Asigna un `nodePort` válido (ej. 30090) dentro del rango permitido.
+# ==============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: vitrina-svc
+spec:
+  type: NodePort
+  selector:
+    app: kubecafe-menu
+  ports:
+    - port: 80
+      targetPort: 80
+      # FALLO ORIGINAL: nodePort: 8080 esta fuera del rango valido 30000-32767, por lo que
+      # el API Server rechazaba el Service completo (no se llegaba a crear el objeto). Se
+      # descubrio con:
+      #   kubectl apply -f 03-nodeport-fuera-de-rango.yaml
+      #     -> Error from server (Invalid): Service "vitrina-svc" is invalid: ...
+      #        provided port is not in the valid range. The range of valid ports is 30000-32767
+      # AJUSTE: se cambia nodePort a 30090 (dentro del rango permitido 30000-32767).
+      nodePort: 30090

@@ -1,0 +1,12 @@
+deployment.apps/kubecafe-barra created
+service/barra-svc created
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/kubecafe-barra   2/2     2            2           5s    barra        nginx:alpine   app=kubecafe-barra
+
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/barra-svc   ClusterIP   10.96.238.207   <none>        80/TCP    5s    app=barra-equivocada
+
+NAME                  ENDPOINTS   AGE
+endpoints/barra-svc   <none>      5s
+endpoints.subsets original: ''

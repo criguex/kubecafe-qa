@@ -1,0 +1,15 @@
+deployment.apps/kubecafe-barra created
+service/barra-svc created
+Waiting for deployment "kubecafe-barra" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "kubecafe-barra" rollout to finish: 1 of 2 updated replicas are available...
+deployment "kubecafe-barra" successfully rolled out
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/kubecafe-barra   2/2     2            2           6s    barra        nginx:alpine   app=kubecafe-barra
+
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/barra-svc   ClusterIP   10.96.186.166   <none>        80/TCP    6s    app=kubecafe-barra
+
+NAME                  ENDPOINTS                         AGE
+endpoints/barra-svc   10.244.1.139:80,10.244.2.233:80   6s
+endpoints.subsets corregido: '[{"addresses":[{"ip":"10.244.1.139","nodeName":"kubecafe-worker","targetRef":{"kind":"Pod","name":"kubecafe-barra-5c54b87df7-w9sdl","namespace":"kcqa-s03-r01-service-selector","uid":"633e2e71-324c-4cee-b50f-6d3fc63e6af1"}},{"ip":"10.244.2.233","nodeName":"kubecafe-worker2","targetRef":{"kind":"Pod","name":"kubecafe-barra-5c54b87df7-8fb9n","namespace":"kcqa-s03-r01-service-selector","uid":"0429c212-ae3b-4bdd-9eee-2ad42fba582e"}}],"ports":[{"port":80,"protocol":"TCP"}]}]' ; curl http://barra-svc -> 200

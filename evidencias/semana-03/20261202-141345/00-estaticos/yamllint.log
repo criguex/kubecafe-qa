@@ -1,0 +1,8 @@
+--- aportes-comunidad/soluciones-retos/criguex/semana-03/01-service-selector-roto.yaml ---
+exit=0
+--- aportes-comunidad/soluciones-retos/criguex/semana-03/02-service-targetport-incorrecto.yaml ---
+exit=0
+--- aportes-comunidad/soluciones-retos/criguex/semana-03/03-nodeport-fuera-de-rango.yaml ---
+exit=0
+--- aportes-comunidad/soluciones-retos/criguex/semana-03/04-httproute-parentref-roto.yaml ---
+exit=0

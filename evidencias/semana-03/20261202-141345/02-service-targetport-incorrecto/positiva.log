@@ -1,0 +1,14 @@
+deployment.apps/kubecafe-caja created
+service/caja-svc created
+Waiting for deployment "kubecafe-caja" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kubecafe-caja" successfully rolled out
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/kubecafe-caja   1/1     1            1           5s    caja         nginx:alpine   app=kubecafe-caja
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/caja-svc   ClusterIP   10.96.68.178   <none>        80/TCP    5s    app=kubecafe-caja
+
+NAME                 ENDPOINTS         AGE
+endpoints/caja-svc   10.244.1.254:80   5s
+curl http://caja-svc (corregido) -> 200

@@ -1,0 +1,14 @@
+deployment.apps/kcqa-menu-backend created
+Waiting for deployment "kcqa-menu-backend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kcqa-menu-backend" successfully rolled out
+service/vitrina-svc created
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/kcqa-menu-backend   1/1     1            1           5s    web          nginx:alpine   app=kubecafe-menu
+
+NAME                  TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/vitrina-svc   NodePort   10.96.142.117   <none>        80:30090/TCP   4s    app=kubecafe-menu
+
+NAME                    ENDPOINTS         AGE
+endpoints/vitrina-svc   10.244.1.210:80   4s
+nodePort=30090 node_ip=172.20.0.4 ; curl -> 200

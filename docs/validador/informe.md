@@ -25,10 +25,10 @@ Suite: [`qa/validador/mutantes.cjs`](../../qa/validador/mutantes.cjs). Oráculo:
 
 | | Validador original | Validador corregido |
 |---|---|---|
-| Casos | 36 | 36 |
-| Falsos positivos (aprueba algo roto) | **21** | 0 |
+| Casos | 37 | 37 |
+| Falsos positivos (aprueba algo roto) | **22** | 0 |
 | Falsos negativos (rechaza algo válido) | **4** | 0 |
-| Casos donde el bot acierta | 11 | 36 |
+| Casos donde el bot acierta | 11 | 37 |
 
 ### Falsos positivos (el bot da XP y el archivo sigue roto)
 
@@ -51,6 +51,7 @@ Suite: [`qa/validador/mutantes.cjs`](../../qa/validador/mutantes.cjs). Oráculo:
 | V18 | 04 / 01 | `key: PRECIO_TINTO` correcta, pero el ConfigMap referenciado no existe | Pod no llega a Running (`ContainerCreating`/`CreateContainerConfigError`) |
 | V19 | 04 / 02 | Reto base64-roto: `data.API_TOKEN` con base64 inválido, nombre y key correctos | `kubectl apply`: `illegal base64 data at input byte 2`; el Secret no se crea |
 | V20 | 04 / 05 | `data.pagina.html` y `key: pagina.html` coinciden, pero el volumen monta un ConfigMap inexistente | Pod atascado en `ContainerCreating` |
+| V21 | 03 / 04 | `parentRef` a `kubecafe-gateway-otro-inexistente` (el regex `/kubecafe-gateway/` no está anclado) | `status.parents` del HTTPRoute vacío (Gateway inexistente) |
 | V10 | 04 / 03 | `storageClassName: manual` con 2Gi contra un PV de 1Gi | PVC `Pending`; control con 1Gi: `Bound` |
 | V11 | 05 / 01 | `path: /` y el probe al puerto 8081 | `CrashLoopBackOff`, `Liveness probe failed ... connection refused` |
 | V14 | 05 / 03 | `runAsUser: 101` con `nginx:alpine` | `CrashLoopBackOff`: `mkdir "/var/cache/nginx/client_temp": Permission denied` |
@@ -82,7 +83,7 @@ Suite: [`qa/validador/mutantes.cjs`](../../qa/validador/mutantes.cjs). Oráculo:
 |---|---|
 | Crédito cruzado (`/0?1/` suelto, archivos de otro reto) | `belongsToReto()` busca el número como token en el primer segmento de la ruta; cada validador mira solo su propia carpeta |
 | Palabras en lugar de comportamiento | Se comparan cantidades (`toMiB`, `toCores`), el último `USER`, la línea real que arranca el proceso, tags de nginx que existen, la indentación del Deployment, que el PVC quepa en el PV y que el probe apunte al puerto del contenedor |
-| Referencias cruzadas (semanas 03 y 04) | El selector del Service apunta a un workload real; el targetPort existe como containerPort; configMapKeyRef, secretKeyRef y el volumen configMap resuelven contra un recurso del archivo; el Secret `data:` es base64 válido |
+| Referencias cruzadas (semanas 03 y 04) | El selector del Service apunta a un workload real; el targetPort existe como containerPort; configMapKeyRef, secretKeyRef y el volumen configMap resuelven contra un recurso del archivo; el Secret `data:` es base64 válido; el `parentRef` del HTTPRoute apunta exactamente a `kubecafe-gateway` |
 | Smoke test | Simulación de la copia literal + 23 casos de regresión |
 
 ## No regresión sobre los 21 estudiantes

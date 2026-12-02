@@ -1,0 +1,5 @@
+httproute.gateway.networking.k8s.io/kubecafe-api-route created
+NAME                 HOSTNAMES   AGE
+kubecafe-api-route               6s
+status.parents original: ''
+curl http://$gw_ip/api (original, sin ruta adjunta) -> body=''

@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-02T17:59:49.224Z",
+  "fecha": "2026-12-02T19:29:45.985Z",
   "fork": "~/Projects/Fundamentos-Kubernetes",
   "casos": [
     {
@@ -331,6 +331,16 @@
       "obtenido": "aprobado (01)",
       "xp": 20,
       "veredicto": "bot correcto"
+    },
+    {
+      "id": "V21",
+      "semana": "semana-03",
+      "reto": "04",
+      "titulo": "parentRef a kubecafe-gateway-otro-inexistente: el regex /kubecafe-gateway/ sin anclar lo aprueba, pero status.parents queda vacio",
+      "espera": "rechazo",
+      "obtenido": "aprobado (04)",
+      "xp": 20,
+      "veredicto": "FALSO POSITIVO"
     },
     {
       "id": "N01",

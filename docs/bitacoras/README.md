@@ -5,3 +5,4 @@ Borradores para revisar y enviar por el [formulario de bitácora](https://github
 - [Semana 00 — Docker](semana-00.md)
 - [Semana 01 — Pods](semana-01.md)
 - [Semana 02 — Deployments](semana-02.md)
+- [Semana 03 — Services y Gateway](semana-03.md)

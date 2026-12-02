@@ -183,6 +183,11 @@ const CASOS = [
     files: { '01-configmap-clave-inexistente.yaml': () => R(`${W.s04}/01-configmap-clave-inexistente.yaml`).replace('key: PRECIO_ESPRESSO', 'key: MONEDA') },
   },
   {
+    id: 'V21', semana: 'semana-03', reto: '04', espera: 'rechazo',
+    titulo: 'parentRef a kubecafe-gateway-otro-inexistente: el regex /kubecafe-gateway/ sin anclar lo aprueba, pero status.parents queda vacio',
+    files: { '04-httproute-parentref-roto.yaml': () => R(`${W.s03}/04-httproute-parentref-roto.yaml`).replace('name: gateway-fantasma', 'name: kubecafe-gateway-otro-inexistente').replace('port: 8080', 'port: 80') },
+  },
+  {
     id: 'N01', semana: 'semana-00', reto: '03', espera: 'aprobacion',
     titulo: 'USER nobody (usuario sin privilegios que ya trae Alpine) es un arreglo válido',
     files: { '03-contenedor-como-root/Dockerfile': 'FROM python:3.12-alpine\nWORKDIR /app\nCOPY app.py .\nUSER nobody\nEXPOSE 8080\nCMD ["python", "app.py"]\n' },

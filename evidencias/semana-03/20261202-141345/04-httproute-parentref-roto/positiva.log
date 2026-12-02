@@ -1,0 +1,6 @@
+httproute.gateway.networking.k8s.io "kubecafe-api-route" deleted from kcqa-s03-r04-httproute-gw namespace
+httproute.gateway.networking.k8s.io/kubecafe-api-route created
+NAME                 HOSTNAMES   AGE
+kubecafe-api-route               6s
+status.parents corregido: [{"conditions":[{"lastTransitionTime":"2026-12-02T19:19:58Z","message":"Accepted HTTPRoute","observedGeneration":1,"reason":"Accepted","status":"True","type":"Accepted"},{"lastTransitionTime":"2026-12-02T19:19:58Z","message":"Service reference is valid","observedGeneration":1,"reason":"ResolvedRefs","status":"True","type":"ResolvedRefs"}],"controllerName":"io.cilium/gateway-controller","parentRef":{"group":"gateway.networking.k8s.io","kind":"Gateway","name":"kubecafe-gateway"}}]
+accepted=True resolvedRefs=True ; curl http://$gw_ip/api (corregido) -> body contiene nginx: 1

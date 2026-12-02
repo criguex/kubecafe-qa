@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-03/03-nodeport-fuera-de-rango/svc.yaml: 'nodePort: 30090' -> '      nodePort: 8080'
+The Service "vitrina-svc" is invalid: spec.ports[0].nodePort: Invalid value: 8080: provided port is not in the valid range. The range of valid ports is 30000-32767
+exit apply: 1
+Error from server (NotFound): services "vitrina-svc" not found

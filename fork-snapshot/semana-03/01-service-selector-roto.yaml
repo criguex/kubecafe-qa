@@ -1,0 +1,46 @@
+# ==============================================================================
+# 💥 RETO ROTO 01: Service sin Endpoints (Selector Mismatch)
+# Síntoma: El Service se crea sin errores, pero al consultar `kubectl get endpoints barra-svc`
+#          aparece `<none>` y las peticiones fallan con timeout / connection refused.
+# Objetivo: Haz que `barra-svc` descubra correctamente los Pods de `kubecafe-barra`.
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubecafe-barra
+  labels:
+    app: kubecafe-barra
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kubecafe-barra
+  template:
+    metadata:
+      labels:
+        app: kubecafe-barra
+    spec:
+      containers:
+        - name: barra
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: barra-svc
+spec:
+  type: ClusterIP
+  # FALLO ORIGINAL: el selector tenia "app: barra-equivocada", que no coincide con ninguna
+  # etiqueta de Pod real (el Deployment usa "app: kubecafe-barra"). Por eso
+  # "kubectl get endpoints barra-svc" mostraba ENDPOINTS: <none>. Se descubrio con:
+  #   kubectl get endpoints barra-svc           -> <none>
+  #   kubectl get pods --show-labels            -> app=kubecafe-barra (no coincide con el selector)
+  #   kubectl describe svc barra-svc            -> Selector: app=barra-equivocada
+  # AJUSTE: se cambia el selector para que coincida con la etiqueta real del Pod.
+  selector:
+    app: kubecafe-barra
+  ports:
+    - port: 80
+      targetPort: 80

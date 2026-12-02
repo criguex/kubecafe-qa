@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-03/04-httproute-parentref-roto/route.yaml: '- name: kubecafe-gateway' -> '    - name: gateway-fantasma'
+httproute.gateway.networking.k8s.io "kubecafe-api-route" deleted from kcqa-s03-r04-httproute-gw namespace
+httproute.gateway.networking.k8s.io/kubecafe-api-route created
+status.parents mutante: ''

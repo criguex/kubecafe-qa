@@ -1,0 +1,47 @@
+# ==============================================================================
+# 💥 RETO ROTO 02: TargetPort Incorrecto (Connection Refused)
+# Síntoma: El Service SÍ tiene Endpoints, pero al hacer `curl http://caja-svc`
+#          el tráfico llega a un puerto donde Nginx no está escuchando.
+# Objetivo: Corrige el `targetPort` del Service para que coincida con el contenedor.
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubecafe-caja
+  labels:
+    app: kubecafe-caja
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubecafe-caja
+  template:
+    metadata:
+      labels:
+        app: kubecafe-caja
+    spec:
+      containers:
+        - name: caja
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: caja-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: kubecafe-caja
+  ports:
+    # FALLO ORIGINAL: targetPort: 9090 no coincidia con el containerPort: 80 del contenedor
+    # "caja" (nginx escucha en el 80). El Service SI tenia Endpoints (el selector estaba
+    # bien) pero el trafico se enviaba al puerto 9090 de cada Pod, donde nadie escucha, por
+    # lo que el curl fallaba con "Connection refused". Se descubrio con:
+    #   kubectl get endpoints caja-svc             -> <IP-pod>:9090 (puerto equivocado)
+    #   kubectl describe svc caja-svc              -> TargetPort: 9090/TCP
+    #   kubectl get deploy kubecafe-caja -o yaml    -> containerPort: 80
+    # AJUSTE: se cambia targetPort a 80 para que coincida con el containerPort real.
+    - port: 80
+      targetPort: 80
