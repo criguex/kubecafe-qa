@@ -78,16 +78,25 @@ Dos avisos (`caveat`) quedan marcados explícitamente en el HTML:
 ## GIFs
 
 Los GIFs de `../../gifs/` (`diagnostico-recorrido.gif`, `diagnostico-flujo-completo.gif`,
-`diagnostico-salas-por-dentro.gif`) se generaron en la máquina `war`
-(Windows con WSL), reutilizando el entorno de Playwright + Chromium headless + ffmpeg que ya existía
-en `~/k8s/render` de una figura anterior de este mismo repo, porque esta MacBook no tiene margen de
-recursos para un Chromium con WebGL. Proceso: copiar el HTML por `scp`, renderizar con
-`chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", ...] })` a 1000×625, capturar
-una secuencia de PNG con `node` y ensamblarla con `ffmpeg` (paleta optimizada de dos pasadas,
-`setpts` para que no se vea acelerado, ancho ~800 px). Los scripts del render (`capture-*.js`,
-`gif-*.js`, el `.sh` con `nice`/`ionice`) se dejaron en `~/k8s/render/diagnostico-kubernetes/` en
-`war`, separados de los de la figura anterior para no pisarlos.
+`diagnostico-salas-por-dentro.gif`) se generaron en la máquina `war` (Windows con WSL), reutilizando
+el entorno de Playwright + Chromium headless + ffmpeg que ya existía en `~/k8s/render` de una figura
+anterior de este mismo repo, porque esta MacBook no tiene margen de recursos para un Chromium con
+WebGL. Proceso: copiar el HTML por `scp`, renderizar con
+`chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", ...] })` a 1000×625 (capturas
+PNG) y 1000×625 (frames de GIF), capturar una secuencia de PNG con `node` y ensamblarla con `ffmpeg`
+(paleta optimizada de dos pasadas con `split`/`palettegen`/`paletteuse`, `setpts` para que no se vea
+acelerado, ancho final 800 px). Los scripts quedaron en `~/k8s/render/diagnostico-kubernetes/` en
+`war`, separados de los de la figura anterior para no pisarlos: `capture-screens-diag.js` (las
+capturas PNG de verificación), `gif-frames-diag.js` (las tres secuencias de frames) y los
+lanzadores `run-capture.sh` / `run-gifs.sh` / `run-ffmpeg.sh` / `finalize-gifs.sh`, todos corridos
+con `nice -n 15 ionice -c2 -n7` para no competir por CPU con el clúster Kind que otro agente tenía
+corriendo en la misma máquina, y confirmando antes de cada corrida que no hubiera ya un Chromium
+activo (`pgrep -fa chrome`).
 
-Verificación hecha antes de entregar (capturas PNG revisadas con el visor de imágenes, no solo
-generadas): la línea completa, las 7 salas por dentro, una ficha de puntero real, la vista superior
-y el flujo completo a ×8 hasta el final del hilo; consola del navegador sin errores.
+Verificación hecha antes de entregar (capturas PNG descargadas con `scp` y revisadas con el lector
+de imágenes, no solo generadas): la línea completa, las 7 salas por dentro, una ficha de puntero
+real (etapa `pending`), la vista superior y el flujo completo a ×8 hasta el final del hilo (37
+entradas) — consola del navegador con **0 console errors, 0 page errors** en la corrida final. Los
+tres GIFs se revisaron extrayendo varios frames de cada uno con `ffmpeg` (no solo el primero) para
+confirmar que ninguno sale vacío; duran 12.6 s, 13.0 s y 9.6 s respectivamente, por debajo del
+límite de 5 MB (2.0 MB, 2.7 MB y 360 KB).

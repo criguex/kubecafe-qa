@@ -1,9 +1,13 @@
-# GIFs de la figura «De Docker a Kubernetes»
+# GIFs de las figuras 3D de este repo
 
-Grabados sobre `docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html` con Playwright +
-Chromium headless (`--use-gl=angle --use-angle=swiftshader`) en la máquina `war` (Windows/WSL),
-porque esta MacBook no tenía margen de recursos para un Chromium con WebGL. Cada uno es una
-secuencia de PNG ensamblada con `ffmpeg` (paleta optimizada, 800 px de ancho).
+Todos se grabaron con Playwright + Chromium headless (`--use-gl=angle --use-angle=swiftshader`) en
+la máquina `war` (Windows/WSL), porque esta MacBook no tiene margen de recursos para un Chromium
+con WebGL. Cada uno es una secuencia de PNG ensamblada con `ffmpeg` (paleta optimizada de dos
+pasadas, 800 px de ancho, `setpts` para que no se vea acelerado).
+
+## «De Docker a Kubernetes» (`recorrido-general.gif`, `flujo-completo-qa.gif`, `salas-por-dentro.gif`)
+
+Grabados sobre `docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html`.
 
 - **`recorrido-general.gif`** — resumen con las 8 estaciones, cámara orbitando la línea completa
   (arrastre simulado, igual que arrastrar con el mouse).
@@ -18,3 +22,23 @@ secuencia de PNG ensamblada con `ffmpeg` (paleta optimizada, 800 px de ancho).
 Verificación hecha antes de entregar: las 8 salas y la vista superior en PNG, una ficha de puntero
 real (etapa `kubelet`), el flujo completo a ×8 llegando al final (36 entradas en el hilo), y
 consola del navegador sin errores (0 console errors, 0 page errors).
+
+## «Diagnóstico de fallos en Kubernetes» (`diagnostico-recorrido.gif`, `diagnostico-flujo-completo.gif`, `diagnostico-salas-por-dentro.gif`)
+
+Grabados sobre `docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html`.
+
+- **`diagnostico-recorrido.gif`** (800×500, 12.6 s, 2.0 MB) — resumen con las 7 estaciones (una por
+  estado de fallo), cámara orbitando la línea completa.
+- **`diagnostico-flujo-completo.gif`** (800×500, 13.0 s, 2.7 MB) — botón «Flujo completo (F)» a
+  velocidad ×4: recorre los 7 estados y sus 7 puntos de control de diagnóstico de punta a punta,
+  con el hilo (`#thread`) mostrando cada pregunta de diagnóstico respondida hasta «El Pod llegó al
+  final del recorrido de diagnóstico».
+- **`diagnostico-salas-por-dentro.gif`** (800×500, 9.6 s, 360 KB) — dos salas por dentro:
+  `pending` (etapa 3, la balanza de recursos y el candado del PVC sin StorageClass) y `probecrash`
+  (etapa 7, el semáforo que registra cada intento fallido del liveness probe).
+
+Verificación hecha antes de entregar: la línea completa, las 7 salas por dentro, una ficha de
+puntero real (etapa `pending`), la vista superior y el flujo completo a ×8 llegando al final del
+hilo (37 entradas), todo en PNG revisado con un visor de imágenes; consola del navegador sin
+errores (0 console errors, 0 page errors). Los tres GIFs se revisaron extrayendo varios frames de
+cada uno (no solo el primero) para confirmar que ninguno sale vacío.
