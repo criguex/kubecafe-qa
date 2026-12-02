@@ -84,3 +84,7 @@ Los 4 retos de esta semana eran problemas para llegar hasta el barista:
 4. **La recepcionista que manda a los clientes a una puerta que no existe:** da instrucciones hacia una entrada que nunca se construyó, así que nadie llega a ningún lado. (HTTPRoute con un `parentRef` roto hacia un Gateway inexistente.)
 
 Las semanas 04 en adelante se agregan aquí a medida que se resuelven sus retos.
+
+## Para verlo por dentro
+
+Dos figuras en 3D que puedes recorrer con el mouse: [de Docker a Kubernetes](../3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html) y [el diagnóstico de fallos](../3d/diagnostico-kubernetes/diagnostico-kubernetes.html).
