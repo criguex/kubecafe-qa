@@ -249,3 +249,39 @@ Por pedido explícito, estas hipótesis se probaron contra el bot real y **no** 
 - No se revisó semana-00, semana-01 ni semana-05 en profundidad (no estaban en el alcance pedido); solo se tocaron de forma incidental al leer `CHALLENGE_VALIDATORS` completo.
 - No se probó el comportamiento de `buildSocialBadgesString`, `generateStudentPortfolioReadme` ni el resto de las funciones de generación de Markdown/insignias: el alcance pedido era puntaje/rangos y estructura de carpetas, no la capa de presentación (y la inyección de markdown/HTML en esos campos ya la cubrió la auditoría privada de workflows, `KCQA-WF-001/002`).
 - KCQA-EXT-014 es honestamente de severidad baja y hoy **no explotable** (código muerto mientras las 7 semanas tengan validador propio); se documenta por completitud, no porque represente un riesgo actual.
+
+---
+
+## Addendum 2026-12-02 (segunda tanda) — verificado contra el validador/script reales
+
+Dos hallazgos nuevos de una sesión posterior. A diferencia de KCQA-EXT-001..011 (solo análisis estático), estos **se ejecutaron**: EXT-016 contra el `CHALLENGE_VALIDATORS` real en Node, y EXT-015 por lectura directa del script con la rama Python del propio código como oráculo de "cómo debía hacerse". Esto amplía el alcance que la sección anterior dejó fuera (`verificar-reto.sh` y la construcción de `RegExp` dinámicos).
+
+### KCQA-EXT-015 — `verificar-reto.sh` interpola el nombre de archivo dentro del código Ruby (rompe con apóstrofos; inyección Ruby local)
+
+- **Archivo:** `scripts/verificar-reto.sh`, línea 70 (rama de respaldo que corre solo si `yamllint` no está pero `ruby` sí).
+- **Código:**
+  ```sh
+  ruby -ryaml -e "YAML.load_stream(File.read('$yml'))"
+  ```
+  `$yml` (un nombre de archivo encontrado por `find` dentro de la carpeta del estudiante) se incrusta **dentro del fuente Ruby**, entre comillas simples. La rama gemela de Python en la línea 75 lo hace bien, pasándolo como argumento: `python3 -c "...open(sys.argv[1])..." "$yml"`. Esa asimetría es la prueba del defecto: una de las dos ramas está escrita de forma segura y la otra no.
+- **Impacto 1 (correctitud):** cualquier archivo `.yaml`/`.yml` con un apóstrofo en el nombre (p. ej. `jose's-reto.yaml`) rompe el `File.read('...')` y el script lo reporta como "Error de sintaxis YAML" aunque el YAML sea válido — falso error de sintaxis.
+- **Impacto 2 (seguridad, local):** un nombre de archivo diseñado cierra la cadena `'...'` e inyecta Ruby arbitrario, que se ejecuta en la máquina de quien corre el verificador. Escenario realista: alguien clona/verifica la carpeta de otra persona o una rama descargada.
+- **Severidad:** media y **local**. No es RCE en CI: el único workflow que menciona el script, `lint-yaml.yml:45`, solo hace `bash -n scripts/verificar-reto.sh` (chequeo de sintaxis, no lo ejecuta). La lectura de `find ... -print0` con `while IFS= read -r -d ''` sí está bien hecha (null-delimited).
+- **Arreglo propuesto:** pasar el nombre como argumento, igual que la rama Python: `ruby -ryaml -e 'YAML.load_stream(File.read(ARGV[0]))' "$yml"`.
+- **¿Lo cubre `fix-validadores` / el arreglo de saneo?** No. Ese arreglo toca `generar-asistentes.js` y `bitacora-formulario.yml`, no `verificar-reto.sh`.
+
+### KCQA-EXT-016 — nombres capturados se interpolan en `new RegExp` sin escapar: el `.` queda como comodín y aprueba nombres que no coinciden (falso positivo)
+
+- **Archivo:** `scripts/generar-asistentes.js`. Funciones `configMapVolumeResolves` (línea 429) y `envRefResolves` (línea 389), que construyen `new RegExp(\`name:\\s*${nombre}\\b\`)` con `nombre` capturado del YAML del estudiante por `([A-Za-z0-9._-]+)`. El charset **sí deja pasar el punto**, que en un `RegExp` significa "cualquier carácter".
+- **Consecuencia:** una referencia a un recurso llamado `app.conf` casa con un recurso que de verdad se llama `appXconf` (u `app-conf`, `app9conf`, …). Kubernetes exige coincidencia exacta de nombre, así que el Pod se queda en `ContainerCreating`, pero el bot da el reto por resuelto.
+- **Reproducción (contra el validador REAL, `CHALLENGE_VALIDATORS['05-configmap-volumen-roto']`):**
+  ```
+  Caso A (ConfigMap 'app-conf', referencia 'app-conf')   -> bot: true  | K8s: monta OK          (correcto)
+  Caso B (ConfigMap 'appXconf', referencia 'app.conf')   -> bot: true  | K8s: ContainerCreating (FALSO POSITIVO)
+  ```
+  El PoC arma un manifiesto Pod+ConfigMap donde el volumen referencia `name: app.conf` mientras el ConfigMap se llama `appXconf`, y `val(files)` devuelve `true`. Script: `qa/validador/poc-regex-dinamico.cjs`.
+- **Alcance del mismo patrón:** afecta a `configMapVolumeResolves` (probado) y `envRefResolves` (mismo código, mismo charset con punto, para `configMapKeyRef`/`secretKeyRef`). `targetPortMatchesContainer` usa charset `[A-Za-z0-9-]` (sin punto), así que ahí no aplica; `serviceSelectorMatchesWorkload` compara con `Array.includes` literal, no con regex, así que tampoco.
+- **No es ReDoS:** se consideró y se descartó. Ese mismo charset `[A-Za-z0-9._-]` **no** deja pasar los metacaracteres de cuantificación (`+ * { } ( ) |`), así que no se puede inyectar un patrón de backtracking catastrófico por esta vía. Se reporta solo como falso positivo, no como DoS.
+- **Severidad:** media (correctitud; alcanzable en CI porque `evaluateUserProgress` corre en cada PR). Gatillo estrecho (hace falta que los nombres difieran justo donde la referencia tiene un `.`), pero es un defecto real de la misma familia que los 26 del informe.
+- **Arreglo propuesto:** escapar el valor antes de interpolarlo —`const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')`— o comparar el nombre de forma literal (sin construir un `RegExp` a partir de datos del usuario).
+- **¿Lo cubre `fix-validadores`?** No. El informe de los 26 corrigió la *lógica estructural* (que la referencia apunte a un recurso existente), pero dejó la construcción del `RegExp` sin escapar, que es lo que abre este falso positivo residual.
