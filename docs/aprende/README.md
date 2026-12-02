@@ -17,6 +17,13 @@ Dos documentos que cuentan, en español de Colombia y sin tecnicismos sin explic
 
 Ninguno de los dos documentos toca ningún clúster ni ninguna máquina: son solo texto, escrito a partir de lo que ya está documentado en este repositorio (guías, hallazgos, informe del validador y plan de estudio).
 
+## Figuras 3D para ver
+
+Dos mundos navegables (un solo archivo HTML cada uno, abren sin internet) que explican lo mismo de forma visual, entrando a cada paso:
+
+- **De Docker a Kubernetes** — el recorrido completo, estación por estación: [HTML](../3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html). Vista previa: ![recorrido](../gifs/recorrido-general.gif)
+- **Diagnóstico de fallos** — una sala por cada error típico (ImagePullBackOff, CrashLoopBackOff, OOMKilled...) y cómo se diagnostica: [HTML](../3d/diagnostico-kubernetes/diagnostico-kubernetes.html). Vista previa: ![diagnóstico](../gifs/diagnostico-recorrido.gif)
+
 ## Aprende en video (NotebookLM)
 
 Cuando se genere el video/pódcast en NotebookLM a partir de estos documentos, el enlace para verlo irá aquí:
