@@ -1,0 +1,3 @@
+kubecafe-control-plane   Ready   control-plane   159m   v1.34.0
+kubecafe-worker          Ready   <none>          159m   v1.34.0
+kubecafe-worker2         Ready   <none>          159m   v1.34.0

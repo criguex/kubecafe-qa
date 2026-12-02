@@ -1,0 +1,6 @@
+==> Linting /root/k8s/kubecafe-qa/mutantes-tmp/s06-01-chart-metadata-roto-mutante
+[INFO] Chart.yaml: icon is recommended
+[ERROR] Chart.yaml: chart type is not valid in apiVersion 'v1'. It is valid in apiVersion 'v2'
+
+Error: 1 chart(s) linted, 1 chart(s) failed
+exit=1

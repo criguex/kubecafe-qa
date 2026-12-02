@@ -1,0 +1,2 @@
+Error: INSTALLATION FAILED: template: reto-02-chart/templates/deployment.yaml:19:59: executing "reto-02-chart/templates/deployment.yaml" at <.Values.imagen.tag>: nil pointer evaluating interface {}.tag
+exit=1

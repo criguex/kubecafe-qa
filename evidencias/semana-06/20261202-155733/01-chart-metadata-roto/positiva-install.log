@@ -1,0 +1,9 @@
+NAME: kcqa-s06-r01
+LAST DEPLOYED: Wed Dec  2 15:57:37 2026
+NAMESPACE: kcqa-s06-r01
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NAME                                   READY   STATUS    RESTARTS   AGE   IP            NODE              NOMINATED NODE   READINESS GATES
+kcqa-s06-r01-reto-01-869c7fb74-qqh82   1/1     Running   0          4s    10.244.1.77   kubecafe-worker   <none>           <none>
+phase=Running restarts=0 ready=true

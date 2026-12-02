@@ -1,0 +1,1 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/s06-01-chart-metadata-roto-mutante/Chart.yaml: 'apiVersion: v2' -> 'apiVersion: v1'

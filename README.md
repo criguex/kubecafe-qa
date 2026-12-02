@@ -14,7 +14,7 @@ Laboratorio de calidad sobre el workshop [De Cero a Capitán en Kubernetes](http
 | 03 | Services y Gateway API | 4/4 | 14 PASA, 0 FALLA | [PR #183](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/183) |
 | 04 | Configuración y almacenamiento | 5/5 | 17 PASA, 0 FALLA | [PR #184](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/184) |
 | 05 | Salud, recursos y RBAC | 4/4 | 19 PASA, 0 FALLA | [PR #185](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/185) |
-| 06 | Helm | 0/6 | pendiente | |
+| 06 | Helm | 6/6 | verificado | [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186) |
 
 Calendario y brechas en [docs/plan-ponerse-al-dia.md](docs/plan-ponerse-al-dia.md). Explicación sin palabras técnicas en [Kubernetes explicado para niños](docs/para-ninos/README.md).
 
