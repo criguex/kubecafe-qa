@@ -1,0 +1,56 @@
+{
+  "fecha": "2026-12-03",
+  "cluster": "kind-kubecafe",
+  "clon_curso_commit": "74627c6e2c31a105bf035b14c3acf809850b891d",
+  "alcance": "Segunda corrida: solo KCQA-EXT-003, KCQA-EXT-010, KCQA-EXT-011 y la parte de Endpoints/curl de KCQA-EXT-009, que evidencias/validador/ext-kind-20261202-234231/ dejó inconclusos por Cilium caído. Los otros 7 casos (001,002,004-008) y la parte apiserver/helm de 009 no se repitieron; su veredicto de esa corrida anterior sigue vigente.",
+  "nota_infraestructura": "Cilium fue reparado por Cristian entre las dos corridas: el release Helm 'cilium' (kube-system) quedó en revision 2, STATUS deployed, con k8sServiceHost=172.20.0.4 (la IP real y actual del control-plane). Verificado antes y después de esta corrida: cilium-agent/envoy/operator/coredns Running, GatewayClass cilium Accepted=True. No se hizo ningún cambio de Cilium/Helm en esta sesión.",
+  "control": {
+    "descripcion": "Control previo a cualquier mutante, namespaces kcqa-ext2-control y kcqa-ext2-003-control (ver 00-control.log).",
+    "control_a_dataplane": "Deployment nginx:alpine + Service ClusterIP + Pod cliente busybox; wget por nombre corto y por FQDN del Service -> HTTP/1.1 200 OK en ambos.",
+    "control_b_gateway": "Gateway 'kubecafe-gateway' (gatewayClassName cilium) + HTTPRoute hacia un Service real -> Gateway Accepted=True; HTTPRoute status.parents Accepted=True y ResolvedRefs=True; peticion real al Service auto-provisionado del Gateway (FQDN y ClusterIP) -> HTTP/1.1 200 OK via Envoy.",
+    "resultado": "paso",
+    "log": "00-control.log"
+  },
+  "casos": [
+    {
+      "id": "KCQA-EXT-003",
+      "semana": "03",
+      "reto": "04",
+      "afirmacion": "parentRef y port correctos, pero backendRefs[0].name apunta a un Service inexistente; la especificación de Gateway API exige que la implementación marque ResolvedRefs=False/BackendNotFound y devuelva 500.",
+      "comando": "kubectl apply gateway.yaml (soporte) + 04-httproute-parentref-roto.yaml ; kubectl get gateway/httproute -o yaml tras 45s ; wget interno al Service del Gateway /api",
+      "observado": "Con Cilium sano: Gateway Accepted=True (reason Accepted, 'Gateway successfully scheduled'; Programmed=False solo por AddressNotAssigned, limitacion de LoadBalancer en kind, no de Cilium). HTTPRoute status.parents: Accepted=True, ResolvedRefs=False con reason=BackendNotFound y mensaje literal 'Service \\\"servicio-que-no-existe\\\" not found', exactamente como predice el oraculo. Peticion real HTTP a /api a traves del Service auto-provisionado del Gateway: HTTP/1.1 500 Internal Server Error. El primer intento (2026-12-02) quedó inconcluso solo porque cilium-operator (el controlador io.cilium/gateway-controller) estaba en CrashLoopBackOff.",
+      "veredicto": "confirmado",
+      "log": "KCQA-EXT-003.log"
+    },
+    {
+      "id": "KCQA-EXT-009",
+      "semana": "06",
+      "reto": "04",
+      "afirmacion": "(Solo la parte de Endpoints, antes inconclusa) El selector real sigue roto ('reto-04-equivocado'); el Service resultante tiene cero Pods que coincidan y queda con Endpoints vacios. El veredicto principal de 009 (bot aprueba un chart roto) ya habia quedado confirmado en la corrida anterior via un rechazo de apiserver no relacionado con Cilium (ports[].name) y NO se repite aqui.",
+      "comando": "helm install del mutante literal (idéntico a mutantes-extra.cjs, se repite para confirmar que el rechazo por ports[].name es independiente de Cilium) + CONTROL (chart 100% corregido, sin mutante) + VARIANTE minima (mismo selector roto y misma etiqueta decoy que el mutante original, con 'name:' agregado a los dos ports -- unico cambio -- para que el apiserver deje crear el Service y se pueda observar Endpoints)",
+      "observado": "Parte A (mutante literal): mismo rechazo que antes, sin relacion con Cilium: 'spec.ports[0].name: Required value, spec.ports[1].name: Required value' (el Deployment si se crea y su Pod corre, pero nunca existe el objeto Service). Parte B (control, chart corregido sin mutante): con Cilium sano, Pod Ready y Service CON Endpoints poblados (10.244.2.55:80); wget al Service -> HTTP/1.1 200 OK. Parte C (variante: selector roto intacto + ports con nombre): Service se crea sin objecion de esquema, Pod Ready con su label real (app=reto-04-web), pero el Service queda con Endpoints vacios ('<none>') porque su selector sigue siendo 'app: reto-04-equivocado' y ningun Pod real tiene esa etiqueta; wget al Service -> 'Connection refused'. Al contrastar B y C bajo el mismo Cilium sano, la afirmacion de 'Endpoints vacios por el selector' (y no por infraestructura) queda demostrada directamente.",
+      "veredicto": "confirmado",
+      "log": "KCQA-EXT-009.log"
+    },
+    {
+      "id": "KCQA-EXT-010",
+      "semana": "06",
+      "reto": "04",
+      "afirmacion": "targetPort por NOMBRE ('http', referenciando un containerPort nombrado) es un arreglo valido y funcionalmente identico a targetPort: 80; el bot lo rechaza igual (falso negativo).",
+      "comando": "helm lint / helm template / helm install sobre el chart propio (deployment.yaml+service.yaml+values.yaml con selector corregido y targetPort: http) ; wget real al Service tras esperar Ready",
+      "observado": "helm lint, helm template y helm install aceptaron el chart sin objecion (STATUS: deployed), igual que en el primer intento. Con Cilium sano se completo lo que antes quedo pendiente: el Pod llego a Ready, el Service quedo con Endpoints poblados (10.244.1.231:80) y una peticion real por el nombre corto del Service devolvio HTTP/1.1 200 OK. Confirma de punta a punta que el arreglo alternativo (targetPort por nombre) funciona exactamente igual que targetPort:80.",
+      "veredicto": "confirmado",
+      "log": "KCQA-EXT-010.log"
+    },
+    {
+      "id": "KCQA-EXT-011",
+      "semana": "06",
+      "reto": "05",
+      "afirmacion": "El wget del hook apunta a un host inventado/inexistente; el puerto usa .Values.service.port (correcto) pero el HOST roto nunca se valida, y helm test deberia fallar especificamente por resolucion de nombre.",
+      "comando": "helm install + helm test sobre el mutante (host inexistente) y, en paralelo, sobre el control (mismo chart sin modificar, host real)",
+      "observado": "Control (host real): helm test -> Phase: Succeeded, logs con la respuesta real de nginx. Mutante (host inexistente): helm test -> Phase: Failed; el Pod SI llego a Running (a diferencia del intento anterior, donde ningun Pod obtenia red) y el log del contenedor wget muestra exactamente el error de resolucion de nombre predicho por el oraculo: \\\"wget: bad address 'servicio-que-no-existe:80'\\\" -- no 'Connection refused' ni 'ContainerCreating'. Queda aislada la falla de DNS especifica del hallazgo, distinta de la falla general de infraestructura del primer intento. (Nota de transparencia: el primer sub-intento de esta misma corrida tuvo un bug de script propio -- cp -r a un directorio ya creado -- que hizo fallar el helm install del mutante con 'Chart.yaml file is missing' antes de crear ningun objeto; se corrigio y se repitio solo esa parte, ver KCQA-EXT-011.log completo con ambos intentos.)",
+      "veredicto": "confirmado",
+      "log": "KCQA-EXT-011.log"
+    }
+  ]
+}
