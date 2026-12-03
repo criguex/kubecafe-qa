@@ -1,0 +1,6 @@
+# Reglas de pyflakes, pycodestyle (E) y bugbear (B). Sin límite de largo de línea: el repo usa líneas largas a propósito.
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "B"]
+ignore = ["E501"]

@@ -3,7 +3,7 @@
 # se trata como OK, igual que tests/run.sh) y deja la evidencia en evidencias/mutacion/<semana>/<fecha>/.
 # Uso: FORK=~/k8s/Fundamentos-Kubernetes bash tests/run_mutacion.sh semana-0X [argumentos extra de pytest]
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 2
 
 SEMANA_ARG="${1:-}"
 if [[ -z "$SEMANA_ARG" ]]; then
@@ -27,7 +27,8 @@ done
 
 export FORK="${FORK:-$HOME/k8s/Fundamentos-Kubernetes}"
 export KCQA_SEMANA="$SEMANA"
-export KCQA_EVID_MUT="evidencias/mutacion/$SEMANA/$(date +%Y%m%d-%H%M%S)"
+KCQA_EVID_MUT="evidencias/mutacion/$SEMANA/$(date +%Y%m%d-%H%M%S)"
+export KCQA_EVID_MUT
 VENV="${VENV:-$HOME/.venvs/kcqa-bdd}"
 
 if [[ ! -x "$VENV/bin/python" ]]; then

@@ -19,7 +19,7 @@ El bot dice ✅ OK o ❌ FAIL por cada reto. ¿Ese veredicto coincide con lo que
 3. **Corrección y regresión.** Se corrigieron los validadores, cada caso entró como prueba de regresión en `scripts/test-validadores.js` y se comprobó en las dos direcciones: las pruebas nuevas **fallan** con el validador original y **pasan** con el corregido.
 4. **No regresión sobre estudiantes reales.** Se evaluó a los 21 estudiantes del repo con el validador original y con el corregido, y se revisó una por una cada diferencia.
 
-Suite: [`qa/validador/mutantes.cjs`](../../qa/validador/mutantes.cjs). Oráculo: [`qa/validador/oraculo*.sh`, `orac*.sh`](../../qa/validador/). Evidencia: [`evidencias/validador/`](../../evidencias/validador/).
+Suite: [`qa/validador/mutantes.cjs`](../../qa/validador/mutantes.cjs). Oráculo: [`qa/validador/historico/`](../../qa/validador/historico/) (corridas de war, ver su README). Evidencia: [`evidencias/validador/`](../../evidencias/validador/).
 
 ## Resultado
 

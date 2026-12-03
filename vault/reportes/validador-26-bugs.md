@@ -74,5 +74,5 @@ Se alimentó cada validador con entradas adversarias de hasta ~1MB buscando back
 
 - Informe completo: `docs/validador/informe.md`
 - Suite de mutantes: `qa/validador/mutantes.cjs`
-- Oráculos: `qa/validador/oraculo*.sh`, `orac*.sh`
+- Oráculos: `qa/validador/historico/` (ver su README)
 - Evidencia: `evidencias/validador/`

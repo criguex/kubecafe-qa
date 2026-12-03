@@ -2,7 +2,7 @@
 # Corre los escenarios pytest-bdd de una semana (marca semana_0X; exit 5 sin escenarios se trata como OK) y deja la evidencia en evidencias/semana-0X/pytest-bdd-<fecha>/.
 # Uso: FORK=~/k8s/Fundamentos-Kubernetes bash tests/run.sh semana-0X [argumentos extra de pytest, p. ej. -m mutante]
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 2
 
 SEMANA_ARG="${1:-}"
 if [[ -z "$SEMANA_ARG" ]]; then
@@ -27,7 +27,8 @@ done
 
 export FORK="${FORK:-$HOME/k8s/Fundamentos-Kubernetes}"
 export KCQA_SEMANA="$SEMANA"
-export KCQA_EVID="evidencias/semana-$SEMANA/pytest-bdd-$(date +%Y%m%d-%H%M%S)"
+KCQA_EVID="evidencias/semana-$SEMANA/pytest-bdd-$(date +%Y%m%d-%H%M%S)"
+export KCQA_EVID
 VENV="${VENV:-$HOME/.venvs/kcqa-bdd}"
 
 if [[ ! -x "$VENV/bin/python" ]]; then

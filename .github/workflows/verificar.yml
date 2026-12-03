@@ -16,6 +16,12 @@ jobs:
         run: python3 scripts/reporte.py --check
       - name: Arnés bash sin errores de sintaxis
         run: for f in qa/semana-*/run.sh; do bash -n "$f"; done
+      - name: ruff (pyflakes, pycodestyle y bugbear; reglas en ruff.toml)
+        run: |
+          python -m pip install ruff==0.17.6
+          ruff check .
+      - name: shellcheck de los scripts vigentes (evidencias/ y qa/validador/historico/ se guardan tal como corrieron)
+        run: git ls-files '*.sh' | grep -v -E '^(evidencias|qa/validador/historico)/' | xargs shellcheck -S warning
       - name: pytest-bdd recoge los escenarios
         run: |
           python -m pip install -r requirements.txt
