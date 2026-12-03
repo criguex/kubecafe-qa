@@ -112,20 +112,39 @@ def resumen_bdd(b):
     return final.group(1), final.group(2), entorno
 
 
+def entorno_bdd(ent):
+    partes = []
+    if ent.get("docker"):
+        partes.append(ent["docker"].replace("Docker version ", "Docker ").split(",")[0])
+    if ent.get("Server Version"):
+        partes.append("Kubernetes " + ent["Server Version"])
+    helm = re.search(r'Version:"(v[\d.]+)"', ent.get("helm", ""))
+    if helm:
+        partes.append("Helm " + helm.group(1))
+    partes.append(f"pytest {ent.get('pytest', '?')}, pytest-bdd {ent.get('pytest-bdd', '?')}")
+    if "corrida_ci" in ent:
+        donde = "GitHub Actions"
+    elif "corrida_war" in ent or "microsoft" in ent.get("sistema", "").lower():
+        donde = "war"
+    else:
+        donde = "?"
+    return donde, ", ".join(partes)
+
+
 def tabla_bdd(bdd, idioma):
     if not bdd:
         return "Sin corridas de pytest-bdd en evidencias/." if idioma == "es" else "No pytest-bdd runs in evidencias/."
-    cab = ("| Corrida | pytest | Duración | Casos en resultados.json | Entorno |\n|---|---|---|---|---|\n" if idioma == "es" else
-           "| Run | pytest | Duration | Cases in resultados.json | Environment |\n|---|---|---|---|---|\n")
+    cab = ("| Corrida | Dónde | pytest | Duración | Casos en resultados.json | Entorno |\n|---|---|---|---|---|---|\n" if idioma == "es" else
+           "| Run | Where | pytest | Duration | Cases in resultados.json | Environment |\n|---|---|---|---|---|---|\n")
     filas = []
     for b in bdd:
         final, segundos, ent = resumen_bdd(b)
         pasa = sum(f["estado"] == "PASA" for f in b["filas"])
         falla = sum(f["estado"] == "FALLA" for f in b["filas"])
         etiqueta = ("PASA", "FALLA") if idioma == "es" else ("PASS", "FAIL")
-        docker = ent.get("docker", "").replace("Docker version ", "Docker ").split(",")[0]
-        filas.append(f"| [`{os.path.basename(b['carpeta'])}`]({b['carpeta']}/pytest.log) | {final} | {segundos} s | "
-                     f"{pasa} {etiqueta[0]} · {falla} {etiqueta[1]} | {docker}, pytest {ent.get('pytest', '?')}, pytest-bdd {ent.get('pytest-bdd', '?')} |")
+        donde, entorno = entorno_bdd(ent)
+        filas.append(f"| [`{b['carpeta'].split('/')[1]}/{os.path.basename(b['carpeta'])}`]({b['carpeta']}/pytest.log) | {donde} | {final} | {segundos} s | "
+                     f"{pasa} {etiqueta[0]} · {falla} {etiqueta[1]} | {entorno} |")
     return cab + "\n".join(filas)
 
 
@@ -181,9 +200,9 @@ def generar_html(semanas, original, corregido, bdd):
             p = sum(f["estado"] == "PASA" for f in b["filas"])
             partes.append(f'<p class="muted"><a href="../../{e(b["carpeta"])}">{e(b["carpeta"])}</a> · {p} PASA · {sum(f['estado'] == 'FALLA' for f in b['filas'])} FALLA</p>' + tabla_filas(b["filas"]))
         bdd_html = ('<section id="bdd"><h2 data-es="pytest-bdd (Screenplay)" data-en="pytest-bdd (Screenplay)">pytest-bdd (Screenplay)</h2>'
-                    '<p data-es="Las mismas aserciones de la semana 00 escritas como escenarios Gherkin y ejecutadas con pytest-bdd." '
-                    'data-en="The same week 00 assertions written as Gherkin scenarios and run with pytest-bdd.">'
-                    'Las mismas aserciones de la semana 00 escritas como escenarios Gherkin y ejecutadas con pytest-bdd.</p>'
+                    '<p data-es="Las mismas aserciones del arnés, escritas como escenarios Gherkin y ejecutadas con pytest-bdd: en GitHub Actions con Kind y, para Gateway API, en el clúster del curso con Cilium." '
+                    'data-en="The same assertions as the harness, written as Gherkin scenarios and run with pytest-bdd: on GitHub Actions with Kind and, for Gateway API, on the course cluster with Cilium.">'
+                    'Las mismas aserciones del arnés, escritas como escenarios Gherkin y ejecutadas con pytest-bdd: en GitHub Actions con Kind y, para Gateway API, en el clúster del curso con Cilium.</p>'
                     + "\n".join(partes) + "</section>")
 
     filas_val = []

@@ -49,7 +49,7 @@ Soy Cristian Guerra, ingeniero de QA en Medellín. Tomé el workshop como un sis
 ```mermaid
 flowchart LR
   A["Retos rotos del curso<br/>(fork de Fundamentos-Kubernetes)"] --> B["Arnés por semana<br/>qa/semana-XX/run.sh"]
-  A --> C["pytest-bdd + Screenplay<br/>tests/ (semana 00)"]
+  A --> C["pytest-bdd + Screenplay<br/>tests/ (7 semanas)"]
   V["Validador del bot<br/>generar-asistentes.js"] --> M["37 mutantes<br/>qa/validador/"]
   B --> O{"Oráculo<br/>docker · curl · kubectl · helm"}
   C --> O
@@ -97,7 +97,7 @@ El detalle caso por caso, con el log de cada fila, está en el **[reporte de evi
 
 ## pytest-bdd y Screenplay
 
-La semana 00 también está escrita como especificación ejecutable, con pytest-bdd y el patrón Screenplay: las mismas 15 aserciones del arnés (5 retos por negativa, positiva y mutante), en Gherkin en español, en [`tests/features/semana_00_docker.feature`](tests/features/semana_00_docker.feature). Los pasos no hablan con Docker: un actor con la habilidad `UseDocker` ejecuta tareas (`BuildImage`, `RunContainer`, `Mutate`) y responde preguntas que miden (`ContainerRunning`, `HttpStatus`, `UserId`, `FileReadable`). El mutante se declara en el propio escenario:
+Las 7 semanas también están escritas como especificación ejecutable, con pytest-bdd y el patrón Screenplay: escenarios en Gherkin en español ([`tests/features/`](tests/features/)) que repiten las aserciones y las mutaciones del arnés bash. Los pasos no hablan con Docker ni con el clúster: un actor con las habilidades `UseDocker`, `UseKubectl` y `UseHelm` ejecuta tareas (`BuildImage`, `ApplyManifest`, `MutateManifest`, `HelmInstall`…) y responde preguntas que miden (`ContainerRunning`, `PodPhase`, `EndpointsSubsets`, `HttpStatusFromPod`, `CanI`, `HttpRouteParents`…). El mutante se declara en el propio escenario:
 
 ```gherkin
 @mutante
@@ -119,18 +119,30 @@ def preguntar_usuario(actor, caso):
     caso.comandos.append(pregunta.command)
 ```
 
+Dónde corren:
+
+- **GitHub Actions, en cada push y cada lunes:** la semana 00 en el workflow [QA](.github/workflows/qa.yml) y las semanas 01 a 06 en [BDD K8s](.github/workflows/bdd-k8s.yml), un job por semana, cada uno con su propio Kind de 3 nodos.
+- **war, en el clúster del curso con Cilium:** los 4 escenarios de Gateway API de la semana 03 (`@requiere_gateway`), que el Kind del CI no puede correr.
+
 ![Animación: Gherkin, pasos, actor, tareas y preguntas; la terminal reproduce la salida de pytest -v de la corrida pytest-bdd-20261202-205905 en war, con los 15 escenarios PASSED](docs/assets/bdd.gif)
 
-La terminal reproduce línea por línea el [`pytest.log`](evidencias/semana-00/pytest-bdd-20261202-205905/pytest.log) de la corrida ([MP4](docs/assets/bdd.mp4) · fuente: [`docs/scenes/bdd.html`](docs/scenes/bdd.html)). Corridas en war:
+La animación reproduce línea por línea el [`pytest.log`](evidencias/semana-00/pytest-bdd-20261202-205905/pytest.log) de una corrida de la semana 00 ([MP4](docs/assets/bdd.mp4) · fuente: [`docs/scenes/bdd.html`](docs/scenes/bdd.html)). Corridas guardadas como evidencia:
 
 <!-- bdd:inicio -->
-| Corrida | pytest | Duración | Casos en resultados.json | Entorno |
-|---|---|---|---|---|
-| [`pytest-bdd-20261202-205905`](evidencias/semana-00/pytest-bdd-20261202-205905/pytest.log) | 15 passed | 135.05 s | 15 PASA · 0 FALLA | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
-| [`pytest-bdd-20261202-210117`](evidencias/semana-00/pytest-bdd-20261202-210117/pytest.log) | 15 passed | 156.51 s | 15 PASA · 0 FALLA | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
+| Corrida | Dónde | pytest | Duración | Casos en resultados.json | Entorno |
+|---|---|---|---|---|---|
+| [`semana-00/pytest-bdd-20261202-205905`](evidencias/semana-00/pytest-bdd-20261202-205905/pytest.log) | war | 15 passed | 135.05 s | 15 PASA · 0 FALLA | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-00/pytest-bdd-20261202-210117`](evidencias/semana-00/pytest-bdd-20261202-210117/pytest.log) | war | 15 passed | 156.51 s | 15 PASA · 0 FALLA | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-01/pytest-bdd-20261203-061040`](evidencias/semana-01/pytest-bdd-20261203-061040/pytest.log) | GitHub Actions | 17 passed, 94 deselected | 325.67 s | 17 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-02/pytest-bdd-20261203-061035`](evidencias/semana-02/pytest-bdd-20261203-061035/pytest.log) | GitHub Actions | 13 passed, 98 deselected | 159.27 s | 13 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-03/pytest-bdd-20261203-012640`](evidencias/semana-03/pytest-bdd-20261203-012640/pytest.log) | war | 4 passed, 107 deselected | 85.16 s | 4 PASA · 0 FALLA | Kubernetes v1.34.0, Helm v3.19.0, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-03/pytest-bdd-20261203-061033`](evidencias/semana-03/pytest-bdd-20261203-061033/pytest.log) | GitHub Actions | 10 passed, 101 deselected | 289.68 s | 10 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-04/pytest-bdd-20261203-061047`](evidencias/semana-04/pytest-bdd-20261203-061047/pytest.log) | GitHub Actions | 16 passed, 95 deselected | 368.68 s | 16 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-05/pytest-bdd-20261203-061044`](evidencias/semana-05/pytest-bdd-20261203-061044/pytest.log) | GitHub Actions | 13 passed, 98 deselected | 349.77 s | 13 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-06/pytest-bdd-20261203-061046`](evidencias/semana-06/pytest-bdd-20261203-061046/pytest.log) | GitHub Actions | 23 passed, 88 deselected | 521.30 s | 23 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 <!-- bdd:fin -->
 
-Los valores medidos coinciden con los del arnés bash: `Running` false/true/false, HTTP 000/200/000, uid 0/10001/0, `cat .env` con salida 0/1/0 y HTTP 000/200/000. Las semanas 01 a 06 siguen en el arnés bash; pasarlas a pytest-bdd es el siguiente paso.
+Los valores medidos coinciden con los del arnés bash. Al migrar aparecieron dos errores en las pruebas nuevas, no en las soluciones: `helm history` sin `-n`, que siempre leía 0 revisiones, y el mutante sin `nindent` de la semana 06, que la primera versión solo revisaba con yamllint; ese YAML queda válido en sintaxis pero no en esquema, así que se agregó `kubectl apply --dry-run=server`, como ya hacía el arnés bash.
 
 ## Hallazgos
 
@@ -159,7 +171,7 @@ Las fuentes de cada dato están en los `datos.js` de cada figura; lo ilustrativo
 ## Límites honestos
 
 - **Una de nuestras pruebas estaba mal.** Al correr completa la semana 02, el mutante del reto 02 salió en FALLA aunque el log mostraba que el mutante sí había muerto (0/3 disponibles, `ErrImagePull`): la lógica de ese caso estaba invertida en el arnés. Se corrigió y se repitió la corrida; las dos quedan en `evidencias/semana-02/` ([nota](docs/semana-02/NOTA.md)).
-- **Las semanas 01 a 06 no corren en el CI.** Necesitan un Kind de un solo host (`setup-lab.sh` del curso) y corren siempre en secuencia: en paralelo tumban el CNI. La semana 00 sí corre en GitHub Actions: el workflow [QA](.github/workflows/qa.yml) ejecuta el arnés y los 15 escenarios de pytest-bdd contra el repo del curso en cada push y cada lunes, y guarda la evidencia como artefacto. El workflow [verificar](.github/workflows/verificar.yml) revisa que el reporte coincida con la evidencia.
+- **Gateway API no corre en el CI.** Los 4 escenarios del reto 03-04 necesitan Cilium y su controlador de Gateway API, así que se corren en war; el resto de la suite de pytest-bdd corre en GitHub Actions. El arnés bash de las semanas 01 a 06 también corre en war, una semana a la vez: en paralelo tumba el CNI de un Kind de un solo host.
 - **Un hallazgo nuestro resultó falso al probarlo en Kind:** el análisis estático daba la versión `01.0.0` como inválida, pero Helm la acepta (KCQA-EXT-006), así que ahí el bot no se equivocaba. Y la primera verificación dejó 3 casos inconclusos porque Cilium se cayó tras un reinicio de WSL; con Cilium reparado se repitieron, con un despliegue de control antes, y quedaron confirmados.
 - **Una versión anterior de este README** (2 de diciembre) tenía cifras escritas a mano que no coincidían con la evidencia y animaciones que no salían de corridas reales. Se retiraron; desde entonces las cifras las genera el script y el CI las revisa.
 
@@ -173,9 +185,10 @@ python3 scripts/reporte.py --check
 
 # (b) Con Docker: la semana 00 con el arnés bash o con pytest-bdd
 FORK=~/k8s/Fundamentos-Kubernetes bash qa/semana-00/run.sh
-FORK=~/k8s/Fundamentos-Kubernetes bash tests/run_semana_00.sh
+FORK=~/k8s/Fundamentos-Kubernetes bash tests/run.sh semana-00
 
 # (c) Con un clúster Kind (setup-lab.sh del curso): cualquier semana, una a la vez
+FORK=~/k8s/Fundamentos-Kubernetes bash tests/run.sh semana-03
 FORK=~/k8s/Fundamentos-Kubernetes bash qa/semana-03/run.sh
 ```
 
@@ -193,7 +206,7 @@ FORK=~/k8s/Fundamentos-Kubernetes bash qa/semana-03/run.sh
 ```
 qa/semana-XX/run.sh   arnés por semana: negativa, positiva y mutante contra el oráculo
 qa/validador/         mutantes y oráculos contra el validador del bot
-tests/                pytest-bdd + Screenplay (semana 00)
+tests/                pytest-bdd + Screenplay: las 7 semanas en Gherkin
 evidencias/           una carpeta por corrida: logs, entorno, resultados.json
 scripts/reporte.py    genera el reporte, el banner y la tabla de avance; --check para el CI
 scripts/vigia_bot.py  vigía semanal del bot del curso (mutantes del validador y etiquetas)

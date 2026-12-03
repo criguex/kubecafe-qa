@@ -22,7 +22,7 @@
   <text x="1216" y="69" text-anchor="end" font-family="Menlo,Consolas,monospace" font-size="12" fill="#8FA6B0">generado desde evidencias/</text>
   <g font-family="Menlo,Consolas,monospace" font-size="13">
     <text x="692" y="106" fill="#55DFBD">$ <tspan fill="#F4F7F5">python3 scripts/reporte.py --check</tspan></text>
-    <text x="692" y="133" fill="#ABC0C8">retos=32 pasa=134 falla=0 corridas_bdd=2</text>
+    <text x="692" y="133" fill="#ABC0C8">retos=32 pasa=134 falla=0 corridas_bdd=9</text>
     <text x="692" y="160" fill="#55DFBD">sin cambios</text>
     <text x="692" y="198" fill="#ABC0C8">validador del curso, 37 mutantes:</text>
     <text x="692" y="225" fill="#FB8176">original  22 falsos positivos · 4 falsos negativos</text>
