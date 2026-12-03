@@ -1,0 +1,68 @@
+Corrida: ext-kind-20261203-002805
+Máquina: war (WSL Ubuntu-24.04), cluster Kind aislado: kind-kubecafe (kubeconfig ~/k8s/kc-ext2.yaml)
+Alcance: SOLO re-verificación de KCQA-EXT-003, KCQA-EXT-010, KCQA-EXT-011 y la parte de Endpoints/curl
+de KCQA-EXT-009, que la corrida anterior (evidencias/validador/ext-kind-20261202-234231/) dejó
+inconclusos por Cilium caído. Los otros 7 casos (001, 002, 004-008) y la parte apiserver/helm de 009
+no se repitieron: su veredicto no dependía de Cilium y sigue vigente tal cual quedó documentado en
+esa corrida anterior.
+
+kubectl cliente: Client Version: v1.37.3  Kustomize Version: v5.8.1
+kubectl servidor (kind-kubecafe): Server Version: v1.34.0
+  (misma diferencia de versión cliente/servidor que la corrida anterior, no se tocó)
+helm: v3.19.0+g3d8990f
+kind: kind v0.30.0 go1.24.6 linux/amd64
+
+Cilium: release Helm "cilium" (namespace kube-system) en REVISION 2, STATUS deployed, chart
+cilium-1.20.5, appVersion 1.20.5 — actualizado 2026-12-02 23:58:12 -0500 (arreglo aplicado por
+Cristian entre la corrida anterior y esta: ver abajo). Antes de esta corrida, confirmado:
+  - cilium-agent (3/3 nodos), cilium-envoy (3/3) y cilium-operator (2/2 réplicas): Running, 0 reinicios
+    recientes (~14 min de antigüedad en el primer chequeo, antes de empezar a probar).
+  - coredns (2/2): Running.
+  - GatewayClass "cilium" (io.cilium/gateway-controller): Accepted=True.
+  - kubectl -n kube-system get ds cilium -> env KUBERNETES_SERVICE_HOST=172.20.0.4, que coincide
+    exactamente con la IP interna actual del nodo kubecafe-control-plane (172.20.0.4). En la corrida
+    anterior este valor estaba fijo en la IP vieja (172.20.0.3) tras un reinicio del host WSL; quedó
+    repuntado a la IP correcta (ver 00-diagnostico-cilium.log de la corrida anterior para la causa
+    raíz completa). No se hizo ningún cambio de Cilium/Helm en esta sesión: el arreglo ya estaba
+    aplicado antes de empezar.
+  - Namespaces kcqa-ext-* de la corrida anterior (que habían quedado en Terminating por finalizers de
+    CRDs de Cilium): ya no existen (`kubectl get ns` no muestra ninguno al iniciar esta corrida).
+  - Verificado DESPUÉS de toda esta corrida también (06-final-check): Cilium/envoy/operator/coredns
+    siguen Running, GatewayClass sigue Accepted=True, nodos Ready — esta sesión no dejó el clúster en
+    peor estado del que lo encontró.
+
+Control previo a cualquier mutante (ver 00-control.log), namespace kcqa-ext2-control /
+kcqa-ext2-003-control:
+  - Control A (dataplane): Deployment nginx:alpine + Service ClusterIP + Pod cliente busybox corriendo
+    `wget` contra el Service por nombre corto y por FQDN -> HTTP/1.1 200 OK en ambos casos.
+  - Control B (Gateway API): Gateway "kubecafe-gateway" (gatewayClassName: cilium) + HTTPRoute hacia un
+    Service real -> Gateway Accepted=True (Programmed=False solo por "AddressNotAssigned", limitación
+    de LoadBalancer en kind, no de Cilium); HTTPRoute status.parents Accepted=True y ResolvedRefs=True;
+    petición HTTP real al Service auto-provisionado (`cilium-gateway-kubecafe-gateway`, vía FQDN y vía
+    ClusterIP) -> HTTP/1.1 200 OK (servido por Envoy). Control PASÓ por completo: se procedió con los
+    4 casos.
+
+Clon del curso: ~/k8s/Fundamentos-Kubernetes
+  branch: criguex/semana-06
+  commit: 74627c6e2c31a105bf035b14c3acf809850b891d (2026-12-02 15:15:05 +0000) "chore(asistentes): registrado tripulante @criguex desde formulario [skip ci]"
+  (mismo commit que la corrida anterior; no cambió)
+  scripts/generar-asistentes.js en este commit: idéntico al que analizó hallazgos-adicionales.md.
+  baseline usado para los charts de semana-06: ~/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/<reto>/
+  (chart ya corregido por Cristian); cada mutante sobrescribe SOLO el/los archivo(s) exacto(s) que
+  define qa/validador/mutantes-extra.cjs para ese id, dejando el resto del chart tal cual.
+  git status al final de esta sesión: solo el directorio ya-existente y sin seguimiento
+  `aportes-comunidad/soluciones-retos/criguex/` (no se commiteó ni se hizo push desde war; no se creó
+  ningún archivo nuevo dentro del clon del curso — los mutantes se armaron en copias aparte bajo
+  ~/k8s/kcqa-ext2/).
+
+Copia QA: ~/k8s/kubecafe-qa (no se tocó desde war)
+
+Namespaces kcqa-ext2-* creados en esta corrida: control, 003-control, 003, 009, 009-control, 009b,
+010, 011 (dos intentos: el primero con el bug de script explicado en KCQA-EXT-011.log, el segundo
+corregido, con un namespace kcqa-ext2-011-control y un kcqa-ext2-011 recreado tras borrarse el
+primero). Todos recibieron `helm uninstall` (los que tenían release) y `kubectl delete ns --wait=false`
+al terminar su caso. Verificado al final (06-final-check): `kubectl get ns | grep kcqa-` y
+`helm list -A | grep kcqa-` no muestran nada; `docker ps -a` tampoco muestra ningún contenedor
+kcqa- (no se usó `docker` directamente en ningún momento, solo kubectl/helm contra kind-kubecafe).
+No se usó `kind create`/`kind delete`, no se cambió el contexto global de kubectl (todo bajo
+KUBECONFIG=~/k8s/kc-ext2.yaml) y no se hizo ningún cambio de configuración de Helm/Cilium.

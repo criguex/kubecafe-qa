@@ -1,0 +1,207 @@
++ export KUBECONFIG=/root/k8s/kc-ext2.yaml
++ KUBECONFIG=/root/k8s/kc-ext2.yaml
++ D=/root/k8s/kcqa-ext2
++ rm -rf /root/k8s/kcqa-ext2/010
++ mkdir -p /root/k8s/kcqa-ext2/010/templates
++ BASE=/root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch
++ cp /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch/Chart.yaml /root/k8s/kcqa-ext2/010/Chart.yaml
++ cat
++ cat
+--- archivos exactos del mutante KCQA-EXT-010 (idénticos a mutantes-extra.cjs y al intento inconcluso del 2026-12-02) ---
++ cat
++ echo '--- archivos exactos del mutante KCQA-EXT-010 (idénticos a mutantes-extra.cjs y al intento inconcluso del 2026-12-02) ---'
++ cat /root/k8s/kcqa-ext2/010/templates/deployment.yaml /root/k8s/kcqa-ext2/010/templates/service.yaml /root/k8s/kcqa-ext2/010/values.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-reto-04
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: reto-04-web
+  template:
+    metadata:
+      labels:
+        app: reto-04-web
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - name: http
+              containerPort: 80
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-reto-04-svc
+spec:
+  selector:
+    app: reto-04-web
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+replicaCount: 1
+image:
+  repository: nginx
+  tag: alpine
+service:
+  port: 80
+  targetPort: http
+=== helm lint ===
++ echo '=== helm lint ==='
++ h lint /root/k8s/kcqa-ext2/010
++ helm lint /root/k8s/kcqa-ext2/010
+==> Linting /root/k8s/kcqa-ext2/010
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+helm-lint exit=0
+=== helm template ===
++ echo 'helm-lint exit=0'
++ echo '=== helm template ==='
++ h template kcqa-ext2-010 /root/k8s/kcqa-ext2/010
++ helm template kcqa-ext2-010 /root/k8s/kcqa-ext2/010
+---
+# Source: reto-04-chart/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kcqa-ext2-010-reto-04-svc
+spec:
+  selector:
+    app: reto-04-web
+  ports:
+    - port: 80
+      targetPort: http
+---
+# Source: reto-04-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcqa-ext2-010-reto-04
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-04-web
+  template:
+    metadata:
+      labels:
+        app: reto-04-web
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - name: http
+              containerPort: 80
+helm-template exit=0
+=== helm install real (namespace kcqa-ext2-010): ¿acepta el API server targetPort:http (IntOrString) sin objecion de esquema? ===
++ echo 'helm-template exit=0'
++ echo '=== helm install real (namespace kcqa-ext2-010): ¿acepta el API server targetPort:http (IntOrString) sin objecion de esquema? ==='
++ k create ns kcqa-ext2-010
++ kubectl create ns kcqa-ext2-010
+namespace/kcqa-ext2-010 created
++ h install kcqa-ext2-010 /root/k8s/kcqa-ext2/010 -n kcqa-ext2-010
++ helm install kcqa-ext2-010 /root/k8s/kcqa-ext2/010 -n kcqa-ext2-010
+NAME: kcqa-ext2-010
+LAST DEPLOYED: Thu Dec  3 00:20:25 2026
+NAMESPACE: kcqa-ext2-010
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+helm-install exit=0
+--- esperando rollout (90s) ---
++ echo 'helm-install exit=0'
++ echo '--- esperando rollout (90s) ---'
++ k -n kcqa-ext2-010 rollout status deployment/kcqa-ext2-010-reto-04 --timeout=90s
++ kubectl -n kcqa-ext2-010 rollout status deployment/kcqa-ext2-010-reto-04 --timeout=90s
+Waiting for deployment "kcqa-ext2-010-reto-04" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kcqa-ext2-010-reto-04" successfully rolled out
+rollout exit=0
+=== pods/svc/endpoints ===
++ echo 'rollout exit=0'
++ echo '=== pods/svc/endpoints ==='
++ k -n kcqa-ext2-010 get pods,svc,endpoints,endpointslices -o wide
++ kubectl -n kcqa-ext2-010 get pods,svc,endpoints,endpointslices -o wide
+NAME                                         READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+pod/kcqa-ext2-010-reto-04-5975c47f86-2h2bz   1/1     Running   0          6s    10.244.1.231   kubecafe-worker   <none>           <none>
+
+NAME                                TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/kcqa-ext2-010-reto-04-svc   ClusterIP   10.96.2.87   <none>        80/TCP    6s    app=reto-04-web
+
+NAME                                  ENDPOINTS         AGE
+endpoints/kcqa-ext2-010-reto-04-svc   10.244.1.231:80   6s
+
+NAME                                                             ADDRESSTYPE   PORTS   ENDPOINTS      AGE
+endpointslice.discovery.k8s.io/kcqa-ext2-010-reto-04-svc-z7sz4   IPv4          80      10.244.1.231   6s
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+--- cliente temporal para probar trafico real de punta a punta ---
++ echo '--- cliente temporal para probar trafico real de punta a punta ---'
++ cat
++ k -n kcqa-ext2-010 apply -f /root/k8s/kcqa-ext2/010/client.yaml
++ kubectl -n kcqa-ext2-010 apply -f /root/k8s/kcqa-ext2/010/client.yaml
+pod/ext010-client created
++ k -n kcqa-ext2-010 wait --for=condition=Ready pod/ext010-client --timeout=60s
++ kubectl -n kcqa-ext2-010 wait --for=condition=Ready pod/ext010-client --timeout=60s
+pod/ext010-client condition met
+wait-client exit=0
+=== peticion real HTTP al Service por targetPort NOMBRADO (se espera 200) ===
++ kubectl -n kcqa-ext2-010 exec ext010-client -- wget -S -T 6 -O- http://kcqa-ext2-010-reto-04-svc
++ echo 'wait-client exit=0'
++ echo '=== peticion real HTTP al Service por targetPort NOMBRADO (se espera 200) ==='
++ k -n kcqa-ext2-010 exec ext010-client -- wget -S -T 6 -O- http://kcqa-ext2-010-reto-04-svc
+Connecting to kcqa-ext2-010-reto-04-svc (10.96.2.87:80)
+  HTTP/1.1 200 OK
+  Server: nginx/1.31.10
+  Date: Thu, 03 Dec 2026 05:20:37 GMT
+  Content-Type: text/html
+  Content-Length: 896
+  Last-Modified: Thu, 19 Nov 2026 19:39:06 GMT
+  Connection: close
+  ETag: "6aff505a-380"
+  Accept-Ranges: bytes
+  
+writing to stdout
+-                    100% |********************************|   896  0:00:00 ETA
+written to stdout
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+wget-service exit=0
+=== limpieza ===
++ echo 'wget-service exit=0'
++ echo '=== limpieza ==='
++ h -n kcqa-ext2-010 uninstall kcqa-ext2-010
++ helm -n kcqa-ext2-010 uninstall kcqa-ext2-010
+release "kcqa-ext2-010" uninstalled
++ k delete ns kcqa-ext2-010 --wait=false
++ kubectl delete ns kcqa-ext2-010 --wait=false
+namespace "kcqa-ext2-010" deleted
+DONE
++ echo DONE

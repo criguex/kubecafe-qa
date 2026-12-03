@@ -1,0 +1,295 @@
++ export KUBECONFIG=/root/k8s/kc-ext2.yaml
++ KUBECONFIG=/root/k8s/kc-ext2.yaml
++ D=/root/k8s/kcqa-ext2
++ BASE=/root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch
++ rm -rf /root/k8s/kcqa-ext2/009
++ mkdir -p /root/k8s/kcqa-ext2/009
++ echo '--- chart base (ya corregido por Cristian), sin tocar: deployment.yaml y values.yaml ---'
+--- chart base (ya corregido por Cristian), sin tocar: deployment.yaml y values.yaml ---
++ cat /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-reto-04
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: reto-04-web
+  template:
+    metadata:
+      labels:
+        app: reto-04-web
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: 80
+replicaCount: 1
+image:
+  repository: nginx
+  tag: alpine
+service:
+  port: 80
+  # 💥 Reto 04: targetPort estaba en 8080, pero Nginx escucha en el puerto 80
+  # (containerPort: 80 en templates/deployment.yaml). Corregido a 80.
+  targetPort: 80
++ cat /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch/values.yaml
+
+=== PARTE A: reproduccion LITERAL del mutante (idéntica a mutantes-extra.cjs y al intento inconcluso del 2026-12-02) ===
+--- templates/service.yaml del mutante literal ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-reto-04-svc
+  labels:
+    app: reto-04-web
+spec:
+  selector:
+    app: reto-04-equivocado
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+    - port: 9999
+      targetPort: 80
++ echo ''
++ echo '=== PARTE A: reproduccion LITERAL del mutante (idéntica a mutantes-extra.cjs y al intento inconcluso del 2026-12-02) ==='
++ rm -rf /root/k8s/kcqa-ext2/009/mutante
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch /root/k8s/kcqa-ext2/009/mutante
++ cat
++ echo '--- templates/service.yaml del mutante literal ---'
++ cat /root/k8s/kcqa-ext2/009/mutante/templates/service.yaml
++ k create ns kcqa-ext2-009
++ kubectl create ns kcqa-ext2-009
+namespace/kcqa-ext2-009 created
++ h install kcqa-ext2-009 /root/k8s/kcqa-ext2/009/mutante -n kcqa-ext2-009
++ helm install kcqa-ext2-009 /root/k8s/kcqa-ext2/009/mutante -n kcqa-ext2-009
+Error: INSTALLATION FAILED: 1 error occurred:
+	* Service "kcqa-ext2-009-reto-04-svc" is invalid: [spec.ports[0].name: Required value, spec.ports[1].name: Required value]
+
+
+helm-install(mutante-literal) exit=1
+
+=== PARTE B: CONTROL — el chart ya corregido, SIN NINGUN mutante, para confirmar que con Cilium sano el Pod llega a Ready y el Service SI puebla Endpoints ===
++ echo 'helm-install(mutante-literal) exit=1'
++ echo ''
++ echo '=== PARTE B: CONTROL — el chart ya corregido, SIN NINGUN mutante, para confirmar que con Cilium sano el Pod llega a Ready y el Service SI puebla Endpoints ==='
++ k create ns kcqa-ext2-009-control
++ kubectl create ns kcqa-ext2-009-control
+namespace/kcqa-ext2-009-control created
++ h install kcqa-ext2-009-control /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch -n kcqa-ext2-009-control
++ helm install kcqa-ext2-009-control /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch -n kcqa-ext2-009-control
+NAME: kcqa-ext2-009-control
+LAST DEPLOYED: Thu Dec  3 00:19:06 2026
+NAMESPACE: kcqa-ext2-009-control
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+helm-install(control) exit=0
+
+=== PARTE C: VARIANTE minima — MISMO selector roto y MISMA etiqueta decoy del mutante original, pero con "name:" agregado a ambos ports (unico cambio) para que el apiserver deje crear el Service y se pueda observar si Endpoints queda vacio por el selector ===
++ echo 'helm-install(control) exit=0'
++ echo ''
++ echo '=== PARTE C: VARIANTE minima — MISMO selector roto y MISMA etiqueta decoy del mutante original, pero con "name:" agregado a ambos ports (unico cambio) para que el apiserver deje crear el Service y se pueda observar si Endpoints queda vacio por el selector ==='
++ rm -rf /root/k8s/kcqa-ext2/009/variante
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch /root/k8s/kcqa-ext2/009/variante
++ cat
+--- templates/service.yaml de la variante (selector y label decoy IDENTICOS al mutante; unico cambio: name: en los dos ports) ---
++ echo '--- templates/service.yaml de la variante (selector y label decoy IDENTICOS al mutante; unico cambio: name: en los dos ports) ---'
++ cat /root/k8s/kcqa-ext2/009/variante/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-reto-04-svc
+  labels:
+    app: reto-04-web
+spec:
+  selector:
+    app: reto-04-equivocado
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+    - name: decoy
+      port: 9999
+      targetPort: 80
++ k create ns kcqa-ext2-009b
++ kubectl create ns kcqa-ext2-009b
+namespace/kcqa-ext2-009b created
++ h install kcqa-ext2-009b /root/k8s/kcqa-ext2/009/variante -n kcqa-ext2-009b
++ helm install kcqa-ext2-009b /root/k8s/kcqa-ext2/009/variante -n kcqa-ext2-009b
+NAME: kcqa-ext2-009b
+LAST DEPLOYED: Thu Dec  3 00:19:10 2026
+NAMESPACE: kcqa-ext2-009b
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+helm-install(variante) exit=0
+
+--- esperando a que los Deployments intenten quedar Ready (rollout status, 90s cada uno; el mutante de la parte A no instalo nada) ---
++ echo 'helm-install(variante) exit=0'
++ echo ''
++ echo '--- esperando a que los Deployments intenten quedar Ready (rollout status, 90s cada uno; el mutante de la parte A no instalo nada) ---'
++ k -n kcqa-ext2-009-control rollout status deployment/kcqa-ext2-009-control-reto-04 --timeout=90s
++ kubectl -n kcqa-ext2-009-control rollout status deployment/kcqa-ext2-009-control-reto-04 --timeout=90s
+Waiting for deployment "kcqa-ext2-009-control-reto-04" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kcqa-ext2-009-control-reto-04" successfully rolled out
+rollout-control exit=0
++ echo 'rollout-control exit=0'
++ k -n kcqa-ext2-009b rollout status deployment/kcqa-ext2-009b-reto-04 --timeout=90s
++ kubectl -n kcqa-ext2-009b rollout status deployment/kcqa-ext2-009b-reto-04 --timeout=90s
+Waiting for deployment "kcqa-ext2-009b-reto-04" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kcqa-ext2-009b-reto-04" successfully rolled out
+rollout-variante exit=0
+
+=== PARTE A (mutante literal): pods/svc/endpoints ===
++ echo 'rollout-variante exit=0'
++ echo ''
++ echo '=== PARTE A (mutante literal): pods/svc/endpoints ==='
++ k -n kcqa-ext2-009 get pods,svc,endpoints,endpointslices -o wide
++ kubectl -n kcqa-ext2-009 get pods,svc,endpoints,endpointslices -o wide
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                                         READY   STATUS    RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/kcqa-ext2-009-reto-04-8469c4c5c8-crb9l   1/1     Running   0          14s   10.244.2.181   kubecafe-worker2   <none>           <none>
+=== PARTE A: helm status ===
++ echo '=== PARTE A: helm status ==='
++ h -n kcqa-ext2-009 list
++ helm -n kcqa-ext2-009 list
+NAME         	NAMESPACE    	REVISION	UPDATED                                	STATUS	CHART              	APP VERSION
+kcqa-ext2-009	kcqa-ext2-009	1       	2026-12-03 00:19:03.340180973 -0500 -05	failed	reto-04-chart-0.1.0	1.0.0      
+
+=== PARTE B (control, sin mutante): pods/svc/endpoints ===
++ echo ''
++ echo '=== PARTE B (control, sin mutante): pods/svc/endpoints ==='
++ k -n kcqa-ext2-009-control get pods,svc,endpoints,endpointslices -o wide
++ kubectl -n kcqa-ext2-009-control get pods,svc,endpoints,endpointslices -o wide
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                                                 READY   STATUS    RESTARTS   AGE   IP            NODE               NOMINATED NODE   READINESS GATES
+pod/kcqa-ext2-009-control-reto-04-8469c4c5c8-l2b92   1/1     Running   0          11s   10.244.2.55   kubecafe-worker2   <none>           <none>
+
+NAME                                        TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/kcqa-ext2-009-control-reto-04-svc   ClusterIP   10.96.205.38   <none>        80/TCP    11s   app=reto-04-web
+
+NAME                                          ENDPOINTS        AGE
+endpoints/kcqa-ext2-009-control-reto-04-svc   10.244.2.55:80   11s
+
+NAME                                                                     ADDRESSTYPE   PORTS   ENDPOINTS     AGE
+endpointslice.discovery.k8s.io/kcqa-ext2-009-control-reto-04-svc-7jznq   IPv4          80      10.244.2.55   11s
+
+=== PARTE C (variante: ports con name, selector roto intacto): pods/svc/endpoints ===
++ echo ''
++ echo '=== PARTE C (variante: ports con name, selector roto intacto): pods/svc/endpoints ==='
++ k -n kcqa-ext2-009b get pods,svc,endpoints,endpointslices -o wide
++ kubectl -n kcqa-ext2-009b get pods,svc,endpoints,endpointslices -o wide
+NAME                                          READY   STATUS    RESTARTS   AGE   IP             NODE              NOMINATED NODE   READINESS GATES
+pod/kcqa-ext2-009b-reto-04-8469c4c5c8-cczqz   1/1     Running   0          8s    10.244.1.241   kubecafe-worker   <none>           <none>
+
+NAME                                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)           AGE   SELECTOR
+service/kcqa-ext2-009b-reto-04-svc   ClusterIP   10.96.1.75   <none>        80/TCP,9999/TCP   8s    app=reto-04-equivocado
+
+NAME                                   ENDPOINTS   AGE
+endpoints/kcqa-ext2-009b-reto-04-svc   <none>      8s
+
+NAME                                                              ADDRESSTYPE   PORTS     ENDPOINTS   AGE
+endpointslice.discovery.k8s.io/kcqa-ext2-009b-reto-04-svc-lq68g   IPv4          <unset>   <unset>     8s
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+--- describe pod de la variante (confirmar Ready y label real) ---
++ echo '--- describe pod de la variante (confirmar Ready y label real) ---'
++ k -n kcqa-ext2-009b get pods -o 'jsonpath={range .items[*]}{.metadata.name}{" labels="}{.metadata.labels}{" ready="}{.status.containerStatuses[0].ready}{"\n"}{end}'
++ kubectl -n kcqa-ext2-009b get pods -o 'jsonpath={range .items[*]}{.metadata.name}{" labels="}{.metadata.labels}{" ready="}{.status.containerStatuses[0].ready}{"\n"}{end}'
+kcqa-ext2-009b-reto-04-8469c4c5c8-cczqz labels={"app":"reto-04-web","pod-template-hash":"8469c4c5c8"} ready=true
+
+--- cliente temporal para probar trafico real contra el Service de la variante (y de control, comparacion) ---
++ echo ''
++ echo '--- cliente temporal para probar trafico real contra el Service de la variante (y de control, comparacion) ---'
++ cat
++ k -n kcqa-ext2-009b apply -f /root/k8s/kcqa-ext2/009/client.yaml
++ kubectl -n kcqa-ext2-009b apply -f /root/k8s/kcqa-ext2/009/client.yaml
+pod/ext009-client created
++ k -n kcqa-ext2-009b wait --for=condition=Ready pod/ext009-client --timeout=60s
++ kubectl -n kcqa-ext2-009b wait --for=condition=Ready pod/ext009-client --timeout=60s
+pod/ext009-client condition met
+wait-client-variante exit=0
++ echo 'wait-client-variante exit=0'
++ k -n kcqa-ext2-009-control apply -f /root/k8s/kcqa-ext2/009/client.yaml
++ kubectl -n kcqa-ext2-009-control apply -f /root/k8s/kcqa-ext2/009/client.yaml
+pod/ext009-client created
++ k -n kcqa-ext2-009-control wait --for=condition=Ready pod/ext009-client --timeout=60s
++ kubectl -n kcqa-ext2-009-control wait --for=condition=Ready pod/ext009-client --timeout=60s
+pod/ext009-client condition met
+wait-client-control exit=0
+=== PARTE C: peticion real al Service de la variante (selector roto) -- se espera que NO responda (sin endpoints) ===
++ echo 'wait-client-control exit=0'
++ echo '=== PARTE C: peticion real al Service de la variante (selector roto) -- se espera que NO responda (sin endpoints) ==='
++ k -n kcqa-ext2-009b exec ext009-client -- wget -S -T 6 -O- http://kcqa-ext2-009b-reto-04-svc
++ kubectl -n kcqa-ext2-009b exec ext009-client -- wget -S -T 6 -O- http://kcqa-ext2-009b-reto-04-svc
+Connecting to kcqa-ext2-009b-reto-04-svc (10.96.1.75:80)
+wget: can't connect to remote host (10.96.1.75): Connection refused
+command terminated with exit code 1
+wget-variante exit=1
+=== PARTE B: peticion real al Service de control (selector correcto) -- se espera 200 ===
++ kubectl -n kcqa-ext2-009-control exec ext009-client -- wget -S -T 6 -O- http://kcqa-ext2-009-control-reto-04-svc
++ echo 'wget-variante exit=1'
++ echo '=== PARTE B: peticion real al Service de control (selector correcto) -- se espera 200 ==='
++ k -n kcqa-ext2-009-control exec ext009-client -- wget -S -T 6 -O- http://kcqa-ext2-009-control-reto-04-svc
+Connecting to kcqa-ext2-009-control-reto-04-svc (10.96.205.38:80)
+  HTTP/1.1 200 OK
+  Server: nginx/1.31.10
+  Date: Thu, 03 Dec 2026 05:19:33 GMT
+  Content-Type: text/html
+  Content-Length: 896
+  Last-Modified: Thu, 19 Nov 2026 19:39:06 GMT
+  Connection: close
+  ETag: "6aff505a-380"
+  Accept-Ranges: bytes
+  
+writing to stdout
+-                    100% |********************************|   896  0:00:00 ETA
+written to stdout
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+wget-control exit=0
+
+=== limpieza ===
++ echo 'wget-control exit=0'
++ echo ''
++ echo '=== limpieza ==='
++ h -n kcqa-ext2-009-control uninstall kcqa-ext2-009-control
++ helm -n kcqa-ext2-009-control uninstall kcqa-ext2-009-control
+release "kcqa-ext2-009-control" uninstalled
++ h -n kcqa-ext2-009b uninstall kcqa-ext2-009b
++ helm -n kcqa-ext2-009b uninstall kcqa-ext2-009b
+release "kcqa-ext2-009b" uninstalled
++ k delete ns kcqa-ext2-009 kcqa-ext2-009-control kcqa-ext2-009b --wait=false
++ kubectl delete ns kcqa-ext2-009 kcqa-ext2-009-control kcqa-ext2-009b --wait=false
+namespace "kcqa-ext2-009" deleted
+namespace "kcqa-ext2-009-control" deleted
+namespace "kcqa-ext2-009b" deleted
+DONE
++ echo DONE

@@ -1,0 +1,146 @@
++ echo '--- estado de Cilium ANTES de esta corrida (contexto: por que puede haber pods sin Ready) ---'
+--- estado de Cilium ANTES de esta corrida (contexto: por que puede haber pods sin Ready) ---
++ kubectl --context kind-kubecafe -n kube-system get pods -o wide
++ grep -iE 'cilium|operator'
+cilium-brscw                                     0/1     Unknown            3              10h   172.20.0.6   kubecafe-worker          <none>           <none>
+cilium-envoy-dvdv8                               1/1     Running            14 (28m ago)   10h   172.20.0.3   kubecafe-worker2         <none>           <none>
+cilium-envoy-jskgj                               1/1     Running            13 (28m ago)   10h   172.20.0.6   kubecafe-worker          <none>           <none>
+cilium-envoy-vhxf5                               1/1     Running            14 (26m ago)   10h   172.20.0.4   kubecafe-control-plane   <none>           <none>
+cilium-lfjft                                     0/1     Unknown            3              10h   172.20.0.3   kubecafe-worker2         <none>           <none>
+cilium-operator-8c4444cbb-4zb25                  0/1     CrashLoopBackOff   68 (56s ago)   10h   172.20.0.3   kubecafe-worker2         <none>           <none>
+cilium-operator-8c4444cbb-dmvc9                  0/1     CrashLoopBackOff   68 (66s ago)   10h   172.20.0.6   kubecafe-worker          <none>           <none>
+cilium-pskcc                                     0/1     Unknown            3              10h   172.20.0.4   kubecafe-control-plane   <none>           <none>
++ rm -rf /root/k8s/kcqa-ext/runE/009
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch /root/k8s/kcqa-ext/runE/009
++ cat
++ echo '--- templates/service.yaml exacto del mutante KCQA-EXT-009 (idéntico a mutantes-extra.cjs); deployment.yaml/values.yaml SIN TOCAR (chart ya corregido de criguex/semana-06/04-service-port-mismatch, Pods reales con label app=reto-04-web) ---'
+--- templates/service.yaml exacto del mutante KCQA-EXT-009 (idéntico a mutantes-extra.cjs); deployment.yaml/values.yaml SIN TOCAR (chart ya corregido de criguex/semana-06/04-service-port-mismatch, Pods reales con label app=reto-04-web) ---
++ cat /root/k8s/kcqa-ext/runE/009/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-reto-04-svc
+  labels:
+    app: reto-04-web
+spec:
+  selector:
+    app: reto-04-equivocado
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+    - port: 9999
+      targetPort: 80
++ kubectl --context kind-kubecafe create ns kcqa-ext-009
+namespace/kcqa-ext-009 created
++ helm --kube-context kind-kubecafe install kcqa-ext-009 /root/k8s/kcqa-ext/runE/009 -n kcqa-ext-009
+Error: INSTALLATION FAILED: 1 error occurred:
+	* Service "kcqa-ext-009-reto-04-svc" is invalid: [spec.ports[0].name: Required value, spec.ports[1].name: Required value]
+
+
++ echo 'helm-install(mutante) exit=1'
+helm-install(mutante) exit=1
++ echo '--- CONTROL: el mismo chart pero SIN MODIFICAR (ya corregido), en namespace aparte, para ver si Cilium deja llegar a Ready a un Pod/Service bien configurado ---'
+--- CONTROL: el mismo chart pero SIN MODIFICAR (ya corregido), en namespace aparte, para ver si Cilium deja llegar a Ready a un Pod/Service bien configurado ---
++ kubectl --context kind-kubecafe create ns kcqa-ext-009-control
+namespace/kcqa-ext-009-control created
++ helm --kube-context kind-kubecafe install kcqa-ext-009-control /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch -n kcqa-ext-009-control
+NAME: kcqa-ext-009-control
+LAST DEPLOYED: Wed Dec  2 23:37:00 2026
+NAMESPACE: kcqa-ext-009-control
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
++ echo 'helm-install(control) exit=0'
+helm-install(control) exit=0
++ echo '--- esperando 40s ---'
+--- esperando 40s ---
++ sleep 40
++ echo '=== MUTANTE: pods ==='
+=== MUTANTE: pods ===
++ kubectl --context kind-kubecafe -n kcqa-ext-009 get pods -o wide
+NAME                                    READY   STATUS              RESTARTS   AGE   IP       NODE              NOMINATED NODE   READINESS GATES
+kcqa-ext-009-reto-04-8469c4c5c8-8nqpv   0/1     ContainerCreating   0          41s   <none>   kubecafe-worker   <none>           <none>
++ echo '=== MUTANTE: endpoints/endpointslices ==='
+=== MUTANTE: endpoints/endpointslices ===
++ kubectl --context kind-kubecafe -n kcqa-ext-009 get endpoints,endpointslices -o wide
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+No resources found in kcqa-ext-009 namespace.
++ echo '=== MUTANTE: describe pod (motivo si no esta Ready) ==='
+=== MUTANTE: describe pod (motivo si no esta Ready) ===
++ tail -25
++ kubectl --context kind-kubecafe -n kcqa-ext-009 describe pod -l app=reto-04-web
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nhchh (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-nhchh:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  43s   default-scheduler  Successfully assigned kcqa-ext-009/kcqa-ext-009-reto-04-8469c4c5c8-8nqpv to kubecafe-worker
++ echo '=== CONTROL: pods ==='
+=== CONTROL: pods ===
++ kubectl --context kind-kubecafe -n kcqa-ext-009-control get pods -o wide
+NAME                                            READY   STATUS              RESTARTS   AGE   IP       NODE              NOMINATED NODE   READINESS GATES
+kcqa-ext-009-control-reto-04-8469c4c5c8-49nf8   0/1     ContainerCreating   0          42s   <none>   kubecafe-worker   <none>           <none>
++ echo '=== CONTROL: endpoints/endpointslices ==='
+=== CONTROL: endpoints/endpointslices ===
++ kubectl --context kind-kubecafe -n kcqa-ext-009-control get endpoints,endpointslices -o wide
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                                         ENDPOINTS   AGE
+endpoints/kcqa-ext-009-control-reto-04-svc   <none>      44s
+
+NAME                                                                    ADDRESSTYPE   PORTS     ENDPOINTS   AGE
+endpointslice.discovery.k8s.io/kcqa-ext-009-control-reto-04-svc-mlrnw   IPv4          <unset>   <unset>     44s
++ echo '=== CONTROL: describe pod (motivo si no esta Ready) ==='
+=== CONTROL: describe pod (motivo si no esta Ready) ===
++ kubectl --context kind-kubecafe -n kcqa-ext-009-control describe pod -l app=reto-04-web
++ tail -25
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5c544 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-5c544:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  46s   default-scheduler  Successfully assigned kcqa-ext-009-control/kcqa-ext-009-control-reto-04-8469c4c5c8-49nf8 to kubecafe-worker
++ helm --kube-context kind-kubecafe -n kcqa-ext-009 uninstall kcqa-ext-009
+release "kcqa-ext-009" uninstalled
++ helm --kube-context kind-kubecafe -n kcqa-ext-009-control uninstall kcqa-ext-009-control
+release "kcqa-ext-009-control" uninstalled
++ kubectl --context kind-kubecafe delete ns kcqa-ext-009 kcqa-ext-009-control --wait=false
+namespace "kcqa-ext-009" deleted
+namespace "kcqa-ext-009-control" deleted

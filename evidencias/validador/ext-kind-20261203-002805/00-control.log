@@ -1,0 +1,529 @@
++ export KUBECONFIG=/root/k8s/kc-ext2.yaml
++ KUBECONFIG=/root/k8s/kc-ext2.yaml
++ D=/root/k8s/kcqa-ext2
++ rm -rf /root/k8s/kcqa-ext2/control
++ mkdir -p /root/k8s/kcqa-ext2/control
+=== CONTROL A: Deployment + Service simple, cliente pide por DNS del Service, se espera HTTP 200 ===
++ echo '=== CONTROL A: Deployment + Service simple, cliente pide por DNS del Service, se espera HTTP 200 ==='
++ k create ns kcqa-ext2-control
++ kubectl create ns kcqa-ext2-control
+namespace/kcqa-ext2-control created
++ cat
++ cat
++ cat
+--- archivos control A ---
++ echo '--- archivos control A ---'
++ cat /root/k8s/kcqa-ext2/control/a-deployment.yaml /root/k8s/kcqa-ext2/control/a-service.yaml /root/k8s/kcqa-ext2/control/a-client.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ctrl-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kcqa-ctrl-web
+  template:
+    metadata:
+      labels:
+        app: kcqa-ctrl-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports:
+            - name: http
+              containerPort: 80
+apiVersion: v1
+kind: Service
+metadata:
+  name: ctrl-svc
+spec:
+  selector:
+    app: kcqa-ctrl-web
+  ports:
+    - port: 80
+      targetPort: http
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ctrl-client
+  labels:
+    app: kcqa-ctrl-client
+spec:
+  containers:
+    - name: client
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 3600"]
++ k -n kcqa-ext2-control apply -f /root/k8s/kcqa-ext2/control/a-deployment.yaml
++ kubectl -n kcqa-ext2-control apply -f /root/k8s/kcqa-ext2/control/a-deployment.yaml
+deployment.apps/ctrl-web created
++ k -n kcqa-ext2-control apply -f /root/k8s/kcqa-ext2/control/a-service.yaml
++ kubectl -n kcqa-ext2-control apply -f /root/k8s/kcqa-ext2/control/a-service.yaml
+service/ctrl-svc created
++ k -n kcqa-ext2-control apply -f /root/k8s/kcqa-ext2/control/a-client.yaml
++ kubectl -n kcqa-ext2-control apply -f /root/k8s/kcqa-ext2/control/a-client.yaml
+pod/ctrl-client created
+--- esperando rollout del Deployment (90s) ---
++ echo '--- esperando rollout del Deployment (90s) ---'
++ k -n kcqa-ext2-control rollout status deployment/ctrl-web --timeout=90s
++ kubectl -n kcqa-ext2-control rollout status deployment/ctrl-web --timeout=90s
+Waiting for deployment "ctrl-web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "ctrl-web" successfully rolled out
+rollout exit=0
++ echo 'rollout exit=0'
++ echo '--- esperando Ready del Pod cliente (90s) ---'
++ k -n kcqa-ext2-control wait --for=condition=Ready pod/ctrl-client --timeout=90s
+--- esperando Ready del Pod cliente (90s) ---
++ kubectl -n kcqa-ext2-control wait --for=condition=Ready pod/ctrl-client --timeout=90s
+pod/ctrl-client condition met
+wait-client exit=0
+=== pods/svc/endpoints (control A) ===
++ echo 'wait-client exit=0'
++ echo '=== pods/svc/endpoints (control A) ==='
++ k -n kcqa-ext2-control get pods,svc,endpoints,endpointslices -o wide
++ kubectl -n kcqa-ext2-control get pods,svc,endpoints,endpointslices -o wide
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                            READY   STATUS    RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/ctrl-client                 1/1     Running   0          6s    10.244.2.53    kubecafe-worker2   <none>           <none>
+pod/ctrl-web-6fd4657495-gvt74   1/1     Running   0          7s    10.244.1.167   kubecafe-worker    <none>           <none>
+
+NAME               TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/ctrl-svc   ClusterIP   10.96.10.35   <none>        80/TCP    7s    app=kcqa-ctrl-web
+
+NAME                 ENDPOINTS         AGE
+endpoints/ctrl-svc   10.244.1.167:80   7s
+
+NAME                                            ADDRESSTYPE   PORTS   ENDPOINTS      AGE
+endpointslice.discovery.k8s.io/ctrl-svc-nh2tl   IPv4          80      10.244.1.167   7s
+=== peticion real por DNS corto (http://ctrl-svc) ===
++ kubectl -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://ctrl-svc
++ echo '=== peticion real por DNS corto (http://ctrl-svc) ==='
++ k -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://ctrl-svc
+Connecting to ctrl-svc (10.96.10.35:80)
+  HTTP/1.1 200 OK
+  Server: nginx/1.31.10
+  Date: Thu, 03 Dec 2026 05:15:18 GMT
+  Content-Type: text/html
+  Content-Length: 896
+  Last-Modified: Thu, 19 Nov 2026 19:39:06 GMT
+  Connection: close
+  ETag: "6aff505a-380"
+  Accept-Ranges: bytes
+  
+writing to stdout
+-                    100% |********************************|   896  0:00:00 ETA
+written to stdout
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+wget-corto exit=0
+=== peticion real por FQDN (http://ctrl-svc.kcqa-ext2-control.svc.cluster.local) ===
++ kubectl -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://ctrl-svc.kcqa-ext2-control.svc.cluster.local
++ echo 'wget-corto exit=0'
++ echo '=== peticion real por FQDN (http://ctrl-svc.kcqa-ext2-control.svc.cluster.local) ==='
++ k -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://ctrl-svc.kcqa-ext2-control.svc.cluster.local
+Connecting to ctrl-svc.kcqa-ext2-control.svc.cluster.local (10.96.10.35:80)
+  HTTP/1.1 200 OK
+  Server: nginx/1.31.10
+  Date: Thu, 03 Dec 2026 05:15:18 GMT
+  Content-Type: text/html
+  Content-Length: 896
+  Last-Modified: Thu, 19 Nov 2026 19:39:06 GMT
+  Connection: close
+  ETag: "6aff505a-380"
+  Accept-Ranges: bytes
+  
+writing to stdout
+-                    100% |********************************|   896  0:00:00 ETA
+written to stdout
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+wget-fqdn exit=0
+
+=== CONTROL B: Gateway + HTTPRoute conocidos-buenos (gatewayClassName cilium), se espera Accepted/ResolvedRefs=True ===
++ echo 'wget-fqdn exit=0'
++ echo ''
++ echo '=== CONTROL B: Gateway + HTTPRoute conocidos-buenos (gatewayClassName cilium), se espera Accepted/ResolvedRefs=True ==='
++ k create ns kcqa-ext2-003-control
++ kubectl create ns kcqa-ext2-003-control
+namespace/kcqa-ext2-003-control created
++ cat
++ cat
++ cat
++ cat
+--- archivos control B ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gw-ctrl-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kcqa-gw-ctrl-web
+  template:
+    metadata:
+      labels:
+        app: kcqa-gw-ctrl-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports:
+            - name: http
+              containerPort: 80
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-ctrl-svc
+spec:
+  selector:
+    app: kcqa-gw-ctrl-web
+  ports:
+    - port: 80
+      targetPort: http
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: kubecafe-gateway
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gw-ctrl-route
+spec:
+  parentRefs:
+    - name: kubecafe-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: gw-ctrl-svc
+          port: 80
++ echo '--- archivos control B ---'
++ cat /root/k8s/kcqa-ext2/control/b-deployment.yaml /root/k8s/kcqa-ext2/control/b-service.yaml /root/k8s/kcqa-ext2/control/b-gateway.yaml /root/k8s/kcqa-ext2/control/b-httproute.yaml
++ k -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-deployment.yaml
++ kubectl -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-deployment.yaml
+deployment.apps/gw-ctrl-web created
++ k -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-service.yaml
++ kubectl -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-service.yaml
+service/gw-ctrl-svc created
++ k -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-gateway.yaml
++ kubectl -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-gateway.yaml
+gateway.gateway.networking.k8s.io/kubecafe-gateway created
++ k -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-httproute.yaml
++ kubectl -n kcqa-ext2-003-control apply -f /root/k8s/kcqa-ext2/control/b-httproute.yaml
+httproute.gateway.networking.k8s.io/gw-ctrl-route created
+--- esperando rollout del Deployment backend (60s) ---
++ echo '--- esperando rollout del Deployment backend (60s) ---'
++ k -n kcqa-ext2-003-control rollout status deployment/gw-ctrl-web --timeout=60s
++ kubectl -n kcqa-ext2-003-control rollout status deployment/gw-ctrl-web --timeout=60s
+Waiting for deployment "gw-ctrl-web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "gw-ctrl-web" successfully rolled out
+rollout-gw exit=0
+--- esperando 45s a que Cilium reconcilie Gateway+HTTPRoute ---
++ echo 'rollout-gw exit=0'
++ echo '--- esperando 45s a que Cilium reconcilie Gateway+HTTPRoute ---'
++ sleep 45
+=== kubectl get gateway -o wide ===
++ echo '=== kubectl get gateway -o wide ==='
++ k -n kcqa-ext2-003-control get gateway -o wide
++ kubectl -n kcqa-ext2-003-control get gateway -o wide
+NAME               CLASS    ADDRESS   PROGRAMMED   AGE
+kubecafe-gateway   cilium             False        47s
+=== gateway status (yaml) ===
++ echo '=== gateway status (yaml) ==='
++ k -n kcqa-ext2-003-control get gateway kubecafe-gateway -o yaml
++ kubectl -n kcqa-ext2-003-control get gateway kubecafe-gateway -o yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"gateway.networking.k8s.io/v1","kind":"Gateway","metadata":{"annotations":{},"name":"kubecafe-gateway","namespace":"kcqa-ext2-003-control"},"spec":{"gatewayClassName":"cilium","listeners":[{"allowedRoutes":{"namespaces":{"from":"Same"}},"name":"http","port":80,"protocol":"HTTP"}]}}
+  creationTimestamp: "2026-12-03T05:15:18Z"
+  generation: 1
+  name: kubecafe-gateway
+  namespace: kcqa-ext2-003-control
+  resourceVersion: "87163"
+  uid: dcd2076b-2984-4aa7-b23f-595d19de7239
+spec:
+  gatewayClassName: cilium
+  listeners:
+  - allowedRoutes:
+      namespaces:
+        from: Same
+    name: http
+    port: 80
+    protocol: HTTP
+status:
+  conditions:
+  - lastTransitionTime: "2026-12-03T05:15:18Z"
+    message: Gateway successfully scheduled
+    observedGeneration: 1
+    reason: Accepted
+    status: "True"
+    type: Accepted
+  - lastTransitionTime: "2026-12-03T05:15:19Z"
+    message: Gateway waiting for address
+    observedGeneration: 1
+    reason: AddressNotAssigned
+    status: "False"
+    type: Programmed
+  listeners:
+  - attachedRoutes: 1
+    conditions:
+    - lastTransitionTime: "2026-12-03T05:15:19Z"
+      message: Resolved Refs
+      observedGeneration: 1
+      reason: ResolvedRefs
+      status: "True"
+      type: ResolvedRefs
+    - lastTransitionTime: "2026-12-03T05:15:19Z"
+      message: Listener Accepted
+      observedGeneration: 1
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2026-12-03T05:15:19Z"
+      message: Address not ready yet
+      observedGeneration: 1
+      reason: Pending
+      status: "False"
+      type: Programmed
+    name: http
+    supportedKinds:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+    - group: gateway.networking.k8s.io
+      kind: GRPCRoute
+=== httproute status (yaml) ===
++ echo '=== httproute status (yaml) ==='
++ k -n kcqa-ext2-003-control get httproute gw-ctrl-route -o yaml
++ kubectl -n kcqa-ext2-003-control get httproute gw-ctrl-route -o yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"gateway.networking.k8s.io/v1","kind":"HTTPRoute","metadata":{"annotations":{},"name":"gw-ctrl-route","namespace":"kcqa-ext2-003-control"},"spec":{"parentRefs":[{"name":"kubecafe-gateway"}],"rules":[{"backendRefs":[{"name":"gw-ctrl-svc","port":80}],"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]}}
+  creationTimestamp: "2026-12-03T05:15:19Z"
+  generation: 1
+  name: gw-ctrl-route
+  namespace: kcqa-ext2-003-control
+  resourceVersion: "87161"
+  uid: 9c746e78-5145-4b34-ad06-19b81b0439e2
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: kubecafe-gateway
+  rules:
+  - backendRefs:
+    - group: ""
+      kind: Service
+      name: gw-ctrl-svc
+      port: 80
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+status:
+  parents:
+  - conditions:
+    - lastTransitionTime: "2026-12-03T05:15:19Z"
+      message: Accepted HTTPRoute
+      observedGeneration: 1
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2026-12-03T05:15:19Z"
+      message: Service reference is valid
+      observedGeneration: 1
+      reason: ResolvedRefs
+      status: "True"
+      type: ResolvedRefs
+    controllerName: io.cilium/gateway-controller
+    parentRef:
+      group: gateway.networking.k8s.io
+      kind: Gateway
+      name: kubecafe-gateway
+=== Service auto-provisionado del Gateway ===
++ echo '=== Service auto-provisionado del Gateway ==='
++ k -n kcqa-ext2-003-control get svc -o wide
++ kubectl -n kcqa-ext2-003-control get svc -o wide
+NAME                              TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+cilium-gateway-kubecafe-gateway   LoadBalancer   10.96.63.203    <pending>     80:30641/TCP   49s   <none>
+gw-ctrl-svc                       ClusterIP      10.96.146.209   <none>        80/TCP         47s   app=kcqa-gw-ctrl-web
+++ k -n kcqa-ext2-003-control get svc cilium-gateway-kubecafe-gateway -o 'jsonpath={.spec.clusterIP}'
++ GWIP=10.96.63.203
++ echo GWIP=10.96.63.203
+GWIP=10.96.63.203
++ echo '=== peticion real HTTP al Gateway (por FQDN del Service auto-provisionado) ==='
++ k -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://cilium-gateway-kubecafe-gateway.kcqa-ext2-003-control.svc.cluster.local/
+=== peticion real HTTP al Gateway (por FQDN del Service auto-provisionado) ===
++ kubectl -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://cilium-gateway-kubecafe-gateway.kcqa-ext2-003-control.svc.cluster.local/
+Connecting to cilium-gateway-kubecafe-gateway.kcqa-ext2-003-control.svc.cluster.local (10.96.63.203:80)
+  HTTP/1.1 200 OK
+  server: envoy
+  date: Thu, 03 Dec 2026 05:16:09 GMT
+  content-type: text/html
+  content-length: 896
+  last-modified: Thu, 19 Nov 2026 19:39:06 GMT
+  etag: "6aff505a-380"
+  accept-ranges: bytes
+  x-envoy-upstream-service-time: 16
+  connection: close
+  
+writing to stdout
+-                    100% |********************************|   896  0:00:00 ETA
+written to stdout
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+wget-gateway-fqdn exit=0
++ echo 'wget-gateway-fqdn exit=0'
++ '[' -n 10.96.63.203 ']'
+=== peticion real HTTP al Gateway (por ClusterIP directo) ===
++ echo '=== peticion real HTTP al Gateway (por ClusterIP directo) ==='
++ k -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://10.96.63.203/
++ kubectl -n kcqa-ext2-control exec ctrl-client -- wget -S -T 5 -O- http://10.96.63.203/
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+Connecting to 10.96.63.203 (10.96.63.203:80)
+  HTTP/1.1 200 OK
+  server: envoy
+  date: Thu, 03 Dec 2026 05:16:10 GMT
+  content-type: text/html
+  content-length: 896
+  last-modified: Thu, 19 Nov 2026 19:39:06 GMT
+  etag: "6aff505a-380"
+  accept-ranges: bytes
+  x-envoy-upstream-service-time: 0
+  connection: close
+  
+writing to stdout
+-                    100% |********************************|   896  0:00:00 ETA
+written to stdout
+wget-gateway-ip exit=0
++ echo 'wget-gateway-ip exit=0'
+
+=== limpieza: borrar namespaces de control ===
++ echo ''
++ echo '=== limpieza: borrar namespaces de control ==='
++ k delete ns kcqa-ext2-control kcqa-ext2-003-control --wait=false
++ kubectl delete ns kcqa-ext2-control kcqa-ext2-003-control --wait=false
+namespace "kcqa-ext2-control" deleted
+namespace "kcqa-ext2-003-control" deleted
+DONE
++ echo DONE

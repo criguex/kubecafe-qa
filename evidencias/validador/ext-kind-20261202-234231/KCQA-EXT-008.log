@@ -1,0 +1,106 @@
++ rm -rf /root/k8s/kcqa-ext/runD/008
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/03-template-indentacion-nindent /root/k8s/kcqa-ext/runD/008
++ cat
++ echo '--- templates/deployment.yaml exacto del mutante KCQA-EXT-008 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/03-template-indentacion-nindent ---'
+--- templates/deployment.yaml exacto del mutante KCQA-EXT-008 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/03-template-indentacion-nindent ---
++ cat /root/k8s/kcqa-ext/runD/008/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-reto-03
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: reto-03
+  template:
+    metadata:
+      labels:
+        app: reto-03
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: 80
+          resources:
+            {{- toYaml .Values.resources | nindent 2 }}
++ echo '=== helm lint ==='
+=== helm lint ===
++ helm lint /root/k8s/kcqa-ext/runD/008
+==> Linting /root/k8s/kcqa-ext/runD/008
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
++ echo 'helm-lint exit=0'
+helm-lint exit=0
++ echo '=== helm template (YAML renderizado crudo) ==='
+=== helm template (YAML renderizado crudo) ===
++ helm template kcqa-ext-008 /root/k8s/kcqa-ext/runD/008
++ echo 'helm-template exit=0'
+helm-template exit=0
++ cat /root/k8s/kcqa-ext/runD/008-rendered.yaml
+---
+# Source: reto-03-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcqa-ext-008-reto-03
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-03
+  template:
+    metadata:
+      labels:
+        app: reto-03
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - containerPort: 80
+          resources:
+  limits:
+    cpu: 100m
+    memory: 64Mi
+  requests:
+    cpu: 25m
+    memory: 32Mi
++ echo '--- stderr ---'
+--- stderr ---
++ cat /root/k8s/kcqa-ext/runD/008-rendered.err
++ echo '=== yamllint sobre el renderizado (si esta disponible) ==='
+=== yamllint sobre el renderizado (si esta disponible) ===
++ command -v yamllint
++ echo 'yamllint no disponible o encontro errores (ver arriba)'
+yamllint no disponible o encontro errores (ver arriba)
++ echo '=== kubectl apply --dry-run=server sobre el renderizado ==='
+=== kubectl apply --dry-run=server sobre el renderizado ===
++ kubectl --context kind-kubecafe apply --dry-run=server -f /root/k8s/kcqa-ext/runD/008-rendered.yaml
+Error from server (BadRequest): error when creating "/root/k8s/kcqa-ext/runD/008-rendered.yaml": Deployment in version "v1" cannot be handled as a Deployment: strict decoding error: unknown field "spec.limits", unknown field "spec.requests"
++ echo 'dry-run-server exit=1'
+dry-run-server exit=1
++ echo '=== helm install real (namespace kcqa-ext-008) ==='
+=== helm install real (namespace kcqa-ext-008) ===
++ kubectl --context kind-kubecafe create ns kcqa-ext-008
+namespace/kcqa-ext-008 created
++ helm --kube-context kind-kubecafe install kcqa-ext-008 /root/k8s/kcqa-ext/runD/008 -n kcqa-ext-008
+I1202 23:34:48.872964   37806 warnings.go:110] "Warning: unknown field \"spec.limits\""
+I1202 23:34:48.873690   37806 warnings.go:110] "Warning: unknown field \"spec.requests\""
+NAME: kcqa-ext-008
+LAST DEPLOYED: Wed Dec  2 23:34:48 2026
+NAMESPACE: kcqa-ext-008
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
++ echo 'helm-install exit=0'
+helm-install exit=0
++ kubectl --context kind-kubecafe -n kcqa-ext-008 get pods
+NAME                                    READY   STATUS              RESTARTS   AGE
+kcqa-ext-008-reto-03-85dd4cf564-47clj   0/1     ContainerCreating   0          1s
++ helm --kube-context kind-kubecafe -n kcqa-ext-008 uninstall kcqa-ext-008
+release "kcqa-ext-008" uninstalled
++ kubectl --context kind-kubecafe delete ns kcqa-ext-008 --wait=false
+namespace "kcqa-ext-008" deleted

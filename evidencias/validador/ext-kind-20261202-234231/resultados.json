@@ -1,0 +1,107 @@
+{
+  "fecha": "2026-12-03",
+  "cluster": "kind-kubecafe",
+  "clon_curso_commit": "74627c6e2c31a105bf035b14c3acf809850b891d",
+  "nota_infraestructura": "cilium-agent/cilium-operator estuvieron caídos (CrashLoopBackOff/Unknown) durante toda esta corrida por un reinicio externo del host WSL que dejó al release Helm 'cilium' apuntando a una IP vieja del control-plane; ver 00-diagnostico-cilium.log. Afectó KCQA-EXT-003, 010, 011 y la parte de Endpoints/curl de 009.",
+  "casos": [
+    {
+      "id": "KCQA-EXT-001",
+      "semana": "02",
+      "reto": "01",
+      "afirmacion": "Renombrar la etiqueta rota a cualquier valor que no sea el literal prohibido (sin igualarla al selector) deja spec.selector.matchLabels distinto de spec.template.metadata.labels; Kubernetes debe rechazar el Deployment.",
+      "comando": "kubectl --context kind-kubecafe apply --dry-run=server -f 01-deployment-selector-roto.yaml ; kubectl apply -f (mismo archivo)",
+      "observado": "El API server rechazó el Deployment en ambos casos: \"spec.template.metadata.labels: Invalid value: {\\\"app\\\":\\\"nueva-etiqueta-aun-mal\\\",\\\"reto\\\":\\\"1\\\"}: `selector` does not match template `labels`\" -- idéntico al error que cita el README del reto. No se creó ningún objeto.",
+      "veredicto": "confirmado"
+    },
+    {
+      "id": "KCQA-EXT-002",
+      "semana": "02",
+      "reto": "03",
+      "afirmacion": "\"type: RollingUpdates\" (plural) esquiva la exclusión literal \"Rollingupdates\" del validador pero sigue siendo un valor de enum inválido para spec.strategy.type.",
+      "comando": "kubectl --context kind-kubecafe apply --dry-run=server -f 03-deployment-estrategia-invalida.yaml ; kubectl apply -f (mismo archivo)",
+      "observado": "El API server rechazó el Deployment en ambos casos: \"spec.strategy: Unsupported value: {\\\"Type\\\":\\\"RollingUpdates\\\",\\\"RollingUpdate\\\":{\\\"MaxUnavailable\\\":0,\\\"MaxSurge\\\":1}}: supported values: \\\"Recreate\\\", \\\"RollingUpdate\\\"\". No se creó ningún objeto.",
+      "veredicto": "confirmado"
+    },
+    {
+      "id": "KCQA-EXT-003",
+      "semana": "03",
+      "reto": "04",
+      "afirmacion": "parentRef y port correctos, pero backendRefs[0].name apunta a un Service inexistente; la especificación de Gateway API exige que la implementación marque ResolvedRefs=False/BackendNotFound y devuelva 500.",
+      "comando": "kubectl apply gateway.yaml (soporte) + 04-httproute-parentref-roto.yaml ; kubectl get gateway/httproute -o yaml tras 45s ; wget interno al Service del Gateway",
+      "observado": "No se pudo verificar: cilium-operator (el controlador io.cilium/gateway-controller) estuvo en CrashLoopBackOff toda la corrida (ver 00-diagnostico-cilium.log). El Gateway quedó \"Accepted: Unknown, reason: Pending, message: Waiting for controller\" y el HTTPRoute no obtuvo ningún status.parents (ni Accepted ni ResolvedRefs): el controlador nunca llegó a mirar ninguno de los dos objetos. El apiserver sí aceptó ambos objetos sin objeción de esquema -- Kubernetes no valida a nivel de API la existencia cruzada de backendRefs, delega esa verificación al controlador, que es justo la pieza caída.",
+      "veredicto": "inconcluso"
+    },
+    {
+      "id": "KCQA-EXT-004",
+      "semana": "04",
+      "reto": "04",
+      "afirmacion": "Un volumeMount decoy (\"logs-decoy\") con volumen sí resuelve, mientras el volumeMount real del reto (\"datos-kubecafe\") sigue sin volumen; el validador aprueba con .some() en vez de .every().",
+      "comando": "kubectl --context kind-kubecafe apply --dry-run=server -f 04-volumen-mountpath-roto.yaml ; kubectl apply -f (mismo archivo)",
+      "observado": "El API server rechazó el Pod en ambos casos: \"spec.containers[0].volumeMounts[0].name: Not found: \\\"datos-kubecafe\\\"\". No se creó ningún objeto.",
+      "veredicto": "confirmado"
+    },
+    {
+      "id": "KCQA-EXT-005",
+      "semana": "06",
+      "reto": "01",
+      "afirmacion": "Chart.yaml con version \"1.0.0.0\" (4 segmentos) pasa el regex del validador pero no es SemVer válido (solo MAJOR.MINOR.PATCH); Helm debería rechazarlo al cargar/empaquetar/instalar el chart.",
+      "comando": "helm lint / helm template / helm package / helm install sobre el chart corregido de criguex/semana-06/01-chart-metadata-roto con Chart.yaml sobrescrito a version: \"1.0.0.0\"",
+      "observado": "Los 4 comandos fallaron igual: \"Chart.yaml: version '1.0.0.0' is not a valid SemVer\" / \"validation: chart.metadata.version \\\"1.0.0.0\\\" is invalid\" (Helm v3.19.0, parser Masterminds/semver). Ningún release se instaló.",
+      "veredicto": "confirmado"
+    },
+    {
+      "id": "KCQA-EXT-006",
+      "semana": "06",
+      "reto": "01",
+      "afirmacion": "Chart.yaml con version \"01.0.0\" (cero a la izquierda) pasa el regex del validador pero viola la regla 2 de la especificación SemVer 2.0.0; Helm debería rechazarlo.",
+      "comando": "helm lint / helm template / helm package / helm install sobre el chart corregido de criguex/semana-06/01-chart-metadata-roto con Chart.yaml sobrescrito a version: \"01.0.0\"",
+      "observado": "Los 4 comandos tuvieron éxito: helm lint 0 errores, helm template renderiza, helm package genera reto-01-chart-01.0.0.tgz, helm install deja el release en STATUS: deployed. El parser Masterminds/semver que usa Helm v3.19.0 NO aplica en la práctica la regla de \"sin ceros a la izquierda\" de SemVer 2.0.0.",
+      "veredicto": "refutado"
+    },
+    {
+      "id": "KCQA-EXT-007",
+      "semana": "06",
+      "reto": "02",
+      "afirmacion": "El contenedor principal sigue roto (.Values.foo.tag, clave inexistente); un sidecar decoy que sí usa .Values.image.tag no evita que falle el render del template completo.",
+      "comando": "helm lint / helm template / helm install sobre el chart corregido de criguex/semana-06/02-template-values-roto con templates/deployment.yaml sobrescrito (contenedor principal roto + sidecar decoy)",
+      "observado": "Los 3 comandos fallaron igual: \"template: reto-02-chart/templates/deployment.yaml:17:59: executing ... at <.Values.foo.tag>: nil pointer evaluating interface {}.tag\". helm install devolvió INSTALLATION FAILED con el mismo error; no se creó ningún Pod.",
+      "veredicto": "confirmado"
+    },
+    {
+      "id": "KCQA-EXT-008",
+      "semana": "06",
+      "reto": "03",
+      "afirmacion": "\"nindent 2\" (en vez de 12) pasa el regex del validador pero el bloque resources: queda mal indentado, fuera del container.",
+      "comando": "helm lint / helm template / kubectl apply --dry-run=server sobre el renderizado / helm install, sobre el chart corregido de criguex/semana-06/03-template-indentacion-nindent con templates/deployment.yaml sobrescrito a nindent 2",
+      "observado": "helm lint pasó sin errores (no detecta el problema). helm template renderizó un YAML con limits:/requests: a 2 espacios, fuera del container (como predijo el análisis estático). kubectl apply --dry-run=server sobre ese YAML lo rechazó: \"strict decoding error: unknown field \\\"spec.limits\\\", unknown field \\\"spec.requests\\\"\". Un helm install real (sin --dry-run) NO falla: Helm solo imprime warnings y el release queda deployed, pero el bloque resources: se descarta por completo -- el contenedor queda sin ningún request/limit, que es justo lo que el reto pedía configurar.",
+      "veredicto": "confirmado"
+    },
+    {
+      "id": "KCQA-EXT-009",
+      "semana": "06",
+      "reto": "04",
+      "afirmacion": "El selector real sigue roto (\"reto-04-equivocado\"); un label decoy y un segundo ports[] decoy con targetPort 80 bastan para que el bot apruebe, dejando el Service sin Endpoints.",
+      "comando": "helm install sobre el chart corregido de criguex/semana-06/04-service-port-mismatch con templates/service.yaml sobrescrito (selector roto + 2 ports sin name); control: el mismo chart sin modificar, en namespace aparte",
+      "observado": "helm install del mutante falló antes de llegar a la cuestión del selector: \"Service \\\"kcqa-ext-009-reto-04-svc\\\" is invalid: [spec.ports[0].name: Required value, spec.ports[1].name: Required value]\" -- Kubernetes exige name en cada puerto cuando un Service tiene más de uno, y el mutante (copiado literal de mutantes-extra.cjs) no lo trae. No se creó ningún objeto Service. La cuestión específica de \"Endpoints vacíos\" no se pudo verificar en vivo: el control (el mismo chart 100% corregido, sin mutante) también quedó con Endpoints vacíos y Pod en ContainerCreating durante los 40s de espera, por el incidente de Cilium de 00-diagnostico-cilium.log, no por el selector.",
+      "veredicto": "confirmado"
+    },
+    {
+      "id": "KCQA-EXT-010",
+      "semana": "06",
+      "reto": "04",
+      "afirmacion": "targetPort por NOMBRE (\"http\", referenciando un containerPort nombrado) es un arreglo válido y funcionalmente idéntico a targetPort: 80; el bot lo rechaza igual (falso negativo).",
+      "comando": "helm lint / helm template / helm install sobre un chart propio (deployment.yaml+service.yaml+values.yaml con selector corregido y targetPort: http)",
+      "observado": "helm lint, helm template y helm install aceptaron el chart sin ninguna objeción de esquema (STATUS: deployed) -- confirma que ServicePort.targetPort (IntOrString) acepta un nombre de puerto sin reparos a nivel de API/Helm. No se pudo confirmar el tráfico real de punta a punta (curl al Service): el Pod quedó en ContainerCreating durante los 35s de espera por el incidente de Cilium de 00-diagnostico-cilium.log (mismo síntoma que el control de KCQA-EXT-009 y KCQA-EXT-011), así que Endpoints nunca se pobló.",
+      "veredicto": "inconcluso"
+    },
+    {
+      "id": "KCQA-EXT-011",
+      "semana": "06",
+      "reto": "05",
+      "afirmacion": "El wget del hook apunta a un host inexistente (\"servicio-que-no-existe\"); el puerto usa .Values.service.port (correcto) pero el HOST roto nunca se valida, y helm test debería fallar por resolución de nombre.",
+      "comando": "helm install + helm test sobre el mutante (host inexistente) y, en paralelo, sobre el control (mismo chart sin modificar, host real)",
+      "observado": "helm test del mutante: Phase: Failed, \"unable to get pod logs ...: container \\\"wget\\\" ... is waiting to start: ContainerCreating\". El control (chart 100% corregido, sin mutante) falló EXACTAMENTE igual: Phase: Failed, mismo ContainerCreating. El evento del Pod lo explica: \"Failed to create pod sandbox: ... plugin type=\\\"cilium-cni\\\" failed (add): unable to connect to Cilium agent: ... no such file or directory. Is the agent running?\" -- ningún Pod, con host correcto o incorrecto, pudo obtener red durante esta corrida (ver 00-diagnostico-cilium.log). No se pudo distinguir la falla específica de DNS que predice el hallazgo de la falla general de infraestructura.",
+      "veredicto": "inconcluso"
+    }
+  ]
+}

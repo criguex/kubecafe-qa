@@ -1,0 +1,61 @@
+Diagnóstico: Cilium (CNI + controlador de Gateway API) caído en kind-kubecafe durante esta corrida
+=====================================================================================================
+No es un hallazgo de KCQA-EXT-00x; es el estado del clúster compartido que bloqueó la verificación en
+vivo de KCQA-EXT-003, 009 (parte de Endpoints/curl), 010 y 011. Se documenta aquí para que el lector
+pueda distinguir "el mutante falló" de "el clúster no podía responder nada en ese momento".
+
+$ kubectl --context kind-kubecafe -n kube-system get pods -o wide | grep -iE 'cilium|envoy|operator'
+cilium-brscw                      0/1  Unknown            3   10h  172.20.0.6  kubecafe-worker
+cilium-envoy-dvdv8                1/1  Running            14  10h  172.20.0.3  kubecafe-worker2
+cilium-envoy-jskgj                1/1  Running            13  10h  172.20.0.6  kubecafe-worker
+cilium-envoy-vhxf5                1/1  Running            14  10h  172.20.0.4  kubecafe-control-plane
+cilium-lfjft                      0/1  Unknown            3   10h  172.20.0.3  kubecafe-worker2
+cilium-operator-8c4444cbb-4zb25   0/1  CrashLoopBackOff   65  10h  172.20.0.3  kubecafe-worker2
+cilium-operator-8c4444cbb-dmvc9   0/1  CrashLoopBackOff   65  10h  172.20.0.6  kubecafe-worker
+cilium-pskcc                      0/1  Unknown            3   10h  172.20.0.4  kubecafe-control-plane
+
+Causa raíz (logs del init container "config" de un pod cilium-agent y de cilium-operator):
+  level=error msg="Unable to contact k8s api-server" ipAddr=https://172.20.0.3:6443
+    error="... dial tcp 172.20.0.3:6443: connect: connection refused"
+  level=fatal msg="Build config failed" error="failed to start: ... connection refused"
+
+`uptime` en el host WSL: "up 20 min, load average: 17.30, ..." — el host (WSL/Docker) se reinició
+~20 minutos antes de esta corrida. Al volver, Docker reasignó la IP interna del contenedor
+kubecafe-control-plane de 172.20.0.3 a 172.20.0.4 (confirmado: `docker inspect kubecafe-control-plane`
+-> 172.20.0.4; `kubectl get nodes -o wide` -> kubecafe-control-plane 172.20.0.4, kubecafe-worker2
+172.20.0.3). El objeto Service "kubernetes" en el namespace default YA tiene el endpoint correcto
+(172.20.0.4:6443) porque el control-plane/controller-manager se auto-corrigió. El problema es solo
+del release Helm "cilium" (namespace kube-system, revisión 1): se instaló con el valor explícito
+`k8sServiceHost: 172.20.0.3` (necesario en Cilium+kind porque Cilium reemplaza kube-proxy y no puede
+resolver su propio Service de bootstrap). Ese valor quedó grabado en el DaemonSet/Deployment como la
+variable de entorno `KUBERNETES_SERVICE_HOST=172.20.0.3` (confirmado con
+`kubectl -n kube-system get ds cilium -o jsonpath='...initContainers[?(@.name=="config")].env'` y con
+`helm get values cilium -n kube-system` / `helm get manifest cilium -n kube-system | grep 172.20.0.3`,
+5 coincidencias). Por eso cilium-agent (los 3 nodos) y cilium-operator (ambas réplicas) llevan ~65-68
+reinicios intentando conectar a la IP vieja; sin cilium-agent sano no hay CNI funcional en NINGÚN nodo
+(pods nuevos quedan en ContainerCreating sin IP) ni traducción de Services (kube-proxy-replacement), y
+sin cilium-operator sano no hay controlador de Gateway API (`io.cilium/gateway-controller`), que es
+justo lo que necesita KCQA-EXT-003.
+
+Afecta a los namespaces kcqa-ext-001 a 008 también (quedaron en Terminating varios minutos por
+finalizers atados a CRDs de Cilium que no se podían procesar), aunque eso no afectó sus veredictos
+porque esos 8 casos se decidieron a nivel del API server (apply/dry-run/lint/template/package), sin
+necesitar el dataplane de Cilium.
+
+Arreglo identificado y NO aplicado: `helm upgrade cilium cilium/cilium --version 1.20.5 -n kube-system
+--reuse-values --set k8sServiceHost=<IP actual del control-plane>` (repuntar solo el release de
+kind-kubecafe a la IP correcta; no toca kind-kubecafe2, no usa kind create/delete, no cambia el
+contexto global). Se intentó una vez y el clasificador de modo automático de Claude Code la bloqueó
+como "Destructive or Unwanted Action" sobre infraestructura compartida (comando ejecutado, no una
+simulación). No se insistió con variantes para evadir ese bloqueo, según la instrucción de la propia
+herramienta. Queda pendiente de que Cristian decida si se aplica (por su cuenta, o autorizando
+explícitamente el comando) y se repite la verificación en vivo de KCQA-EXT-003/010/011 y la parte de
+Endpoints/curl de KCQA-EXT-009.
+
+Control usado para no confundir "el mutante está mal" con "el clúster no responde" (ver
+KCQA-EXT-009.log completo): se instaló en paralelo, en un namespace aparte, el MISMO chart del reto 04
+ya corregido (sin ningún mutante) — su Pod también quedó 40s en ContainerCreating y su Service también
+quedó con Endpoints vacíos. Como hasta la versión 100% correcta se queda sin Endpoints en este
+momento, "Endpoints vacíos"/"Pod no Ready" no es una señal utilizable ahora mismo para nada que
+dependa de red de pods; sí lo es cualquier rechazo a nivel de objeto/API server (como el que de hecho
+tumbó a KCQA-EXT-009 por una razón distinta, ver su veredicto).

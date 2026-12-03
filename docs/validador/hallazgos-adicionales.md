@@ -14,6 +14,8 @@ Mismo método que el informe previo, pero **sin oráculo en clúster** (esta tar
 
 Suite ejecutable: [`qa/validador/mutantes-extra.cjs`](../../qa/validador/mutantes-extra.cjs) (11 casos, KCQA-EXT-001 a 011). Tres hallazgos más (KCQA-EXT-012 a 014) prueban funciones distintas de `evaluateUserProgress`/`cleanGithubUser`/`discoverOfficialChallenges` y no encajan en el formato de "un reto, un archivo"; su reproducción se muestra en línea en este documento.
 
+**Actualización 2026-12-03 (verificación en Kind):** los 11 casos de esta sección (KCQA-EXT-001 a 011) se completaron después con oráculo real en un clúster Kind (`kind-kubecafe`), con el mismo método que usó [`docs/validador/informe.md`](./informe.md) para sus 26 defectos (`qa/validador/oraculo*.sh`/`orac*.sh`): para cada id se materializó el archivo exacto que construye `mutantes-extra.cjs` dentro de un chart/manifiesto real y se corrió contra el clúster (`kubectl apply`/`--dry-run=server` o `helm lint`/`template`/`install`/`test`). El veredicto de esa primera corrida queda anotado como "Verificado en Kind" en cada hallazgo más abajo, con su log en [`evidencias/validador/ext-kind-20261202-234231/`](../../evidencias/validador/ext-kind-20261202-234231/) y el resumen en [`resultados.json`](../../evidencias/validador/ext-kind-20261202-234231/resultados.json). Resultado de esa primera corrida: 7 confirmados, 1 refutado (KCQA-EXT-006: Helm v3.19.0 acepta en la práctica una `version` con cero a la izquierda, al revés de lo que predijo el análisis estático) y 3 inconclusos — no por falta de intento, sino porque Cilium (`cilium-agent`/`cilium-operator`) estaba caído en `kind-kubecafe` durante toda esa corrida por un incidente de infraestructura ajeno a estos hallazgos (ver [`00-diagnostico-cilium.log`](../../evidencias/validador/ext-kind-20261202-234231/00-diagnostico-cilium.log)). Una vez reparado Cilium (`k8sServiceHost` repuntado a la IP real del control-plane), una segunda corrida el mismo día — control previo con un Deployment+Service+Gateway/HTTPRoute conocidos-buenos, ver [`evidencias/validador/ext-kind-20261203-002805/`](../../evidencias/validador/ext-kind-20261203-002805/) y su [`resultados.json`](../../evidencias/validador/ext-kind-20261203-002805/resultados.json) — resolvió los 3 inconclusos (KCQA-EXT-003, 010 y 011) y la parte de Endpoints de KCQA-EXT-009: los tres quedaron **confirmados**. Resultado final combinando ambas corridas: **10 confirmados, 1 refutado (KCQA-EXT-006) y 0 inconclusos**.
+
 ## Resultado
 
 Los 11 casos de `mutantes-extra.cjs` se corrieron contra las dos versiones. **Ninguno de los 11 está corregido en `criguex/fix-validadores`** (la rama ya resuelve los 26 defectos del informe anterior, pero ninguno de estos; son defectos nuevos y distintos).
@@ -25,7 +27,7 @@ Los 11 casos de `mutantes-extra.cjs` se corrieron contra las dos versiones. **Ni
 | KCQA-EXT-003 | 03/04 | rechazo | **FALSO POSITIVO** | **FALSO POSITIVO** (sin cambios) |
 | KCQA-EXT-004 | 04/04 | rechazo | **FALSO POSITIVO** | **FALSO POSITIVO** (sin cambios) |
 | KCQA-EXT-005 | 06/01 | rechazo | **FALSO POSITIVO** | **FALSO POSITIVO** (sin cambios) |
-| KCQA-EXT-006 | 06/01 | rechazo | **FALSO POSITIVO** | **FALSO POSITIVO** (sin cambios) |
+| KCQA-EXT-006 | 06/01 | rechazo (**refutado en Kind 2026-12-03**, ver abajo: el veredicto esperado real es aprobación) | **FALSO POSITIVO** según el análisis estático original | **FALSO POSITIVO** según el análisis estático original (sin cambios) |
 | KCQA-EXT-007 | 06/02 | rechazo | **FALSO POSITIVO** | **FALSO POSITIVO** (sin cambios) |
 | KCQA-EXT-008 | 06/03 | rechazo | **FALSO POSITIVO** (+ efecto lateral: también acreditaba el 02) | **FALSO POSITIVO** (el efecto lateral de acreditar el 02 ya no ocurre; el defecto principal del nindent sigue abierto) |
 | KCQA-EXT-009 | 06/04 | rechazo | **FALSO POSITIVO** | **FALSO POSITIVO** (sin cambios) |
@@ -51,6 +53,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   Archivo usado (ver `qa/validador/mutantes-extra.cjs`, caso `KCQA-EXT-001`): `matchLabels: app: cafeteriamovil-api` sin tocar; `template.labels: app: nueva-etiqueta-aun-mal` (ni la palabra prohibida ni coincide con el selector).
 - **¿Lo cubre `criguex/fix-validadores`?** No. El validador de semana-02/01 en esa rama es textualmente idéntico al original (`generar-asistentes.js:654-666` en la rama: mismas tres condiciones, sin comparar `matchLabels` contra `template.labels`). Necesita un arreglo nuevo (comparar ambos bloques de labels, al estilo de `serviceSelectorMatchesWorkload()` que la misma rama ya usa para el Service de semana-03/01).
+- **Verificado en Kind (2026-12-03):** confirmado — el API server rechazó el Deployment tal cual, tanto en `--dry-run=server` como en `apply` real: ``spec.template.metadata.labels: Invalid value: {"app":"nueva-etiqueta-aun-mal","reto":"1"}: `selector` does not match template `labels` ``, idéntico al error que cita el README del reto ([log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-001.log)).
 
 ### KCQA-EXT-002 — semana-02 / reto 03: "RollingUpdates" (plural) no es un valor válido de Kubernetes, y el bot lo acepta
 
@@ -64,6 +67,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (mismo en ambas ramas; ver caso `KCQA-EXT-002` en `mutantes-extra.cjs`: `type: RollingUpdates` + `rollingUpdate:` bien anidado con `maxSurge`/`maxUnavailable`).
 - **¿Lo cubre `criguex/fix-validadores`?** No, sin cambios (`generar-asistentes.js:690-697` en esa rama, idéntico al original). Arreglo sugerido: anclar `/type:\s*RollingUpdate\s*$/m` o comparar contra el literal exacto en vez de un substring.
+- **Verificado en Kind (2026-12-03):** confirmado — el API server rechazó el Deployment tal cual, tanto en `--dry-run=server` como en `apply` real: `spec.strategy: Unsupported value: {"Type":"RollingUpdates",...}: supported values: "Recreate", "RollingUpdate"` ([log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-002.log)).
 
 ### KCQA-EXT-003 — semana-03 / reto 04: el `backendRef` nunca se valida (solo el `parentRef`)
 
@@ -77,6 +81,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (idéntico en ambas ramas; archivo con `parentRefs[0].name: kubecafe-gateway`, `backendRefs[0].port: 80`, `backendRefs[0].name: servicio-que-no-existe`).
 - **¿Lo cubre `fix-validadores`?** No. El arreglo de esa rama solo ancló el `parentRef` (comentario propio en el código: *"El parentRef debe ser EXACTAMENTE kubecafe-gateway"*); el `backendRef` sigue sin revisarse. Necesita un arreglo nuevo, análogo a `envRefResolves()`/`configMapVolumeResolves()` que la misma rama ya usa en semana-04: una función `backendRefResolves()` que confirme que el `name` del backend aparece como `kind: Service` en el mismo archivo (o, como mínimo, documentar que no se puede verificar sin mirar el clúster).
+- **Verificado en Kind (2026-12-03):** confirmado — en una segunda corrida el mismo día, ya con Cilium reparado (el primer intento había quedado inconcluso porque `cilium-operator` estaba en `CrashLoopBackOff`), el control previo (Gateway + HTTPRoute conocidos-buenos) obtuvo `Accepted`/`ResolvedRefs: True` y una respuesta HTTP 200 real, confirmando que el dataplane funcionaba; con el mutante, el Gateway quedó `Accepted: True` y el HTTPRoute sí obtuvo `status.parents`: `Accepted: True`, `ResolvedRefs: False` con razón `BackendNotFound` y mensaje `Service "servicio-que-no-existe" not found`, exactamente como predijo el oráculo, y una petición HTTP real a `/api` a través del Service auto-provisionado del Gateway devolvió `500 Internal Server Error` ([log](../../evidencias/validador/ext-kind-20261203-002805/KCQA-EXT-003.log); primer intento, inconcluso por Cilium caído: [log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-003.log)).
 
 ### KCQA-EXT-004 — semana-04 / reto 04: un volumeMount decoy "arregla" el reto sin tocar el roto
 
@@ -90,6 +95,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (idéntico en ambas ramas; dos `volumeMounts` — `datos-kubecafe` sin volumen y `logs-decoy` con volumen — y dos `volumes` — `logs-decoy` y `volumen-bodega`, ninguno llamado `datos-kubecafe`).
 - **¿Lo cubre `fix-validadores`?** No, sin ningún cambio (`generar-asistentes.js:841-854` en esa rama, lógica idéntica carácter por carácter). Necesita un arreglo nuevo: exigir que **todos** los `vmNames` estén en `volNames` (`vmNames.every(...)`, no `.some(...)`).
+- **Verificado en Kind (2026-12-03):** confirmado — el API server rechazó el Pod tal cual, tanto en `--dry-run=server` como en `apply` real: `spec.containers[0].volumeMounts[0].name: Not found: "datos-kubecafe"`; más contundente aún que lo previsto, porque el objeto ni se llega a crear ([log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-004.log)).
 
 ### KCQA-EXT-005 / KCQA-EXT-006 — semana-06 / reto 01: `version` admite SemVer inválido
 
@@ -106,6 +112,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (idéntico en ambas ramas).
 - **¿Lo cubre `fix-validadores`?** No. El único cambio de esa rama en este validador fue agregar `belongsToReto(f, '01')` al check de ruta del archivo (para que el `Chart.yaml` de **otro** reto no acredite este — eso ya corregía parte de `V15`); el regex de `version` no cambió. Necesita un arreglo nuevo: anclar con `^` y `$` y excluir ceros a la izquierda, p. ej. `/^"?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:[-+][0-9A-Za-z.-]+)?"?$/m` sobre la línea de `version:`.
+- **Verificado en Kind (2026-12-03):** KCQA-EXT-005 **confirmado** — `helm lint`/`template`/`package`/`install` rechazan "1.0.0.0" los cuatro con `version '1.0.0.0' is not a valid SemVer` / `chart.metadata.version "1.0.0.0" is invalid`. KCQA-EXT-006 **refutado** — Helm v3.19.0 (parser Masterminds/semver) acepta "01.0.0" sin ningún error en los cuatro comandos, incluida una instalación real (`STATUS: deployed`): la regla de SemVer 2.0.0 de "sin ceros a la izquierda" no se aplica en la práctica ([log 005](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-005.log), [log 006](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-006.log)).
 
 ### KCQA-EXT-007 — semana-06 / reto 02: un sidecar decoy cubre el `.Values.image.tag` exigido
 
@@ -119,6 +126,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (idéntico en ambas ramas).
 - **¿Lo cubre `fix-validadores`?** No. Esa rama solo agregó `belongsToReto(f, '02')` al check de ruta (evita que el `deployment.yaml` de **otro** reto acredite este — parte del arreglo de `V15`); los dos checks de contenido (`.Values.image.tag` / `.Values.imagen.tag`) quedaron idénticos. Necesita un arreglo nuevo que mire la línea de `image:` específicamente, no el archivo completo.
+- **Verificado en Kind (2026-12-03):** confirmado — `helm lint`, `helm template` y `helm install` fallan los tres con el mismo error (`nil pointer evaluating interface {}.tag` al evaluar `.Values.foo.tag`); el sidecar decoy con `.Values.image.tag` correcto no evita nada, el chart ni renderiza ([log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-007.log)).
 
 ### KCQA-EXT-008 — semana-06 / reto 03: `nindent` con cualquier número pasa
 
@@ -143,6 +151,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   Bot corregido:  KCQA-EXT-008 | 03 | aprobado (03)    | FALSO POSITIVO
   ```
 - **¿Lo cubre `fix-validadores`?** Solo el efecto colateral (crédito cruzado hacia el reto 02). El defecto principal — que el número de `nindent` nunca se valida — sigue abierto en ambas ramas. Necesita un arreglo nuevo: fijar el número esperado (`nindent 12`) o, mejor, verificar la indentación real del bloque `resources:` renderizado.
+- **Verificado en Kind (2026-12-03):** confirmado — `helm lint` pasa sin errores (no lo detecta), pero `helm template` renderiza `limits:`/`requests:` a 2 espacios, fuera del container, y `kubectl apply --dry-run=server` sobre ese YAML lo rechaza (`strict decoding error: unknown field "spec.limits", unknown field "spec.requests"`). Matiz real no previsto por el análisis estático: un `helm install` normal (sin `--dry-run`) no falla — Helm solo imprime warnings por esos campos desconocidos y deja el release `deployed`, pero descarta el bloque `resources:` por completo, así que el contenedor queda sin ningún request/limit (justo lo que el reto pedía configurar) ([log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-008.log)).
 
 ### KCQA-EXT-009 — semana-06 / reto 04: selector y puerto siguen rotos tras dos decoys
 
@@ -156,6 +165,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (idéntico en ambas ramas).
 - **¿Lo cubre `fix-validadores`?** No. Esa rama solo agregó `belongsToReto(f, '04')` a los tres sub-checks (evita crédito desde la carpeta de otro reto), pero los sub-checks en sí —basados en substring sobre el archivo completo, no en los campos YAML específicos— quedaron igual. Necesita un arreglo nuevo que compare `spec.selector` contra las labels reales del Deployment (al estilo `serviceSelectorMatchesWorkload()`, que `fix-validadores` ya usa para semana-03/01) y mire el `targetPort` del **primer** (o único) `ports[]` real, no cualquier ocurrencia de `80` en el archivo.
+- **Verificado en Kind (2026-12-03):** confirmado — sin cambios en el veredicto principal: `helm install` del archivo tal cual sigue rechazando el Service completo por el mismo motivo (`spec.ports[0].name: Required value, spec.ports[1].name: Required value`), algo ajeno a Cilium. La parte específica de "Endpoints vacíos" que el primer intento dejó inconclusa porque Cilium estaba caído (hasta el control sin mutante se quedaba sin Endpoints) se repitió en una segunda corrida el mismo día, ya con Cilium reparado: con una variante mínima que solo agrega `name:` a los dos `ports[]` (deja intacto el selector roto `app: reto-04-equivocado` y la etiqueta decoy), el Service se crea sin problema y el Pod real queda `Ready` con su etiqueta verdadera (`app: reto-04-web`), pero el Service queda con Endpoints vacíos (`<none>`) y una petición real recibe `Connection refused`; un control idéntico pero con el selector correcto, bajo el mismo Cilium ya sano, sí puebla Endpoints y responde `200 OK` — queda demostrado que el vaciado es por el selector, no por infraestructura ([log](../../evidencias/validador/ext-kind-20261203-002805/KCQA-EXT-009.log); primer intento, con la parte de Endpoints inconclusa por Cilium caído: [log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-009.log)).
 
 ### KCQA-EXT-010 — semana-06 / reto 04: falso negativo — `targetPort` por nombre es un arreglo válido que el bot rechaza
 
@@ -169,6 +179,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (idéntico en ambas ramas; ver caso `KCQA-EXT-010`: `deployment.yaml` con `ports: [{name: http, containerPort: 80}]`, `service.yaml` con `selector.app: reto-04-web` y `targetPort: http`, `values.yaml` con `service.targetPort: http`).
 - **¿Lo cubre `fix-validadores`?** No, sin cambios. Mismo arreglo recomendado que KCQA-EXT-009 (comparar campos reales en vez de substrings) resolvería esto también, aceptando tanto el número como el nombre si coincide con el `containerPort` nombrado.
+- **Verificado en Kind (2026-12-03):** confirmado — en una segunda corrida el mismo día, ya con Cilium reparado (el primer intento había quedado inconcluso porque el Pod se quedaba en `ContainerCreating` sin red por la caída de Cilium), `helm lint`/`helm template`/`helm install` siguen aceptando `targetPort: http` sin objeción de esquema y esta vez el Pod llegó a `Ready`, el Service quedó con Endpoints poblados y una petición HTTP real por el nombre corto del Service devolvió `200 OK`: el arreglo alternativo funciona de punta a punta, igual que `targetPort: 80` ([log](../../evidencias/validador/ext-kind-20261203-002805/KCQA-EXT-010.log); primer intento, inconcluso por Cilium caído: [log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-010.log)).
 
 ### KCQA-EXT-011 — semana-06 / reto 05: el host del hook nunca se valida, solo el puerto
 
@@ -182,6 +193,7 @@ Evidencia cruda de las dos corridas (salida real de `console.table`, bot origina
   ```
   (idéntico en ambas ramas).
 - **¿Lo cubre `fix-validadores`?** No, sin cambios (`generar-asistentes.js:1000-1012` en esa rama, idéntico salvo el guard de `belongsToReto`). Necesita un arreglo nuevo: exigir que el host dentro de la URL coincida con `{{ .Release.Name }}-reto-05-svc` (o, de forma más genérica, con el nombre del Service real del chart).
+- **Verificado en Kind (2026-12-03):** confirmado — en una segunda corrida el mismo día, ya con Cilium reparado (el primer intento había quedado inconcluso porque ningún Pod, con host correcto o incorrecto, podía arrancar su red), el control con el host real terminó en `helm test` → `Phase: Succeeded` (log con la respuesta real de nginx), y el mutante con el host inventado terminó en `Phase: Failed` con el Pod del hook esta vez `Running` y el log del contenedor `wget` mostrando exactamente el error de resolución de nombre que predijo el oráculo: `wget: bad address 'servicio-que-no-existe:80'` — queda aislada la falla de DNS específica del hallazgo, distinta de la falla general de infraestructura del primer intento ([log](../../evidencias/validador/ext-kind-20261203-002805/KCQA-EXT-011.log); primer intento, inconcluso por Cilium caído: [log](../../evidencias/validador/ext-kind-20261202-234231/KCQA-EXT-011.log)).
 
 ---
 
@@ -245,7 +257,7 @@ Por pedido explícito, estas hipótesis se probaron contra el bot real y **no** 
 
 ## Alcance no verificado / limitaciones
 
-- No se ejecutó ningún `helm lint`, `helm template`, `helm install` ni `kubectl apply`/`--dry-run` real: todos los oráculos de esta tarea son razonamiento contra la especificación de Kubernetes/Gateway API/Helm/SemVer, no verificación en clúster (según lo pedido: solo análisis estático + Node en local). Esto es menos fuerte que el oráculo en Kind que usó el informe anterior (`docs/validador/informe.md`) para sus 26 defectos; si se quisiera el mismo nivel de certeza para KCQA-EXT-001 a 011, habría que repetir ese proceso en Kind/Docker, lo que queda fuera del alcance de esta tarea.
+- En la revisión original (2 dic) no se ejecutó ningún `helm lint`, `helm template`, `helm install` ni `kubectl apply`/`--dry-run` real: todos los oráculos de esa tarea eran razonamiento contra la especificación de Kubernetes/Gateway API/Helm/SemVer, no verificación en clúster (según lo pedido entonces: solo análisis estático + Node en local), menos fuerte que el oráculo en Kind que usó `docs/validador/informe.md` para sus 26 defectos. **Actualización 2026-12-03:** esto se repitió con oráculo real en Kind para los 11 casos (ver la línea "Verificado en Kind" de cada hallazgo más arriba); 7 quedaron confirmados, 1 refutado (KCQA-EXT-006) y 3 inconclusos (KCQA-EXT-003, 010, 011) por una caída de Cilium ajena a estos hallazgos durante esa corrida, no por falta de intento — ver `evidencias/validador/ext-kind-20261202-234231/00-diagnostico-cilium.log`.
 - No se revisó semana-00, semana-01 ni semana-05 en profundidad (no estaban en el alcance pedido); solo se tocaron de forma incidental al leer `CHALLENGE_VALIDATORS` completo.
 - No se probó el comportamiento de `buildSocialBadgesString`, `generateStudentPortfolioReadme` ni el resto de las funciones de generación de Markdown/insignias: el alcance pedido era puntaje/rangos y estructura de carpetas, no la capa de presentación (y la inyección de markdown/HTML en esos campos ya la cubrió la auditoría privada de workflows, `KCQA-WF-001/002`).
 - KCQA-EXT-014 es honestamente de severidad baja y hoy **no explotable** (código muerto mientras las 7 semanas tengan validador propio); se documenta por completitud, no porque represente un riesgo actual.
@@ -254,7 +266,7 @@ Por pedido explícito, estas hipótesis se probaron contra el bot real y **no** 
 
 ## Addendum 2026-12-02 (segunda tanda) — verificado contra el validador/script reales
 
-Dos hallazgos nuevos de una sesión posterior. A diferencia de KCQA-EXT-001..011 (solo análisis estático), estos **se ejecutaron**: EXT-016 contra el `CHALLENGE_VALIDATORS` real en Node, y EXT-015 por lectura directa del script con la rama Python del propio código como oráculo de "cómo debía hacerse". Esto amplía el alcance que la sección anterior dejó fuera (`verificar-reto.sh` y la construcción de `RegExp` dinámicos).
+Dos hallazgos nuevos de una sesión posterior. A diferencia de KCQA-EXT-001..011 en su primera tanda (2 dic, solo análisis estático; verificados después en Kind el 3 dic, ver "Verificado en Kind" en cada hallazgo más arriba), estos **se ejecutaron** desde el principio: EXT-016 contra el `CHALLENGE_VALIDATORS` real en Node, y EXT-015 por lectura directa del script con la rama Python del propio código como oráculo de "cómo debía hacerse". Esto amplía el alcance que la sección anterior dejó fuera (`verificar-reto.sh` y la construcción de `RegExp` dinámicos).
 
 ### KCQA-EXT-015 — `verificar-reto.sh` interpola el nombre de archivo dentro del código Ruby (rompe con apóstrofos; inyección Ruby local)
 

@@ -1,0 +1,73 @@
++ rm -rf /root/k8s/kcqa-ext/runC/006
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto /root/k8s/kcqa-ext/runC/006
++ cat
++ echo '--- Chart.yaml exacto del mutante KCQA-EXT-006 (idéntico a mutantes-extra.cjs) ---'
+--- Chart.yaml exacto del mutante KCQA-EXT-006 (idéntico a mutantes-extra.cjs) ---
++ cat /root/k8s/kcqa-ext/runC/006/Chart.yaml
+apiVersion: v2
+name: reto-01-chart
+description: Reto 01 de Helm con metadatos rotos
+type: application
+version: "01.0.0"
+appVersion: "1.0.0"
++ echo '=== helm lint ==='
+=== helm lint ===
++ helm lint /root/k8s/kcqa-ext/runC/006
+==> Linting /root/k8s/kcqa-ext/runC/006
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
++ echo 'helm-lint exit=0'
+helm-lint exit=0
++ echo '=== helm template ==='
+=== helm template ===
++ helm template kcqa-ext-006 /root/k8s/kcqa-ext/runC/006
+---
+# Source: reto-01-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcqa-ext-006-reto-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-01
+  template:
+    metadata:
+      labels:
+        app: reto-01
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - containerPort: 80
++ echo 'helm-template exit=0'
+helm-template exit=0
++ echo '=== helm package ==='
+=== helm package ===
++ rm -f '/root/k8s/kcqa-ext/runC/*.tgz'
++ helm package /root/k8s/kcqa-ext/runC/006 -d /root/k8s/kcqa-ext/runC
+Successfully packaged chart and saved it to: /root/k8s/kcqa-ext/runC/reto-01-chart-01.0.0.tgz
++ echo 'helm-package exit=0'
+helm-package exit=0
++ ls -la /root/k8s/kcqa-ext/runC/reto-01-chart-01.0.0.tgz
+-rw-r--r-- 1 root root 519 Dec  2 23:33 /root/k8s/kcqa-ext/runC/reto-01-chart-01.0.0.tgz
++ echo '=== helm install real (namespace kcqa-ext-006) ==='
+=== helm install real (namespace kcqa-ext-006) ===
++ kubectl --context kind-kubecafe create ns kcqa-ext-006
+namespace/kcqa-ext-006 created
++ helm --kube-context kind-kubecafe install kcqa-ext-006 /root/k8s/kcqa-ext/runC/006 -n kcqa-ext-006
+NAME: kcqa-ext-006
+LAST DEPLOYED: Wed Dec  2 23:33:52 2026
+NAMESPACE: kcqa-ext-006
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
++ echo 'helm-install exit=0'
+helm-install exit=0
++ helm --kube-context kind-kubecafe -n kcqa-ext-006 uninstall kcqa-ext-006
+release "kcqa-ext-006" uninstalled
++ kubectl --context kind-kubecafe delete ns kcqa-ext-006 --wait=false
+namespace "kcqa-ext-006" deleted

@@ -1,0 +1,52 @@
++ rm -rf /root/k8s/kcqa-ext/runC/005
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto /root/k8s/kcqa-ext/runC/005
++ cat
++ echo '--- Chart.yaml exacto del mutante KCQA-EXT-005 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/01-chart-metadata-roto ---'
+--- Chart.yaml exacto del mutante KCQA-EXT-005 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/01-chart-metadata-roto ---
++ cat /root/k8s/kcqa-ext/runC/005/Chart.yaml
+apiVersion: v2
+name: reto-01-chart
+description: Reto 01 de Helm con metadatos rotos
+type: application
+version: "1.0.0.0"
+appVersion: "1.0.0"
++ echo '=== helm lint ==='
+=== helm lint ===
++ helm lint /root/k8s/kcqa-ext/runC/005
+==> Linting /root/k8s/kcqa-ext/runC/005
+[ERROR] Chart.yaml: version '1.0.0.0' is not a valid SemVer
+[INFO] Chart.yaml: icon is recommended
+[ERROR] templates/: validation: chart.metadata.version "1.0.0.0" is invalid
+[ERROR] : unable to load chart
+	validation: chart.metadata.version "1.0.0.0" is invalid
+
+Error: 1 chart(s) linted, 1 chart(s) failed
++ echo 'helm-lint exit=1'
+helm-lint exit=1
++ echo '=== helm template ==='
+=== helm template ===
++ helm template kcqa-ext-005 /root/k8s/kcqa-ext/runC/005
+Error: validation: chart.metadata.version "1.0.0.0" is invalid
++ echo 'helm-template exit=1'
+helm-template exit=1
++ echo '=== helm package ==='
+=== helm package ===
++ rm -f '/root/k8s/kcqa-ext/runC/*.tgz'
++ helm package /root/k8s/kcqa-ext/runC/005 -d /root/k8s/kcqa-ext/runC
+Error: validation: chart.metadata.version "1.0.0.0" is invalid
++ echo 'helm-package exit=1'
+helm-package exit=1
++ ls -la '/root/k8s/kcqa-ext/runC/*.tgz'
+ls: cannot access '/root/k8s/kcqa-ext/runC/*.tgz': No such file or directory
++ echo '=== helm install real (namespace kcqa-ext-005) ==='
+=== helm install real (namespace kcqa-ext-005) ===
++ kubectl --context kind-kubecafe create ns kcqa-ext-005
+namespace/kcqa-ext-005 created
++ helm --kube-context kind-kubecafe install kcqa-ext-005 /root/k8s/kcqa-ext/runC/005 -n kcqa-ext-005
+Error: INSTALLATION FAILED: validation: chart.metadata.version "1.0.0.0" is invalid
++ echo 'helm-install exit=1'
+helm-install exit=1
++ helm --kube-context kind-kubecafe -n kcqa-ext-005 uninstall kcqa-ext-005
+Error: uninstall: Release not loaded: kcqa-ext-005: release: not found
++ kubectl --context kind-kubecafe delete ns kcqa-ext-005 --wait=false
+namespace "kcqa-ext-005" deleted

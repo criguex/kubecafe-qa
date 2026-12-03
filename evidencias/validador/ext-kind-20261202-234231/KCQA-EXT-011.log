@@ -1,0 +1,110 @@
++ rm -rf /root/k8s/kcqa-ext/runF/011
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/05-helm-hook-test-roto /root/k8s/kcqa-ext/runF/011
++ mkdir -p /root/k8s/kcqa-ext/runF/011/templates/tests
++ cat
++ echo '--- templates/tests/test-connection.yaml exacto del mutante KCQA-EXT-011 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/05-helm-hook-test-roto ---'
+--- templates/tests/test-connection.yaml exacto del mutante KCQA-EXT-011 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/05-helm-hook-test-roto ---
++ cat /root/k8s/kcqa-ext/runF/011/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ .Release.Name }}-test-connection"
+  annotations:
+    "helm.sh/hook": test
+spec:
+  restartPolicy: Never
+  containers:
+    - name: wget
+      image: busybox:1.36
+      command: ["wget"]
+      args: ["-qO-", "http://servicio-que-no-existe:{{ .Values.service.port }}"]
++ kubectl --context kind-kubecafe create ns kcqa-ext-011
+namespace/kcqa-ext-011 created
++ helm --kube-context kind-kubecafe install kcqa-ext-011 /root/k8s/kcqa-ext/runF/011 -n kcqa-ext-011
+NAME: kcqa-ext-011
+LAST DEPLOYED: Wed Dec  2 23:40:06 2026
+NAMESPACE: kcqa-ext-011
+STATUS: deployed
+REVISION: 1
++ echo 'helm-install(mutante) exit=0'
+helm-install(mutante) exit=0
++ echo '--- esperando 20s a que el Deployment intente levantar ---'
+--- esperando 20s a que el Deployment intente levantar ---
++ sleep 20
++ echo '=== helm test (mutante, host inexistente) ==='
+=== helm test (mutante, host inexistente) ===
++ helm --kube-context kind-kubecafe -n kcqa-ext-011 test kcqa-ext-011 --logs --timeout 60s
+NAME: kcqa-ext-011
+LAST DEPLOYED: Wed Dec  2 23:40:06 2026
+NAMESPACE: kcqa-ext-011
+STATUS: deployed
+REVISION: 1
+TEST SUITE:     kcqa-ext-011-test-connection
+Last Started:   Wed Dec  2 23:40:27 2026
+Last Completed: Wed Dec  2 23:41:22 2026
+Phase:          Failed
+
+Error: unable to get pod logs for kcqa-ext-011-test-connection: container "wget" in pod "kcqa-ext-011-test-connection" is waiting to start: ContainerCreating
++ echo 'helm-test(mutante) exit=1'
+helm-test(mutante) exit=1
++ kubectl --context kind-kubecafe -n kcqa-ext-011 get pods -o wide
+NAME                                    READY   STATUS              RESTARTS   AGE   IP       NODE               NOMINATED NODE   READINESS GATES
+kcqa-ext-011-reto-05-76bbf7877c-k8xsz   0/1     ContainerCreating   0          78s   <none>   kubecafe-worker    <none>           <none>
+kcqa-ext-011-test-connection            0/1     ContainerCreating   0          58s   <none>   kubecafe-worker2   <none>           <none>
++ kubectl --context kind-kubecafe -n kcqa-ext-011 describe pod -l app=reto-05-web
++ tail -15
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason                  Age   From               Message
+  ----     ------                  ----  ----               -------
+  Normal   Scheduled               80s   default-scheduler  Successfully assigned kcqa-ext-011/kcqa-ext-011-reto-05-76bbf7877c-k8xsz to kubecafe-worker
+  Warning  FailedCreatePodSandBox  11s   kubelet            Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "c444619c6747683baec9b8d9fb5e75ce6722db6d251b53a194bdb46068b8b208": plugin type="cilium-cni" failed (add): unable to connect to Cilium agent: failed to create cilium agent client after 30.000000 seconds timeout: Get "http://localhost/v1/config": dial unix /var/run/cilium/cilium.sock: connect: no such file or directory
+Is the agent running?
++ echo '--- CONTROL: mismo chart, SIN MODIFICAR (host real), namespace aparte ---'
+--- CONTROL: mismo chart, SIN MODIFICAR (host real), namespace aparte ---
++ kubectl --context kind-kubecafe create ns kcqa-ext-011-control
+namespace/kcqa-ext-011-control created
++ helm --kube-context kind-kubecafe install kcqa-ext-011-control /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/05-helm-hook-test-roto -n kcqa-ext-011-control
+NAME: kcqa-ext-011-control
+LAST DEPLOYED: Wed Dec  2 23:41:31 2026
+NAMESPACE: kcqa-ext-011-control
+STATUS: deployed
+REVISION: 1
++ echo 'helm-install(control) exit=0'
+helm-install(control) exit=0
++ sleep 20
++ echo '=== helm test (control, host real) ==='
+=== helm test (control, host real) ===
++ helm --kube-context kind-kubecafe -n kcqa-ext-011-control test kcqa-ext-011-control --logs --timeout 60s
+NAME: kcqa-ext-011-control
+LAST DEPLOYED: Wed Dec  2 23:41:31 2026
+NAMESPACE: kcqa-ext-011-control
+STATUS: deployed
+REVISION: 1
+TEST SUITE:     kcqa-ext-011-control-test-connection
+Last Started:   Wed Dec  2 23:41:53 2026
+Last Completed: Wed Dec  2 23:42:49 2026
+Phase:          Failed
+
+Error: unable to get pod logs for kcqa-ext-011-control-test-connection: container "wget" in pod "kcqa-ext-011-control-test-connection" is waiting to start: ContainerCreating
++ echo 'helm-test(control) exit=1'
+helm-test(control) exit=1
++ kubectl --context kind-kubecafe -n kcqa-ext-011-control get pods -o wide
+NAME                                            READY   STATUS              RESTARTS   AGE   IP       NODE              NOMINATED NODE   READINESS GATES
+kcqa-ext-011-control-reto-05-76bbf7877c-tskgh   0/1     ContainerCreating   0          79s   <none>   kubecafe-worker   <none>           <none>
+kcqa-ext-011-control-test-connection            0/1     ContainerCreating   0          58s   <none>   kubecafe-worker   <none>           <none>
++ helm --kube-context kind-kubecafe -n kcqa-ext-011 uninstall kcqa-ext-011
+release "kcqa-ext-011" uninstalled
++ helm --kube-context kind-kubecafe -n kcqa-ext-011-control uninstall kcqa-ext-011-control
+release "kcqa-ext-011-control" uninstalled
++ kubectl --context kind-kubecafe delete ns kcqa-ext-011 kcqa-ext-011-control --wait=false
+namespace "kcqa-ext-011" deleted
+namespace "kcqa-ext-011-control" deleted

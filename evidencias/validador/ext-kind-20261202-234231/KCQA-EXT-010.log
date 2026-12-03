@@ -1,0 +1,141 @@
++ rm -rf /root/k8s/kcqa-ext/runF/010
++ mkdir -p /root/k8s/kcqa-ext/runF/010/templates
++ cp /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch/Chart.yaml /root/k8s/kcqa-ext/runF/010/Chart.yaml
++ cat
++ cat
++ cat
++ echo '--- archivos exactos del mutante KCQA-EXT-010 (idénticos a mutantes-extra.cjs; Chart.yaml tomado sin cambios del chart ya corregido de criguex/semana-06/04-service-port-mismatch) ---'
+--- archivos exactos del mutante KCQA-EXT-010 (idénticos a mutantes-extra.cjs; Chart.yaml tomado sin cambios del chart ya corregido de criguex/semana-06/04-service-port-mismatch) ---
++ cat /root/k8s/kcqa-ext/runF/010/templates/deployment.yaml /root/k8s/kcqa-ext/runF/010/templates/service.yaml /root/k8s/kcqa-ext/runF/010/values.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-reto-04
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: reto-04-web
+  template:
+    metadata:
+      labels:
+        app: reto-04-web
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - name: http
+              containerPort: 80
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-reto-04-svc
+spec:
+  selector:
+    app: reto-04-web
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+replicaCount: 1
+image:
+  repository: nginx
+  tag: alpine
+service:
+  port: 80
+  targetPort: http
++ echo '=== helm lint ==='
+=== helm lint ===
++ helm lint /root/k8s/kcqa-ext/runF/010
+==> Linting /root/k8s/kcqa-ext/runF/010
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
++ echo 'helm-lint exit=0'
+helm-lint exit=0
++ echo '=== helm template ==='
+=== helm template ===
++ helm template kcqa-ext-010 /root/k8s/kcqa-ext/runF/010
+---
+# Source: reto-04-chart/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kcqa-ext-010-reto-04-svc
+spec:
+  selector:
+    app: reto-04-web
+  ports:
+    - port: 80
+      targetPort: http
+---
+# Source: reto-04-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcqa-ext-010-reto-04
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-04-web
+  template:
+    metadata:
+      labels:
+        app: reto-04-web
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - name: http
+              containerPort: 80
++ echo 'helm-template exit=0'
+helm-template exit=0
++ echo '=== helm install real (namespace kcqa-ext-010): ¿acepta el API server targetPort:http (IntOrString) sin objecion de esquema? ==='
+=== helm install real (namespace kcqa-ext-010): ¿acepta el API server targetPort:http (IntOrString) sin objecion de esquema? ===
++ kubectl --context kind-kubecafe create ns kcqa-ext-010
+namespace/kcqa-ext-010 created
++ helm --kube-context kind-kubecafe install kcqa-ext-010 /root/k8s/kcqa-ext/runF/010 -n kcqa-ext-010
+NAME: kcqa-ext-010
+LAST DEPLOYED: Wed Dec  2 23:39:22 2026
+NAMESPACE: kcqa-ext-010
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
++ echo 'helm-install exit=0'
+helm-install exit=0
++ echo '--- esperando 35s ---'
+--- esperando 35s ---
++ sleep 35
++ kubectl --context kind-kubecafe -n kcqa-ext-010 get pods,svc,endpoints -o wide
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                                        READY   STATUS              RESTARTS   AGE   IP       NODE              NOMINATED NODE   READINESS GATES
+pod/kcqa-ext-010-reto-04-5975c47f86-vq2fl   0/1     ContainerCreating   0          36s   <none>   kubecafe-worker   <none>           <none>
+
+NAME                               TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/kcqa-ext-010-reto-04-svc   ClusterIP   10.96.13.10   <none>        80/TCP    36s   app=reto-04-web
+
+NAME                                 ENDPOINTS   AGE
+endpoints/kcqa-ext-010-reto-04-svc   <none>      36s
++ kubectl --context kind-kubecafe -n kcqa-ext-010 describe pod -l app=reto-04-web
++ tail -15
+Volumes:
+  kube-api-access-z8n8x:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  36s   default-scheduler  Successfully assigned kcqa-ext-010/kcqa-ext-010-reto-04-5975c47f86-vq2fl to kubecafe-worker
++ helm --kube-context kind-kubecafe -n kcqa-ext-010 uninstall kcqa-ext-010
+release "kcqa-ext-010" uninstalled
++ kubectl --context kind-kubecafe delete ns kcqa-ext-010 --wait=false
+namespace "kcqa-ext-010" deleted

@@ -1,0 +1,59 @@
++ rm -rf /root/k8s/kcqa-ext/runD/007
++ cp -r /root/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/02-template-values-roto /root/k8s/kcqa-ext/runD/007
++ cat
++ echo '--- templates/deployment.yaml exacto del mutante KCQA-EXT-007 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/02-template-values-roto ---'
+--- templates/deployment.yaml exacto del mutante KCQA-EXT-007 (idéntico a mutantes-extra.cjs); el resto del chart es el chart ya corregido de criguex/semana-06/02-template-values-roto ---
++ cat /root/k8s/kcqa-ext/runD/007/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-reto-02
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: reto-02
+  template:
+    metadata:
+      labels:
+        app: reto-02
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.foo.tag }}"
+          ports:
+            - containerPort: 80
+        - name: sidecar-decoy
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
++ echo '=== helm lint ==='
+=== helm lint ===
++ helm lint /root/k8s/kcqa-ext/runD/007
+==> Linting /root/k8s/kcqa-ext/runD/007
+[INFO] Chart.yaml: icon is recommended
+[ERROR] templates/: template: reto-02-chart/templates/deployment.yaml:17:59: executing "reto-02-chart/templates/deployment.yaml" at <.Values.foo.tag>: nil pointer evaluating interface {}.tag
+
+Error: 1 chart(s) linted, 1 chart(s) failed
++ echo 'helm-lint exit=1'
+helm-lint exit=1
++ echo '=== helm template ==='
+=== helm template ===
++ helm template kcqa-ext-007 /root/k8s/kcqa-ext/runD/007
+Error: template: reto-02-chart/templates/deployment.yaml:17:59: executing "reto-02-chart/templates/deployment.yaml" at <.Values.foo.tag>: nil pointer evaluating interface {}.tag
+
+Use --debug flag to render out invalid YAML
++ echo 'helm-template exit=1'
+helm-template exit=1
++ echo '=== helm install real (namespace kcqa-ext-007) ==='
+=== helm install real (namespace kcqa-ext-007) ===
++ kubectl --context kind-kubecafe create ns kcqa-ext-007
+namespace/kcqa-ext-007 created
++ helm --kube-context kind-kubecafe install kcqa-ext-007 /root/k8s/kcqa-ext/runD/007 -n kcqa-ext-007
+Error: INSTALLATION FAILED: template: reto-02-chart/templates/deployment.yaml:17:59: executing "reto-02-chart/templates/deployment.yaml" at <.Values.foo.tag>: nil pointer evaluating interface {}.tag
++ echo 'helm-install exit=1'
+helm-install exit=1
++ kubectl --context kind-kubecafe -n kcqa-ext-007 get pods
+No resources found in kcqa-ext-007 namespace.
++ helm --kube-context kind-kubecafe -n kcqa-ext-007 uninstall kcqa-ext-007
+Error: uninstall: Release not loaded: kcqa-ext-007: release: not found
++ kubectl --context kind-kubecafe delete ns kcqa-ext-007 --wait=false
+namespace "kcqa-ext-007" deleted

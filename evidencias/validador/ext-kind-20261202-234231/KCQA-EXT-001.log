@@ -1,0 +1,45 @@
++ cat
++ echo '--- archivo exacto del mutante KCQA-EXT-001 (idéntico a mutantes-extra.cjs) ---'
+--- archivo exacto del mutante KCQA-EXT-001 (idéntico a mutantes-extra.cjs) ---
++ cat /root/k8s/kcqa-ext/runA/001/01-deployment-selector-roto.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reto-01-selector
+  labels:
+    reto: "1"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: cafeteriamovil-api
+  template:
+    metadata:
+      labels:
+        app: nueva-etiqueta-aun-mal
+        reto: "1"
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
++ k create ns kcqa-ext-001
++ kubectl --context kind-kubecafe create ns kcqa-ext-001
+namespace/kcqa-ext-001 created
++ k -n kcqa-ext-001 apply --dry-run=server -f /root/k8s/kcqa-ext/runA/001/01-deployment-selector-roto.yaml
++ kubectl --context kind-kubecafe -n kcqa-ext-001 apply --dry-run=server -f /root/k8s/kcqa-ext/runA/001/01-deployment-selector-roto.yaml
+The Deployment "reto-01-selector" is invalid: spec.template.metadata.labels: Invalid value: {"app":"nueva-etiqueta-aun-mal","reto":"1"}: `selector` does not match template `labels`
++ echo 'dry-run-server exit=1'
+dry-run-server exit=1
++ k -n kcqa-ext-001 apply -f /root/k8s/kcqa-ext/runA/001/01-deployment-selector-roto.yaml
++ kubectl --context kind-kubecafe -n kcqa-ext-001 apply -f /root/k8s/kcqa-ext/runA/001/01-deployment-selector-roto.yaml
+The Deployment "reto-01-selector" is invalid: spec.template.metadata.labels: Invalid value: {"app":"nueva-etiqueta-aun-mal","reto":"1"}: `selector` does not match template `labels`
++ echo 'apply-real exit=1'
+apply-real exit=1
++ k -n kcqa-ext-001 get deploy,pod
++ kubectl --context kind-kubecafe -n kcqa-ext-001 get deploy,pod
+No resources found in kcqa-ext-001 namespace.
++ k delete ns kcqa-ext-001 --wait=false
++ kubectl --context kind-kubecafe delete ns kcqa-ext-001 --wait=false
+namespace "kcqa-ext-001" deleted

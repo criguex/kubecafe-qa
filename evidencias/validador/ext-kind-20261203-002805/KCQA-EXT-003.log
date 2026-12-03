@@ -1,0 +1,268 @@
++ export KUBECONFIG=/root/k8s/kc-ext2.yaml
++ KUBECONFIG=/root/k8s/kc-ext2.yaml
++ D=/root/k8s/kcqa-ext2
++ rm -rf /root/k8s/kcqa-ext2/003
++ mkdir -p /root/k8s/kcqa-ext2/003
+--- gateway de soporte (igual a 1.ejemplos/04-gateway-api-httproute.yaml del curso; igual al usado en el intento inconcluso del 2026-12-02) ---
++ echo '--- gateway de soporte (igual a 1.ejemplos/04-gateway-api-httproute.yaml del curso; igual al usado en el intento inconcluso del 2026-12-02) ---'
++ cat
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: kubecafe-gateway
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
++ cat /root/k8s/kcqa-ext2/003/gateway.yaml
++ echo '--- archivo exacto del mutante KCQA-EXT-003 (idéntico a mutantes-extra.cjs y al intento inconcluso del 2026-12-02) ---'
+--- archivo exacto del mutante KCQA-EXT-003 (idéntico a mutantes-extra.cjs y al intento inconcluso del 2026-12-02) ---
++ cat
++ cat /root/k8s/kcqa-ext2/003/04-httproute-parentref-roto.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kubecafe-api-route
+spec:
+  parentRefs:
+    - name: kubecafe-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: servicio-que-no-existe
+          port: 80
++ k create ns kcqa-ext2-003
++ kubectl create ns kcqa-ext2-003
+namespace/kcqa-ext2-003 created
++ k -n kcqa-ext2-003 apply -f /root/k8s/kcqa-ext2/003/gateway.yaml
++ kubectl -n kcqa-ext2-003 apply -f /root/k8s/kcqa-ext2/003/gateway.yaml
+gateway.gateway.networking.k8s.io/kubecafe-gateway created
++ k -n kcqa-ext2-003 apply -f /root/k8s/kcqa-ext2/003/04-httproute-parentref-roto.yaml
++ kubectl -n kcqa-ext2-003 apply -f /root/k8s/kcqa-ext2/003/04-httproute-parentref-roto.yaml
+httproute.gateway.networking.k8s.io/kubecafe-api-route created
+--- esperando 45s a que Cilium reconcilie el Gateway y el HTTPRoute ---
++ echo '--- esperando 45s a que Cilium reconcilie el Gateway y el HTTPRoute ---'
++ sleep 45
+=== kubectl get gateway -o wide ===
++ echo '=== kubectl get gateway -o wide ==='
++ k -n kcqa-ext2-003 get gateway -o wide
++ kubectl -n kcqa-ext2-003 get gateway -o wide
+NAME               CLASS    ADDRESS   PROGRAMMED   AGE
+kubecafe-gateway   cilium             False        42s
+=== kubectl get gateway kubecafe-gateway -o yaml (status) ===
++ echo '=== kubectl get gateway kubecafe-gateway -o yaml (status) ==='
++ k -n kcqa-ext2-003 get gateway kubecafe-gateway -o yaml
++ kubectl -n kcqa-ext2-003 get gateway kubecafe-gateway -o yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"gateway.networking.k8s.io/v1","kind":"Gateway","metadata":{"annotations":{},"name":"kubecafe-gateway","namespace":"kcqa-ext2-003"},"spec":{"gatewayClassName":"cilium","listeners":[{"allowedRoutes":{"namespaces":{"from":"Same"}},"name":"http","port":80,"protocol":"HTTP"}]}}
+  creationTimestamp: "2026-12-03T05:16:48Z"
+  generation: 1
+  name: kubecafe-gateway
+  namespace: kcqa-ext2-003
+  resourceVersion: "87441"
+  uid: 3c85b0fa-524e-4d97-ac01-40f4a369a011
+spec:
+  gatewayClassName: cilium
+  listeners:
+  - allowedRoutes:
+      namespaces:
+        from: Same
+    name: http
+    port: 80
+    protocol: HTTP
+status:
+  conditions:
+  - lastTransitionTime: "2026-12-03T05:16:48Z"
+    message: Gateway successfully scheduled
+    observedGeneration: 1
+    reason: Accepted
+    status: "True"
+    type: Accepted
+  - lastTransitionTime: "2026-12-03T05:16:48Z"
+    message: Gateway waiting for address
+    observedGeneration: 1
+    reason: AddressNotAssigned
+    status: "False"
+    type: Programmed
+  listeners:
+  - attachedRoutes: 1
+    conditions:
+    - lastTransitionTime: "2026-12-03T05:16:49Z"
+      message: Resolved Refs
+      observedGeneration: 1
+      reason: ResolvedRefs
+      status: "True"
+      type: ResolvedRefs
+    - lastTransitionTime: "2026-12-03T05:16:49Z"
+      message: Listener Accepted
+      observedGeneration: 1
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2026-12-03T05:16:49Z"
+      message: Address not ready yet
+      observedGeneration: 1
+      reason: Pending
+      status: "False"
+      type: Programmed
+    name: http
+    supportedKinds:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+    - group: gateway.networking.k8s.io
+      kind: GRPCRoute
+=== kubectl get httproute kubecafe-api-route -o yaml (status) ===
++ echo '=== kubectl get httproute kubecafe-api-route -o yaml (status) ==='
++ k -n kcqa-ext2-003 get httproute kubecafe-api-route -o yaml
++ kubectl -n kcqa-ext2-003 get httproute kubecafe-api-route -o yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"gateway.networking.k8s.io/v1","kind":"HTTPRoute","metadata":{"annotations":{},"name":"kubecafe-api-route","namespace":"kcqa-ext2-003"},"spec":{"parentRefs":[{"name":"kubecafe-gateway"}],"rules":[{"backendRefs":[{"name":"servicio-que-no-existe","port":80}],"matches":[{"path":{"type":"PathPrefix","value":"/api"}}]}]}}
+  creationTimestamp: "2026-12-03T05:16:49Z"
+  generation: 1
+  name: kubecafe-api-route
+  namespace: kcqa-ext2-003
+  resourceVersion: "87439"
+  uid: bad426de-aa9f-4cfd-8378-abd69e1c2aa1
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: kubecafe-gateway
+  rules:
+  - backendRefs:
+    - group: ""
+      kind: Service
+      name: servicio-que-no-existe
+      port: 80
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /api
+status:
+  parents:
+  - conditions:
+    - lastTransitionTime: "2026-12-03T05:16:49Z"
+      message: Accepted HTTPRoute
+      observedGeneration: 1
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2026-12-03T05:16:49Z"
+      message: Service "servicio-que-no-existe" not found
+      observedGeneration: 1
+      reason: BackendNotFound
+      status: "False"
+      type: ResolvedRefs
+    controllerName: io.cilium/gateway-controller
+    parentRef:
+      group: gateway.networking.k8s.io
+      kind: Gateway
+      name: kubecafe-gateway
+=== kubectl describe httproute ===
++ echo '=== kubectl describe httproute ==='
++ k -n kcqa-ext2-003 describe httproute kubecafe-api-route
++ kubectl -n kcqa-ext2-003 describe httproute kubecafe-api-route
+Name:         kubecafe-api-route
+Namespace:    kcqa-ext2-003
+Labels:       <none>
+Annotations:  <none>
+API Version:  gateway.networking.k8s.io/v1
+Kind:         HTTPRoute
+Metadata:
+  Creation Timestamp:  2026-12-03T05:16:49Z
+  Generation:          1
+  Resource Version:    87439
+  UID:                 bad426de-aa9f-4cfd-8378-abd69e1c2aa1
+Spec:
+  Parent Refs:
+    Group:  gateway.networking.k8s.io
+    Kind:   Gateway
+    Name:   kubecafe-gateway
+  Rules:
+    Backend Refs:
+      Group:   
+      Kind:    Service
+      Name:    servicio-que-no-existe
+      Port:    80
+      Weight:  1
+    Matches:
+      Path:
+        Type:   PathPrefix
+        Value:  /api
+Status:
+  Parents:
+    Conditions:
+      Last Transition Time:  2026-12-03T05:16:49Z
+      Message:               Accepted HTTPRoute
+      Observed Generation:   1
+      Reason:                Accepted
+      Status:                True
+      Type:                  Accepted
+      Last Transition Time:  2026-12-03T05:16:49Z
+      Message:               Service "servicio-que-no-existe" not found
+      Observed Generation:   1
+      Reason:                BackendNotFound
+      Status:                False
+      Type:                  ResolvedRefs
+    Controller Name:         io.cilium/gateway-controller
+    Parent Ref:
+      Group:  gateway.networking.k8s.io
+      Kind:   Gateway
+      Name:   kubecafe-gateway
+Events:       <none>
+=== Service auto-provisionado del Gateway ===
++ echo '=== Service auto-provisionado del Gateway ==='
++ k -n kcqa-ext2-003 get svc -o wide
++ kubectl -n kcqa-ext2-003 get svc -o wide
+NAME                              TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+cilium-gateway-kubecafe-gateway   LoadBalancer   10.96.89.232   <pending>     80:30783/TCP   45s   <none>
+++ k -n kcqa-ext2-003 get svc cilium-gateway-kubecafe-gateway -o 'jsonpath={.spec.clusterIP}'
++ GWIP=10.96.89.232
+GWIP=10.96.89.232
+--- cliente temporal para la peticion real ---
++ echo GWIP=10.96.89.232
++ echo '--- cliente temporal para la peticion real ---'
++ cat
++ k -n kcqa-ext2-003 apply -f /root/k8s/kcqa-ext2/003/client.yaml
++ kubectl -n kcqa-ext2-003 apply -f /root/k8s/kcqa-ext2/003/client.yaml
+pod/ext003-client created
++ k -n kcqa-ext2-003 wait --for=condition=Ready pod/ext003-client --timeout=60s
++ kubectl -n kcqa-ext2-003 wait --for=condition=Ready pod/ext003-client --timeout=60s
+pod/ext003-client condition met
+wait-client exit=0
+=== peticion real HTTP a /api a traves del Gateway (clusterIP interno) ===
++ echo 'wait-client exit=0'
++ '[' -n 10.96.89.232 ']'
++ echo '=== peticion real HTTP a /api a traves del Gateway (clusterIP interno) ==='
++ kubectl -n kcqa-ext2-003 exec ext003-client -- wget -S -T 5 -O- http://10.96.89.232/api
++ k -n kcqa-ext2-003 exec ext003-client -- wget -S -T 5 -O- http://10.96.89.232/api
+Connecting to 10.96.89.232 (10.96.89.232:80)
+  HTTP/1.1 500 Internal Server Error
+wget: server returned error: HTTP/1.1 500 Internal Server Error
+command terminated with exit code 1
+wget-gateway-api exit=1
+=== limpieza ===
++ echo 'wget-gateway-api exit=1'
++ echo '=== limpieza ==='
++ k delete ns kcqa-ext2-003 --wait=false
++ kubectl delete ns kcqa-ext2-003 --wait=false
+namespace "kcqa-ext2-003" deleted
+DONE
++ echo DONE
