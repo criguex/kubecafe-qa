@@ -56,3 +56,41 @@ jobs:
           name: evidencias-semana-${{ matrix.semana }}
           path: evidencias/semana-${{ matrix.semana }}
           retention-days: 30
+
+  gateway:
+    name: Semana 03 con Gateway API (Cilium, setup-lab.sh del curso)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+
+      - name: kind (solo el binario; el clúster lo crea setup-lab.sh)
+        uses: helm/kind-action@v1.15.2
+        with:
+          install_only: true
+
+      - uses: azure/setup-helm@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Laboratorio del curso con todas las respuestas por defecto (Kind 1+2, Cilium, Gateway API, LB IPPool)
+        run: bash fk/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh < <(yes '')
+
+      - name: pytest-bdd semana 03, solo los escenarios @requiere_gateway
+        run: |
+          FORK="$GITHUB_WORKSPACE/fk" VENV="$RUNNER_TEMP/kcqa-bdd" \
+            bash tests/run.sh semana-03 -m "requiere_gateway"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-semana-03-gateway
+          path: evidencias/semana-03
+          retention-days: 30
