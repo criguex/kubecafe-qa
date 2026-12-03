@@ -1,0 +1,6 @@
+mutante: 03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:28:k8s_recurso_x100
+operador: k8s_recurso_x100
+archivo: 03-pod-pendiente-infinito.yaml linea 28
+antes: 'memory: "128Mi"'
+despues: 'memory: "12800Mi"'
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

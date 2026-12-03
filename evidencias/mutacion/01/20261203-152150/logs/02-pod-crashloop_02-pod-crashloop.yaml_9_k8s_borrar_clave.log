@@ -1,0 +1,6 @@
+mutante: 02-pod-crashloop:02-pod-crashloop.yaml:9:k8s_borrar_clave
+operador: k8s_borrar_clave
+archivo: 02-pod-crashloop.yaml linea 9
+antes: 'name: reto-02-crash'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

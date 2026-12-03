@@ -1,0 +1,6 @@
+mutante: 02-variable-entorno-faltante:Dockerfile:39:docker_quitar_user
+operador: docker_quitar_user
+archivo: Dockerfile linea 39
+antes: 'USER appuser'
+despues: ''
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

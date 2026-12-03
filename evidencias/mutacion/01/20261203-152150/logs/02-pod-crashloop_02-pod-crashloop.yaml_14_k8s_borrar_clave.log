@@ -1,0 +1,6 @@
+mutante: 02-pod-crashloop:02-pod-crashloop.yaml:14:k8s_borrar_clave
+operador: k8s_borrar_clave
+archivo: 02-pod-crashloop.yaml linea 14
+antes: '- name: trabajador-confundido'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

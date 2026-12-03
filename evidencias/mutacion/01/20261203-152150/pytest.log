@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/_temp/kcqa-bdd/bin/python
+rootdir: /home/runner/work/kubecafe-qa/kubecafe-qa
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 159 items / 140 deselected / 19 selected
+
+tests/test_mutacion.py::test_mutacion_semana_01[01-pod-con-errores:01-pod-con-errores.yaml:8:k8s_borrar_clave] PASSED [  5%]
+tests/test_mutacion.py::test_mutacion_semana_01[01-pod-con-errores:01-pod-con-errores.yaml:10:k8s_cambiar_valor_label] PASSED [ 10%]
+tests/test_mutacion.py::test_mutacion_semana_01[01-pod-con-errores:01-pod-con-errores.yaml:13:k8s_borrar_clave] PASSED [ 15%]
+tests/test_mutacion.py::test_mutacion_semana_01[01-pod-con-errores:01-pod-con-errores.yaml:19:k8s_sufijo_imagen] PASSED [ 21%]
+tests/test_mutacion.py::test_mutacion_semana_01[01-pod-con-errores:01-pod-con-errores.yaml:30:k8s_puerto_mas_uno] PASSED [ 26%]
+tests/test_mutacion.py::test_mutacion_semana_01[02-pod-crashloop:02-pod-crashloop.yaml:9:k8s_borrar_clave] PASSED [ 31%]
+tests/test_mutacion.py::test_mutacion_semana_01[02-pod-crashloop:02-pod-crashloop.yaml:11:k8s_cambiar_valor_label] PASSED [ 36%]
+tests/test_mutacion.py::test_mutacion_semana_01[02-pod-crashloop:02-pod-crashloop.yaml:14:k8s_borrar_clave] PASSED [ 42%]
+tests/test_mutacion.py::test_mutacion_semana_01[02-pod-crashloop:02-pod-crashloop.yaml:15:k8s_sufijo_imagen] PASSED [ 47%]
+tests/test_mutacion.py::test_mutacion_semana_01[03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:9:k8s_borrar_clave] PASSED [ 52%]
+tests/test_mutacion.py::test_mutacion_semana_01[03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:11:k8s_cambiar_valor_label] PASSED [ 57%]
+tests/test_mutacion.py::test_mutacion_semana_01[03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:14:k8s_borrar_clave] PASSED [ 63%]
+tests/test_mutacion.py::test_mutacion_semana_01[03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:15:k8s_sufijo_imagen] PASSED [ 68%]
+tests/test_mutacion.py::test_mutacion_semana_01[03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:28:k8s_recurso_x100] PASSED [ 73%]
+tests/test_mutacion.py::test_mutacion_semana_01[03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:29:k8s_recurso_x100] PASSED [ 78%]
+tests/test_mutacion.py::test_mutacion_semana_01[04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:11:k8s_borrar_clave] PASSED [ 84%]
+tests/test_mutacion.py::test_mutacion_semana_01[04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:14:k8s_borrar_clave] PASSED [ 89%]
+tests/test_mutacion.py::test_mutacion_semana_01[04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:18:k8s_sufijo_imagen] PASSED [ 94%]
+tests/test_mutacion.py::test_mutacion_semana_01[04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:23:k8s_puerto_mas_uno] PASSED [100%]
+
+- generated xml file: /home/runner/work/kubecafe-qa/kubecafe-qa/evidencias/mutacion/01/20261203-152150/junit.xml -
+================ 19 passed, 140 deselected in 560.61s (0:09:20) ================

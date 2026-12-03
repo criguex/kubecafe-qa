@@ -1,0 +1,6 @@
+mutante: 01-dockerfile-roto:Dockerfile:21:docker_borrar_instruccion
+operador: docker_borrar_instruccion
+archivo: Dockerfile linea 21
+antes: 'COPY index.html /usr/share/nginx/html/index.html'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

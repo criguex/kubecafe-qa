@@ -1,0 +1,6 @@
+mutante: 01-pod-con-errores:01-pod-con-errores.yaml:8:k8s_borrar_clave
+operador: k8s_borrar_clave
+archivo: 01-pod-con-errores.yaml linea 8
+antes: 'name: reto-01-imagen'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

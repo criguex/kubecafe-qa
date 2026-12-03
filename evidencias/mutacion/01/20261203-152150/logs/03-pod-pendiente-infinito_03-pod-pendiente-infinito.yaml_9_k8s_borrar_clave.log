@@ -1,0 +1,6 @@
+mutante: 03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:9:k8s_borrar_clave
+operador: k8s_borrar_clave
+archivo: 03-pod-pendiente-infinito.yaml linea 9
+antes: 'name: reto-03-exigente'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

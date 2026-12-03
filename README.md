@@ -144,6 +144,21 @@ La animación reproduce línea por línea el [`pytest.log`](evidencias/semana-00
 
 Los valores medidos coinciden con los del arnés bash. Al migrar aparecieron dos errores en las pruebas nuevas, no en las soluciones: `helm history` sin `-n`, que siempre leía 0 revisiones, y el mutante sin `nindent` de la semana 06, que la primera versión solo revisaba con yamllint; ese YAML queda válido en sintaxis pero no en esquema, así que se agregó `kubectl apply --dry-run=server`, como ya hacía el arnés bash.
 
+## Mutación: ¿las pruebas detectan un arreglo roto?
+
+Los mutantes del Gherkin los escribí a mano, uno por reto. Esta otra capa los genera solos: `tests/mutacion/operadores.py` cambia una línea de mi solución (borrar una instrucción, quitar `USER`, cambiar un puerto, multiplicar un recurso ×100…) y le pregunta al mismo oráculo de la `@positiva` de ese reto si el requisito se sigue cumpliendo. Si se cumple, el mutante **sobrevive**: o la prueba tiene una brecha o el cambio no importa para lo que pide el reto. Corre en GitHub Actions (`.github/workflows/mutacion.yml`) para las semanas 00 y 01.
+
+<!-- mutacion:inicio -->
+| Semana | Corrida | Mutantes | Muertos | Sobreviven: equivalentes · fuera del alcance · entorno · sin clasificar | Puntaje | Sin equivalentes |
+|---|---|---|---|---|---|---|
+| 00 | [`20261203-152115`](evidencias/mutacion/00/20261203-152115/resultados.json) ([CI](https://github.com/criguex/kubecafe-qa/actions/runs/47137478304)) | 29 | 11 | 14 · 4 · 0 · 0 | 38 % | 11/15 = 73 % |
+| 01 | [`20261203-152150`](evidencias/mutacion/01/20261203-152150/resultados.json) ([CI](https://github.com/criguex/kubecafe-qa/actions/runs/47137478304)) | 19 | 16 | 2 · 0 · 1 · 0 | 84 % | 16/17 = 94 % |
+
+Cada sobreviviente está clasificado a mano, con su motivo, en [`evidencias/mutacion/clasificacion.json`](evidencias/mutacion/clasificacion.json). «Sin equivalentes» descuenta solo los que no cambian lo que el reto pide; los de fuera del alcance y de entorno siguen contando como vivos. Tabla generada por `scripts/reporte.py`; el CI falla si un sobreviviente queda sin clasificar.
+<!-- mutacion:fin -->
+
+La primera corrida real mató solo 7 de 29 en la semana 00. Los sobrevivientes mostraron que tres positivas pedían menos que la misión de su README: la del reto 01 no miraba que nginx sirviera el `index.html` del reto, la del 03 no comprobaba que la app respondiera y la del 04 no revisaba que `app.py` se copiara. Se endurecieron esas positivas, sin tocar los operadores, y la semana 00 pasó a 11 de 29.
+
 ## Hallazgos
 
 - **Validador del bot: 26 defectos de 37 mutantes** (22 falsos positivos, 4 falsos negativos), cada uno confirmado en Docker o en Kind antes de reportarlo. Informe: [docs/validador/informe.md](docs/validador/informe.md). Reportado en el [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181); el arreglo, que suma 23 casos de regresión al smoke test del curso y califica bien los 37 mutantes, entró en el [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
@@ -173,6 +188,7 @@ Las fuentes de cada dato están en los `datos.js` de cada figura; lo ilustrativo
 - **Una de nuestras pruebas estaba mal.** Al correr completa la semana 02, el mutante del reto 02 salió en FALLA aunque el log mostraba que el mutante sí había muerto (0/3 disponibles, `ErrImagePull`): la lógica de ese caso estaba invertida en el arnés. Se corrigió y se repitió la corrida; las dos quedan en `evidencias/semana-02/` ([nota](docs/semana-02/NOTA.md)).
 - **Gateway API no corre en el CI.** Los 4 escenarios del reto 03-04 necesitan Cilium y su controlador de Gateway API, así que se corren en war; el resto de la suite de pytest-bdd corre en GitHub Actions. El arnés bash de las semanas 01 a 06 también corre en war, una semana a la vez: en paralelo tumba el CNI de un Kind de un solo host.
 - **Un hallazgo nuestro resultó falso al probarlo en Kind:** el análisis estático daba la versión `01.0.0` como inválida, pero Helm la acepta (KCQA-EXT-006), así que ahí el bot no se equivocaba. Y la primera verificación dejó 3 casos inconclusos porque Cilium se cayó tras un reinicio de WSL; con Cilium reparado se repitieron, con un despliegue de control antes, y quedaron confirmados.
+- **La mutación cubre solo las semanas 00 y 01.** Los operadores son pocos y simples, y en la semana 00 sobreviven 4 mutantes que el README del reto no pide (correr sin root en los retos 02, 04 y 05, y `CMD` en el 04): quedan a la vista en la tabla y no se descuentan del puntaje.
 - **Una versión anterior de este README** (2 de diciembre) tenía cifras escritas a mano que no coincidían con la evidencia y animaciones que no salían de corridas reales. Se retiraron; desde entonces las cifras las genera el script y el CI las revisa.
 
 ## Reproducir
@@ -211,6 +227,7 @@ Cómo están armadas las pruebas (actor, habilidades, tareas y preguntas, con la
 qa/semana-XX/run.sh   arnés por semana: negativa, positiva y mutante contra el oráculo
 qa/validador/         mutantes y oráculos contra el validador del bot
 tests/                pytest-bdd + Screenplay: las 7 semanas en Gherkin
+tests/mutacion/       mutantes automáticos: operadores y oráculos de las positivas (semanas 00 y 01)
 evidencias/           una carpeta por corrida: logs, entorno, resultados.json
 scripts/reporte.py    genera el reporte, el banner y la tabla de avance; --check para el CI
 scripts/vigia_bot.py  vigía semanal del bot del curso (mutantes del validador y etiquetas)

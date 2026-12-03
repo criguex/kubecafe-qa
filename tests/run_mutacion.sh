@@ -45,5 +45,6 @@ if [[ $rc -eq 5 ]]; then
   rc=0
 fi
 echo "duracion_total_s: $(( $(date +%s) - inicio ))" >> "$KCQA_EVID_MUT/entorno.txt"
+if [[ -n "${GITHUB_RUN_ID:-}" ]]; then echo "corrida_ci: $GITHUB_RUN_ID" >> "$KCQA_EVID_MUT/entorno.txt"; fi
 echo "evidencia: $KCQA_EVID_MUT (exit $rc)"
 exit "$rc"

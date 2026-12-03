@@ -1,0 +1,6 @@
+mutante: 03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:29:k8s_recurso_x100
+operador: k8s_recurso_x100
+archivo: 03-pod-pendiente-infinito.yaml linea 29
+antes: 'cpu: "250m"'
+despues: 'cpu: "25000m"'
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

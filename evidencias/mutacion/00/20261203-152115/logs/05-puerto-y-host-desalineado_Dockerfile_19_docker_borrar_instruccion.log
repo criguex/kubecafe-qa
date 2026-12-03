@@ -1,0 +1,6 @@
+mutante: 05-puerto-y-host-desalineado:Dockerfile:19:docker_borrar_instruccion
+operador: docker_borrar_instruccion
+archivo: Dockerfile linea 19
+antes: 'WORKDIR /app'
+despues: ''
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)
