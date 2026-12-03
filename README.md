@@ -137,6 +137,11 @@ Los valores medidos coinciden con los del arnés bash: `Running` false/true/fals
 - **Validador del bot: 26 defectos de 37 mutantes** (22 falsos positivos, 4 falsos negativos), cada uno confirmado en Docker o en Kind antes de reportarlo. Informe: [docs/validador/informe.md](docs/validador/informe.md). Reportado en el [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181); el arreglo, que suma 23 casos de regresión al smoke test del curso y califica bien los 37 mutantes, entró en el [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
 - **16 hallazgos adicionales** en [docs/validador/hallazgos-adicionales.md](docs/validador/hallazgos-adicionales.md): 11 por análisis estático contra la especificación (marcados así, sin oráculo en clúster), 3 en funciones de `generar-asistentes.js` reproducidos en Node y 2 ejecutados contra el validador y el script reales.
 - **Automatización de CI del curso:** una auditoría de los workflows se reportó en privado al mantenedor. No se publica el detalle mientras no esté corregido.
+- **El bot dejó de procesar bitácoras y registros** desde el endurecimiento de sus workflows: exige las etiquetas `bitacora-semanal` y `registro-asistente`, que no existen en el repo, y un formulario solo puede poner etiquetas que ya existen. Reportado con evidencia en el [issue #188](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/188) ([KCQA-EXT-017](docs/validador/hallazgos-adicionales.md#kcqa-ext-017--desde-el-commit-8719f4c-el-bot-ignora-las-bitácoras-y-los-registros-nuevos-exige-etiquetas-que-no-existen-en-el-repo)).
+
+### Vigía del bot del curso
+
+El workflow [vigía del bot](.github/workflows/vigia-bot.yml) corre cada lunes los 37 mutantes contra el validador vigente del curso y revisa que existan las etiquetas que exigen sus workflows. Si algo cambia, abre o actualiza un issue en este repo, y lo cierra cuando se resuelve. Antes de confiar en él se probó como cualquier otra prueba: contra el validador de antes del PR #182 marca los 26 defectos ([salida](evidencias/validador/vigia/20261203-validador-antes-del-arreglo.md)), y contra el actual da 37 de 37 y encuentra por su cuenta el problema de las etiquetas ([salida](evidencias/validador/vigia/20261203-validador-actual.md)).
 
 ## Figuras 3D
 
@@ -191,6 +196,7 @@ qa/validador/         mutantes y oráculos contra el validador del bot
 tests/                pytest-bdd + Screenplay (semana 00)
 evidencias/           una carpeta por corrida: logs, entorno, resultados.json
 scripts/reporte.py    genera el reporte, el banner y la tabla de avance; --check para el CI
+scripts/vigia_bot.py  vigía semanal del bot del curso (mutantes del validador y etiquetas)
 docs/                 reporte, hallazgos y matriz por semana, guías, figuras 3D, escenas y GIF
 fork-snapshot/        copia de las soluciones entregadas, para trazabilidad
 bin/                  utilidades del arnés (mutación línea a línea)

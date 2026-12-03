@@ -139,6 +139,11 @@ The measured values match the bash harness: `Running` false/true/false, HTTP 000
 - **Course bot validator: 26 defects out of 37 mutants** (22 false positives, 4 false negatives), each one confirmed in Docker or Kind before reporting it. Report (Spanish): [docs/validador/informe.md](docs/validador/informe.md). Filed as [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181); the fix, which adds 23 regression cases to the course's smoke test and grades all 37 mutants correctly, was merged in [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
 - **16 more findings** in [docs/validador/hallazgos-adicionales.md](docs/validador/hallazgos-adicionales.md): 11 from static analysis against the spec (labelled as such, no cluster oracle), 3 in `generar-asistentes.js` functions reproduced in Node, and 2 run against the real validator and script.
 - **The course's CI automation:** an audit of the workflows was reported privately to the maintainer. The details stay unpublished until it is fixed.
+- **The bot stopped processing weekly logs and sign-ups** after its workflows were hardened: it now requires the `bitacora-semanal` and `registro-asistente` labels, which do not exist in the repo, and an issue form can only apply labels that already exist. Reported with evidence in [issue #188](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/188) ([KCQA-EXT-017](docs/validador/hallazgos-adicionales.md#kcqa-ext-017--desde-el-commit-8719f4c-el-bot-ignora-las-bitácoras-y-los-registros-nuevos-exige-etiquetas-que-no-existen-en-el-repo)).
+
+### Course bot watchdog
+
+The [watchdog](.github/workflows/vigia-bot.yml) workflow runs the 37 mutants against the course's current validator every Monday and checks that the labels its workflows require exist. If something changes it opens or updates an issue in this repo, and closes it once it is fixed. It was tested like any other test before trusting it: against the validator from before PR #182 it flags all 26 defects ([output](evidencias/validador/vigia/20261203-validador-antes-del-arreglo.md)), and against the current one it reports 37 of 37 and finds the label problem on its own ([output](evidencias/validador/vigia/20261203-validador-actual.md)).
 
 ## 3D figures
 
@@ -193,6 +198,7 @@ qa/validador/         mutants and oracles against the course bot's validator
 tests/                pytest-bdd + Screenplay (week 00)
 evidencias/           one folder per run: logs, environment, resultados.json
 scripts/reporte.py    builds the report, the banner and the progress table; --check for CI
+scripts/vigia_bot.py  weekly watchdog for the course bot (validator mutants and labels)
 docs/                 report, findings and matrix per week, guides, 3D figures, scenes and GIFs
 fork-snapshot/        copy of the submitted solutions, for traceability
 bin/                  harness utilities (line-by-line mutation)

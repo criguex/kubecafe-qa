@@ -1,0 +1,51 @@
+name: vigía del bot
+
+# Cada lunes corre los 37 mutantes contra el validador vigente del curso y revisa que existan
+# las etiquetas que exigen sus workflows. Si encuentra problemas abre o actualiza un issue en
+# este repo, y lo cierra cuando se resuelven; el job solo falla si el propio vigía se rompe.
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  vigia:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mutantes del validador y etiquetas de los formularios
+        id: vigia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python3 scripts/vigia_bot.py --fork "$GITHUB_WORKSPACE/fk" --salida resumen.md
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ "$rc" -le 1 ]
+      - name: Abrir, actualizar o cerrar el issue del vigía
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC: ${{ steps.vigia.outputs.rc }}
+          CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          titulo="Vigía: el bot del curso tiene problemas"
+          abierto=$(gh issue list --state open --search "in:title \"$titulo\"" --json number -q '.[0].number')
+          { cat resumen.md; echo; echo "Corrida: $CORRIDA"; } > cuerpo.md
+          if [ "$RC" = "1" ]; then
+            if [ -n "$abierto" ]; then gh issue edit "$abierto" --body-file cuerpo.md; else gh issue create --title "$titulo" --body-file cuerpo.md; fi
+          elif [ -n "$abierto" ]; then
+            gh issue comment "$abierto" --body-file cuerpo.md
+            gh issue close "$abierto" --reason completed
+          fi
