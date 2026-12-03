@@ -298,4 +298,4 @@ Dos hallazgos nuevos de una sesión posterior. A diferencia de KCQA-EXT-001..011
 - **Alcance:** toda bitácora y todo registro nuevos, de cualquier estudiante, desde `8719f4c`. El caso del registro se deduce del código (mismo patrón); no se probó enviando un registro. Las plantillas piden además otras cinco etiquetas inexistentes (`ayuda-comunidad`, `triage`, `documentacion`, `mejora`, `comunidad`) que no bloquean nada, solo dejan los issues sin clasificar.
 - **Severidad:** alta para la gamificación (bloquea XP y portafolios de todo el curso); el arreglo es inmediato.
 - **Arreglo propuesto:** crear las etiquetas `bitacora-semanal` y `registro-asistente`. Los issues que ya llegaron sin etiqueta se procesan al agregársela (el workflow escucha `labeled`). No volver a la condición por título, que es la que se quitó por seguridad.
-- **Reportado:** pendiente de publicar.
+- **Reportado:** [issue #188](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/188) en el repo del curso, el 2026-12-03, con esta evidencia. La bitácora afectada es la [#187](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/187).
