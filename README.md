@@ -194,6 +194,10 @@ FORK=~/k8s/Fundamentos-Kubernetes bash qa/semana-03/run.sh
 
 `FORK` apunta a un clon del curso con las soluciones en `aportes-comunidad/soluciones-retos/criguex/`. Cada corrida crea su carpeta en `evidencias/`; después, `python3 scripts/reporte.py` regenera el reporte. Las animaciones se regeneran con `node docs/scenes/export.mjs` (playwright y ffmpeg).
 
+## Extender el framework
+
+Cómo están armadas las pruebas (actor, habilidades, tareas y preguntas, con la lista completa de cada una), la anatomía de un reto y los pasos para agregar uno nuevo: [docs/framework.md](docs/framework.md).
+
 ## Para aprender
 
 - [Kubernetes explicado para niños](docs/para-ninos/README.md): cada semana como una cafetería, sin palabras técnicas.

@@ -196,6 +196,10 @@ FORK=~/k8s/Fundamentos-Kubernetes bash qa/semana-03/run.sh
 
 `FORK` points to a clone of the course with the solutions under `aportes-comunidad/soluciones-retos/criguex/`. Each run creates its own folder in `evidencias/`; then `python3 scripts/reporte.py` rebuilds the report. The animations are rebuilt with `node docs/scenes/export.mjs` (playwright and ffmpeg).
 
+## Extending the framework
+
+How the tests are built (actor, abilities, tasks and questions, with the full list of each), the anatomy of a challenge and the steps to add a new one: [docs/framework.md](docs/framework.md) (Spanish).
+
 ## To learn (Spanish)
 
 - [Kubernetes explained for kids](docs/para-ninos/README.md): each week as a coffee shop, no technical words.
