@@ -1,0 +1,58 @@
+name: BDD K8s
+
+# pytest-bdd + Screenplay de las semanas 01-06 (Kubernetes/Helm) contra un Kind propio por job; una semana sin escenarios todavía pasa en verde con un aviso (ver tests/run.sh).
+on:
+  push:
+    branches:
+      - main
+      - "bdd-*"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 11 * * 1"
+
+jobs:
+  semana:
+    name: Semana ${{ matrix.semana }} (Kubernetes/Helm)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        semana: ["01", "02", "03", "04", "05", "06"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+
+      - name: Semana 06 sin mergear upstream todavía (PR #186): usar fork-snapshot
+        if: matrix.semana == '06'
+        run: |
+          mkdir -p fk/aportes-comunidad/soluciones-retos/criguex
+          cp -R fork-snapshot/semana-06 fk/aportes-comunidad/soluciones-retos/criguex/semana-06
+
+      - name: Kind (1 control-plane + 2 workers)
+        uses: helm/kind-action@v1.15.2
+        with:
+          cluster_name: kubecafe
+          config: .github/kind-config.yaml
+
+      - uses: azure/setup-helm@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: pytest-bdd semana ${{ matrix.semana }} (Screenplay sobre kubectl/helm; yamllint via requirements.txt)
+        run: |
+          FORK="$GITHUB_WORKSPACE/fk" VENV="$RUNNER_TEMP/kcqa-bdd" \
+            bash tests/run.sh "semana-${{ matrix.semana }}" -m "not requiere_gateway"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-semana-${{ matrix.semana }}
+          path: evidencias/semana-${{ matrix.semana }}
+          retention-days: 30

@@ -1,4 +1,5 @@
 # language: es
+@semana_00
 Característica: Semana 00, Docker: cada reto se prueba tres veces
   Una prueba solo sirve si falla cuando debe. Por eso cada reto corre tres casos con la
   misma pregunta: el archivo roto del curso tiene que fallar (negativa), mi solución tiene

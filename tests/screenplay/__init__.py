@@ -1,21 +1,63 @@
-"""Screenplay mínimo para probar contenedores: actor, habilidades, tareas y preguntas."""
+"""Screenplay mínimo para probar contenedores y clústeres: actor, habilidades, tareas y preguntas."""
 from .abilities import Command, UseDocker
 from .actor import Actor
+from .k8s_abilities import UseHelm, UseKubectl
+from .k8s_questions import (CanI, DeploymentImage, DeploymentReadyReplicas, EndpointsSubsets, ExecInPod,
+                            HttpRouteConditionStatus, HttpRouteParents, HttpStatusFromPod, JsonPath, PodIP,
+                            PodPhase, PodReady, PodRestartCount, PodTerminatedReason, PodWaitingReason, PvcPhase,
+                            SchedulingEvents)
+from .k8s_tasks import (ApplyManifest, CreateNamespace, DeleteNamespace, DeletePod, HelmInstall, HelmLint,
+                        HelmRollback, HelmTemplate, HelmTest, HelmUpgrade, MutateManifest,
+                        MutateManifestAfterMarker, RunClientPod, ServerDryRun, WaitSeconds)
 from .questions import ContainerRunning, FileReadable, HttpStatus, UserId
 from .tasks import BuildImage, Mutate, RemoveFile, RunContainer, TaskFailed, Wait
 
 __all__ = [
     "Actor",
+    "ApplyManifest",
     "BuildImage",
+    "CanI",
     "Command",
     "ContainerRunning",
+    "CreateNamespace",
+    "DeleteNamespace",
+    "DeletePod",
+    "DeploymentImage",
+    "DeploymentReadyReplicas",
+    "EndpointsSubsets",
+    "ExecInPod",
     "FileReadable",
+    "HelmInstall",
+    "HelmLint",
+    "HelmRollback",
+    "HelmTemplate",
+    "HelmTest",
+    "HelmUpgrade",
+    "HttpRouteConditionStatus",
+    "HttpRouteParents",
     "HttpStatus",
+    "HttpStatusFromPod",
+    "JsonPath",
     "Mutate",
+    "MutateManifest",
+    "MutateManifestAfterMarker",
+    "PodIP",
+    "PodPhase",
+    "PodReady",
+    "PodRestartCount",
+    "PodTerminatedReason",
+    "PodWaitingReason",
+    "PvcPhase",
     "RemoveFile",
+    "RunClientPod",
     "RunContainer",
+    "SchedulingEvents",
+    "ServerDryRun",
     "TaskFailed",
     "UseDocker",
+    "UseHelm",
+    "UseKubectl",
     "UserId",
     "Wait",
+    "WaitSeconds",
 ]
