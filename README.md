@@ -122,7 +122,7 @@ def preguntar_usuario(actor, caso):
 Dónde corren:
 
 - **GitHub Actions, en cada push y cada lunes:** la semana 00 en el workflow [QA](.github/workflows/qa.yml) y las semanas 01 a 06 en [BDD K8s](.github/workflows/bdd-k8s.yml), un job por semana, cada uno con su propio Kind de 3 nodos.
-- **war, en el clúster del curso con Cilium:** los 4 escenarios de Gateway API de la semana 03 (`@requiere_gateway`), que el Kind del CI no puede correr.
+- **GitHub Actions, con el laboratorio del curso:** los 4 escenarios de Gateway API de la semana 03 (`@requiere_gateway`) corren en el job `gateway` de BDD K8s, que levanta el clúster con el mismo `setup-lab.sh` del curso (Kind, Cilium y Gateway API) y todas sus respuestas por defecto. Antes solo corrían en war; esas corridas siguen en `evidencias/semana-03/`.
 
 ![Animación: Gherkin, pasos, actor, tareas y preguntas; la terminal reproduce la salida de pytest -v de la corrida pytest-bdd-20261202-205905 en war, con los 15 escenarios PASSED](docs/assets/bdd.gif)
 
@@ -137,6 +137,7 @@ La animación reproduce línea por línea el [`pytest.log`](evidencias/semana-00
 | [`semana-02/pytest-bdd-20261203-061035`](evidencias/semana-02/pytest-bdd-20261203-061035/pytest.log) | GitHub Actions | 13 passed, 98 deselected | 159.27 s | 13 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-03/pytest-bdd-20261203-012640`](evidencias/semana-03/pytest-bdd-20261203-012640/pytest.log) | war | 4 passed, 107 deselected | 85.16 s | 4 PASA · 0 FALLA | Kubernetes v1.34.0, Helm v3.19.0, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-03/pytest-bdd-20261203-061033`](evidencias/semana-03/pytest-bdd-20261203-061033/pytest.log) | GitHub Actions | 10 passed, 101 deselected | 289.68 s | 10 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-03/pytest-bdd-20261203-195008`](evidencias/semana-03/pytest-bdd-20261203-195008/pytest.log) | GitHub Actions | 4 passed, 155 deselected | 79.09 s | 4 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-04/pytest-bdd-20261203-061047`](evidencias/semana-04/pytest-bdd-20261203-061047/pytest.log) | GitHub Actions | 16 passed, 95 deselected | 368.68 s | 16 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-05/pytest-bdd-20261203-061044`](evidencias/semana-05/pytest-bdd-20261203-061044/pytest.log) | GitHub Actions | 13 passed, 98 deselected | 349.77 s | 13 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-06/pytest-bdd-20261203-061046`](evidencias/semana-06/pytest-bdd-20261203-061046/pytest.log) | GitHub Actions | 23 passed, 88 deselected | 521.30 s | 23 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
@@ -186,7 +187,7 @@ Las fuentes de cada dato están en los `datos.js` de cada figura; lo ilustrativo
 ## Límites honestos
 
 - **Una de nuestras pruebas estaba mal.** Al correr completa la semana 02, el mutante del reto 02 salió en FALLA aunque el log mostraba que el mutante sí había muerto (0/3 disponibles, `ErrImagePull`): la lógica de ese caso estaba invertida en el arnés. Se corrigió y se repitió la corrida; las dos quedan en `evidencias/semana-02/` ([nota](docs/semana-02/NOTA.md)).
-- **Gateway API no corre en el CI.** Los 4 escenarios del reto 03-04 necesitan Cilium y su controlador de Gateway API, así que se corren en war; el resto de la suite de pytest-bdd corre en GitHub Actions. El arnés bash de las semanas 01 a 06 también corre en war, una semana a la vez: en paralelo tumba el CNI de un Kind de un solo host.
+- **El arnés bash de las semanas 01 a 06 corre en war**, una semana a la vez: en paralelo tumba el CNI de un Kind de un solo host. La suite de pytest-bdd, incluidos los 4 escenarios de Gateway API, corre completa en GitHub Actions.
 - **Un hallazgo nuestro resultó falso al probarlo en Kind:** el análisis estático daba la versión `01.0.0` como inválida, pero Helm la acepta (KCQA-EXT-006), así que ahí el bot no se equivocaba. Y la primera verificación dejó 3 casos inconclusos porque Cilium se cayó tras un reinicio de WSL; con Cilium reparado se repitieron, con un despliegue de control antes, y quedaron confirmados.
 - **La mutación cubre solo las semanas 00 y 01.** Los operadores son pocos y simples, y en la semana 00 sobreviven 4 mutantes que el README del reto no pide (correr sin root en los retos 02, 04 y 05, y `CMD` en el 04): quedan a la vista en la tabla y no se descuentan del puntaje.
 - **Una versión anterior de este README** (2 de diciembre) tenía cifras escritas a mano que no coincidían con la evidencia y animaciones que no salían de corridas reales. Se retiraron; desde entonces las cifras las genera el script y el CI las revisa.

@@ -47,5 +47,6 @@ if [[ $rc -eq 5 ]]; then
 fi
 mkdir -p "$KCQA_EVID"
 echo "duracion_total_s: $(( $(date +%s) - inicio ))" >> "$KCQA_EVID/entorno.txt"
+if [[ -n "${GITHUB_RUN_ID:-}" ]]; then echo "corrida_ci: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >> "$KCQA_EVID/entorno.txt"; fi
 echo "evidencia: $KCQA_EVID (exit $rc)"
 exit "$rc"
