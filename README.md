@@ -44,7 +44,7 @@ Soy Cristian Guerra, ingeniero de QA en Medellín. Tomé el workshop como un sis
 - **El validador del curso busca texto.** Revisa cada reto con expresiones regulares sobre los archivos. Un archivo puede tener la palabra correcta y seguir roto. Por eso el veredicto aquí no sale de leer el archivo sino de correrlo: `docker inspect`, `id -u`, `curl`, `kubectl get`, `helm lint`.
 - **Una prueba que solo pasa no demuestra nada.** El caso negativo demuestra que la prueba ve el defecto en el original. El mutante demuestra que lo sigue viendo cuando el defecto vuelve a aparecer dentro del arreglo. Si el mutante pasa, la prueba está ciega y no se publica.
 - **"Pasa" sin comando ni log es una opinión.** Cada caso guarda el comando exacto, lo esperado, lo obtenido y su log en `evidencias/semana-XX/<fecha>/`.
-- **Los números escritos a mano se desvían.** La tabla de avance, el banner y el [reporte](docs/reporte/index.html) los genera `scripts/reporte.py` desde la evidencia, y el CI falla si alguno deja de coincidir.
+- **Los números escritos a mano se desvían.** La tabla de avance, el banner y el [reporte](https://criguex.github.io/kubecafe-qa/docs/reporte/) los genera `scripts/reporte.py` desde la evidencia, y el CI falla si alguno deja de coincidir.
 
 ```mermaid
 flowchart LR
@@ -93,7 +93,7 @@ Fuente: [`asserts.txt` del reto 03](evidencias/semana-00/20261202-105738/03-cont
 **32 retos**, 117 casos PASA y 0 FALLA en la última corrida de cada semana. Tabla generada por `scripts/reporte.py` desde `evidencias/`; el CI falla si deja de coincidir.
 <!-- avance:fin -->
 
-El detalle caso por caso, con el log de cada fila, está en el [reporte de evidencia](docs/reporte/index.html) (un solo HTML, abre desde el disco).
+El detalle caso por caso, con el log de cada fila, está en el **[reporte de evidencia](https://criguex.github.io/kubecafe-qa/docs/reporte/)**, publicado en GitHub Pages (fuente: [`docs/reporte/index.html`](docs/reporte/index.html)).
 
 ## pytest-bdd y Screenplay
 
@@ -140,10 +140,10 @@ Los valores medidos coinciden con los del arnés bash: `Running` false/true/fals
 
 ## Figuras 3D
 
-Dos figuras navegables hechas con [explain-in-3d](https://github.com/criguex/explain-in-3d). Abren desde el disco, sin servidor.
+Dos figuras navegables hechas con [explain-in-3d](https://github.com/criguex/explain-in-3d), en vivo en GitHub Pages; también abren desde el disco, sin servidor.
 
-- [De Docker a Kubernetes](docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html): una máquina por etapa, del `docker build` al `curl` que responde 200, con lo que QA revisa entre etapa y etapa.
-- [Diagnóstico de fallos](docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html): siete estaciones, una por cada estado de fallo del curso (`ImagePullBackOff`, `CrashLoopBackOff`, `Pending`, `CreateContainerConfigError`, Service sin Endpoints, `OOMKilled`, probe y `securityContext`), con el comando que lo diagnostica.
+- [De Docker a Kubernetes](https://criguex.github.io/kubecafe-qa/docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html): una máquina por etapa, del `docker build` al `curl` que responde 200, con lo que QA revisa entre etapa y etapa.
+- [Diagnóstico de fallos](https://criguex.github.io/kubecafe-qa/docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html): siete estaciones, una por cada estado de fallo del curso (`ImagePullBackOff`, `CrashLoopBackOff`, `Pending`, `CreateContainerConfigError`, Service sin Endpoints, `OOMKilled`, probe y `securityContext`), con el comando que lo diagnostica.
 
 ![Flujo completo de la figura De Docker a Kubernetes con los puntos de control de QA](docs/gifs/flujo-completo-qa.gif)
 
