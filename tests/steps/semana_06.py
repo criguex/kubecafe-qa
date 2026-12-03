@@ -116,9 +116,21 @@ def template_y_yamllint(actor_k8s, caso_k8s):
     rendered.write_text(tarea.result.stdout, encoding="utf-8")
     yl = actor_k8s.ability_to(UseKubectl).run_raw("yamllint", "-d",
                                                   "{extends: relaxed, rules: {line-length: disable}}", str(rendered))
+    # yamllint solo valida SINTAXIS YAML: un bloque "resources:limits:\n  cpu:..." con
+    # "requests:" como hermano mal ubicado (lo que deja la falta de nindent, sin nindent
+    # pero con el recorte "{{-" de por medio) es YAML sintácticamente válido aunque la
+    # clave no sea la que el esquema de Kubernetes espera; por eso se suma dry-run=server
+    # (que SÍ valida contra el esquema real) para no depender solo de yamllint/helm
+    # template, verificado en vivo contra helm 4.3.2 + yamllint 1.38.0.
+    dry = ServerDryRun(rendered, namespace="default") if tarea.result.returncode == 0 else None
+    if dry is not None:
+        actor_k8s.attempts_to(dry)
     caso_k8s.resultado_template = tarea.result
     caso_k8s.resultado_yamllint = yl
+    caso_k8s.resultado_dry_run = dry.result if dry is not None else None
     caso_k8s.comandos += [tarea.command, f"yamllint -d {{extends: relaxed, ...}} {rendered.name}"]
+    if dry is not None:
+        caso_k8s.comandos.append(dry.command)
 
 
 @when("le aplico helm lint, helm template, yamllint y kubectl apply --dry-run=server")
@@ -191,9 +203,9 @@ def upgrade_con_values_mutado(actor_k8s, caso_k8s, archivo_values):
 
 @when("reviso el historial del release")
 def revisar_historial(actor_k8s, caso_k8s):
-    cmd = actor_k8s.ability_to(UseHelm).run("history", caso_k8s.namespace)
+    cmd = actor_k8s.ability_to(UseHelm).run("history", "-n", caso_k8s.namespace, caso_k8s.namespace)
     caso_k8s.historial = cmd.stdout
-    caso_k8s.comandos.append(f"helm history {caso_k8s.namespace}")
+    caso_k8s.comandos.append(f"helm history -n {caso_k8s.namespace} {caso_k8s.namespace}")
 
 
 @when(parsers.parse("deshago el release a la revisión {n:d}"))
@@ -255,17 +267,20 @@ def pod_running_ready_con_cpu(actor_k8s, caso_k8s, esperado):
 def template_o_yamllint_rechazan(caso_k8s):
     tpl_rc = caso_k8s.resultado_template.returncode
     yl_rc = caso_k8s.resultado_yamllint.returncode
-    cumple = tpl_rc != 0 or yl_rc != 0
-    caso_k8s.comprobar("", "CUMPLE (helm template o yamllint detectan el YAML invalido)",
-                       f"template_rc={tpl_rc} yamllint_rc={yl_rc}", cumple)
+    dry_rc = caso_k8s.resultado_dry_run.returncode if caso_k8s.resultado_dry_run else None
+    cumple = tpl_rc != 0 or yl_rc != 0 or (dry_rc is not None and dry_rc != 0)
+    caso_k8s.comprobar("", "CUMPLE (helm template, yamllint o dry-run=server detectan el YAML invalido)",
+                       f"template_rc={tpl_rc} yamllint_rc={yl_rc} dryrun_rc={dry_rc}", cumple)
 
 
 @then("helm template y yamllint lo aprueban")
 def template_y_yamllint_aprueban(caso_k8s):
     tpl_rc = caso_k8s.resultado_template.returncode
     yl_rc = caso_k8s.resultado_yamllint.returncode
-    cumple = tpl_rc == 0 and yl_rc == 0
-    caso_k8s.comprobar("", "CUMPLE (YAML valido)", f"template_rc={tpl_rc} yamllint_rc={yl_rc}", cumple)
+    dry_rc = caso_k8s.resultado_dry_run.returncode if caso_k8s.resultado_dry_run else None
+    cumple = tpl_rc == 0 and yl_rc == 0 and dry_rc == 0
+    caso_k8s.comprobar("", "CUMPLE (YAML valido)", f"template_rc={tpl_rc} yamllint_rc={yl_rc} dryrun_rc={dry_rc}",
+                       cumple)
 
 
 @then("los 4 chequeos estáticos pasan")
