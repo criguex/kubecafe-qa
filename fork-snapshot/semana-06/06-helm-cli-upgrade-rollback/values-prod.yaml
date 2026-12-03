@@ -1,0 +1,13 @@
+# 💥 Reto 06: Cambia esta etiqueta rota por 'alpine' después de practicar el rollback
+#
+# Fallo original: tag: version-fantasma-999 (no existe en Docker Hub para la imagen
+# nginx). Descubierto en vivo, namespace kcqa-s06-r06:
+#   helm upgrade kcqa-s06-r06 . -f values-prod.yaml
+#   kubectl get pods -l app=reto-06-web
+#   -> pods en status.phase=Pending / Running con containerStatuses[0].state.waiting.reason
+#      = ErrImagePull / ImagePullBackOff (no se puede descargar nginx:version-fantasma-999)
+# Ajuste aplicado: tag corregido a "alpine" (misma imagen valida que usa values.yaml base).
+replicaCount: 2
+image:
+  repository: nginx
+  tag: alpine

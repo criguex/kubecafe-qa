@@ -1,0 +1,9 @@
+replicaCount: 1
+image:
+  repository: nginx
+  tag: alpine
+service:
+  port: 80
+  # 💥 Reto 04: targetPort estaba en 8080, pero Nginx escucha en el puerto 80
+  # (containerPort: 80 en templates/deployment.yaml). Corregido a 80.
+  targetPort: 80

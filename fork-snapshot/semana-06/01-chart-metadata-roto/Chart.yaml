@@ -1,0 +1,20 @@
+# 💥 Reto 01: Chart.yaml con apiVersion y versión SemVer inválidos
+# Pista: Para Helm v3, apiVersion debe ser 'v2' y version debe seguir SemVer (ej. 0.1.0).
+#
+# Fallo original: apiVersion: v1 + type: application (el campo "type" no existe en charts
+# v1, es exclusivo de v2). Descubierto con:
+#   helm lint 01-chart-metadata-roto
+#   -> [ERROR] Chart.yaml: chart type is not valid in apiVersion 'v1'. It is valid in apiVersion 'v2'
+#   -> Error: 1 chart(s) linted, 1 chart(s) failed  (exit 1)
+# Ajuste aplicado: apiVersion: v2 (habilita "type: application" y el formato moderno de
+# charts de Helm 3) y version: 0.1.0 en SemVer completo MAJOR.MINOR.PATCH (el original
+# "1.0" no sigue SemVer estricto por faltarle el PATCH; de hecho con solo apiVersion:v2 y
+# version:"1.0" sin tocar, `helm lint` YA pasa -0 errores- porque el parser de semver de
+# Helm (Masterminds/semver) normaliza "1.0" a 1.0.0 en vez de rechazarlo; se corrige a
+# 0.1.0 igual por buena práctica y porque el reto lo exige explícitamente).
+apiVersion: v2
+name: reto-01-chart
+description: Reto 01 de Helm con metadatos rotos
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

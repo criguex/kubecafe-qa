@@ -1,0 +1,36 @@
+# 💥 Reto 02: Variable mal escrita en Go Template
+# Pista: Mira values.yaml -> la clave se llama 'image', NO 'imagen'.
+#
+# Fallo original: la linea de la imagen leia la clave "imagen.tag" en vez de
+# "image.tag" (la clave "imagen" no existe en values.yaml, solo existe "image").
+# NOTA para quien edite este archivo: no escribir aqui, ni en ningun comentario con
+# '#', la sintaxis de template con doble llave de apertura/cierre que referencia la
+# clave rota; Helm renderiza cualquier expresion de template que encuentre en el
+# ARCHIVO COMPLETO antes de que YAML vea los '#' como comentario, asi que repetirla
+# en un comentario vuelve a disparar el mismo error (nos pasó al redactar este mismo
+# reto: ver docs/semana-06/hallazgos.md). Descubierto con:
+#   helm template r2 02-template-values-roto
+#   -> Error: template: reto-02-chart/templates/deployment.yaml:19:59: executing
+#      "reto-02-chart/templates/deployment.yaml" at <.Values.imagen.tag>: nil pointer
+#      evaluating interface {}.tag   (exit 1; helm lint falla igual con el mismo error)
+# Ajuste aplicado: cambiar la referencia rota por la clave real "image.tag" de
+# values.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-reto-02
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: reto-02
+  template:
+    metadata:
+      labels:
+        app: reto-02
+    spec:
+      containers:
+        - name: web
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: 80
