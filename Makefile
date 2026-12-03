@@ -1,16 +1,18 @@
-.PHONY: help test test-semana lint clean install fixtures 3d
+.PHONY: help test test-semana lint clean install fixtures 3d validate audit
 
 help:
-	@echo "KubeCafé QA — Automatización de pruebas"
+	@echo "KubeCafé QA — Automatización de pruebas con Validación"
 	@echo ""
 	@echo "Targets:"
-	@echo "  make install      Instalar dependencias (pytest, pytest-bdd)"
-	@echo "  make fixtures     Verificar fixtures de pytest (conftest.py)"
-	@echo "  make test         Correr todos los tests (todas las semanas)"
-	@echo "  make test-week=N  Correr tests de una semana (ej: make test week=00)"
-	@echo "  make lint         Verificar sintaxis Python"
-	@echo "  make clean        Limpiar cache, .pyc, .pytest_cache"
-	@echo "  make 3d           Abrir visualización 3D (macOS)"
+	@echo "  make install         Instalar dependencias (pytest, pytest-bdd)"
+	@echo "  make fixtures        Verificar fixtures de pytest (conftest.py)"
+	@echo "  make test            Correr todos los tests (todas las semanas)"
+	@echo "  make test-week=N     Correr tests de una semana (ej: make test week=00)"
+	@echo "  make validate        Integrar validador oficial + pytest-bdd (todas las semanas)"
+	@echo "  make audit           Auditoría completa con matriz de trazabilidad"
+	@echo "  make lint            Verificar sintaxis Python"
+	@echo "  make clean           Limpiar cache, .pyc, .pytest_cache"
+	@echo "  make 3d              Abrir visualización 3D (macOS)"
 	@echo ""
 
 install:
@@ -48,4 +50,18 @@ clean:
 	@open docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html 2>/dev/null || \
 	echo "Abre manualmente: docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html"
 
-.PHONY: help install test test-week lint clean 3d fixtures
+validate:
+	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	@echo "Integración: Validador Oficial + Pytest-BDD"
+	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	bash scripts/run-with-validator.sh
+
+audit:
+	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	@echo "Auditoría Completa: Validador + Pytest + Matriz"
+	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+	bash scripts/run-with-validator.sh
+	@echo ""
+	@echo "✓ Auditoría completada. Revisa evidencias/"
+
+.PHONY: help install test test-week lint clean 3d fixtures validate audit
