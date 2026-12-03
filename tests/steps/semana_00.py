@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from pytest_bdd import given, parsers, then, when
 
-from screenplay import (BuildImage, ContainerRunning, FileReadable, HttpStatus, Mutate, RunContainer, UserId,
-                        Wait)
+from screenplay import (BuildImage, ContainerRunning, FileReadable, HttpBody, HttpStatus, Mutate, RunContainer,
+                        UserId, Wait)
 
 
 @given("el fork del curso con los retos de la semana 00")
@@ -110,6 +110,19 @@ def app_responde(actor, caso, esperado):
     caso.comprobar(pregunta.command, f"http={esperado}", f"http={codigo}", cumple_http(codigo, esperado))
 
 
+def cumple_pagina_contiene(cuerpo: str, texto: str) -> bool:
+    """La aserción de las positivas 01 y 03: la app sirve su propia página, no la de otro proceso."""
+    return texto in cuerpo
+
+
+@then(parsers.parse('la página contiene "{texto}"'))
+def pagina_contiene(actor, caso, texto):
+    pregunta = HttpBody(f"http://localhost:{caso.puerto}")
+    cuerpo = actor.asks_for(pregunta)
+    caso.comprobar(pregunta.command, f"cuerpo con «{texto}»", f"cuerpo={cuerpo.strip()[:120]!r}",
+                   cumple_pagina_contiene(cuerpo, texto))
+
+
 @then("el usuario es root")
 def usuario_root(caso):
     uid = caso.respuesta
@@ -142,3 +155,16 @@ def cumple_archivo_ausente(salida: int) -> bool:
 def archivo_ausente(caso):
     salida = caso.respuesta
     caso.comprobar("", "exit distinto de 0 (no hay .env)", f"exit={salida}", cumple_archivo_ausente(salida))
+
+
+def cumple_archivo_presente(salida: int) -> bool:
+    """La aserción de la positiva (reto 04): el COPY explícito sí deja app.py en la imagen (exit 0)."""
+    return salida == 0
+
+
+@then(parsers.parse('el archivo "{ruta}" sí está dentro de la imagen'))
+def archivo_copiado(actor, caso, ruta):
+    pregunta = FileReadable(caso.imagen, ruta)
+    salida = actor.asks_for(pregunta)
+    caso.comprobar(pregunta.command, f"exit=0 ({ruta} está en la imagen)", f"exit={salida}",
+                   cumple_archivo_presente(salida))

@@ -10,9 +10,10 @@ from pathlib import Path
 import shutil
 
 from screenplay import (ApplyManifest, Actor, BuildImage, ContainerRunning, CreateNamespace, FileReadable,
-                        HttpStatus, PodPhase, PodRestartCount, RunContainer, TaskFailed, UseDocker, UseKubectl,
+                        HttpBody, HttpStatus, PodPhase, PodRestartCount, RunContainer, TaskFailed, UseDocker, UseKubectl,
                         UserId)
-from steps.semana_00 import cumple_archivo_ausente, cumple_contenedor_vivo, cumple_http, cumple_usuario_no_root
+from steps.semana_00 import (cumple_archivo_ausente, cumple_archivo_presente, cumple_contenedor_vivo, cumple_http,
+                              cumple_pagina_contiene, cumple_usuario_no_root)
 from steps.semana_01 import cumple_mediciones_estables, cumple_mediciones_running
 
 MUTATE_LINE_AT = Path(__file__).resolve().parents[2] / "bin" / "mutate_line_at.py"
@@ -64,7 +65,7 @@ def _oraculo_http(contexto: Path, etiqueta: str, host_port: int, container_port:
 
 
 def oraculo_00_01(contexto: Path, etiqueta: str) -> bool:
-    """Reto 01: build, correr 18101->80, esperar 3s, el contenedor sigue corriendo."""
+    """Reto 01: build, correr 18101->80, esperar 3s, sigue corriendo, HTTP 200 y sirve el index.html del reto."""
     actor = _actor_docker()
     docker = actor.ability_to(UseDocker)
     imagen, contenedor = f"{etiqueta}-img", f"{etiqueta}-run"
@@ -76,7 +77,10 @@ def oraculo_00_01(contexto: Path, etiqueta: str) -> bool:
         actor.attempts_to(RunContainer(contenedor, imagen, 18101, 80))
         time.sleep(3)
         corriendo = actor.asks_for(ContainerRunning(contenedor))
-        return cumple_contenedor_vivo(corriendo)
+        codigo = actor.asks_for(HttpStatus("http://localhost:18101"))
+        cuerpo = actor.asks_for(HttpBody("http://localhost:18101"))
+        return (cumple_contenedor_vivo(corriendo) and cumple_http(codigo, "200")
+                and cumple_pagina_contiene(cuerpo, "lograste mantener con vida el contenedor"))
     finally:
         docker.run("docker", "rm", "-f", contenedor)
         docker.run("docker", "rmi", "-f", imagen)
@@ -88,23 +92,28 @@ def oraculo_00_02(contexto: Path, etiqueta: str) -> bool:
 
 
 def oraculo_00_03(contexto: Path, etiqueta: str) -> bool:
-    """Reto 03: build, preguntar el uid, no debe ser root."""
+    """Reto 03: build, preguntar el uid (no root), correr 18103->8080, esperar 2s y la app lo confirma."""
     actor = _actor_docker()
     docker = actor.ability_to(UseDocker)
-    imagen = f"{etiqueta}-img"
+    imagen, contenedor = f"{etiqueta}-img", f"{etiqueta}-run"
     try:
         actor.attempts_to(BuildImage(imagen, contexto))
     except TaskFailed as exc:
         raise OraculoError(str(exc)) from exc
     try:
         uid = actor.asks_for(UserId(imagen))
-        return cumple_usuario_no_root(uid)
+        actor.attempts_to(RunContainer(contenedor, imagen, 18103, 8080))
+        time.sleep(2)
+        cuerpo = actor.asks_for(HttpBody("http://localhost:18103"))
+        return cumple_usuario_no_root(uid) and cumple_pagina_contiene(
+            cuerpo, "EXCELENTE: El contenedor corre con un usuario sin privilegios")
     finally:
+        docker.run("docker", "rm", "-f", contenedor)
         docker.run("docker", "rmi", "-f", imagen)
 
 
 def oraculo_00_04(contexto: Path, etiqueta: str) -> bool:
-    """Reto 04: build, intentar leer .env, no debe existir dentro de la imagen."""
+    """Reto 04: build, .env no debe existir dentro de la imagen y app.py sí."""
     actor = _actor_docker()
     docker = actor.ability_to(UseDocker)
     imagen = f"{etiqueta}-img"
@@ -114,7 +123,8 @@ def oraculo_00_04(contexto: Path, etiqueta: str) -> bool:
         raise OraculoError(str(exc)) from exc
     try:
         salida = actor.asks_for(FileReadable(imagen, ".env"))
-        return cumple_archivo_ausente(salida)
+        copiado = actor.asks_for(FileReadable(imagen, "app.py"))
+        return cumple_archivo_ausente(salida) and cumple_archivo_presente(copiado)
     finally:
         docker.run("docker", "rmi", "-f", imagen)
 
