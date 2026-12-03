@@ -79,11 +79,16 @@ def contenedor_apagado(actor, caso):
     caso.comprobar(pregunta.command, "Running=false", f"Running={corriendo}", corriendo == "false")
 
 
+def cumple_contenedor_vivo(corriendo: str) -> bool:
+    """La aserción de la positiva (reto 01): el contenedor debe seguir corriendo."""
+    return corriendo == "true"
+
+
 @then("el contenedor sigue corriendo")
 def contenedor_vivo(actor, caso):
     pregunta = ContainerRunning(caso.contenedor)
     corriendo = actor.asks_for(pregunta)
-    caso.comprobar(pregunta.command, "Running=true", f"Running={corriendo}", corriendo == "true")
+    caso.comprobar(pregunta.command, "Running=true", f"Running={corriendo}", cumple_contenedor_vivo(corriendo))
 
 
 @then("la app no responde por HTTP")
@@ -93,11 +98,16 @@ def app_no_responde(actor, caso):
     caso.comprobar(pregunta.command, "http=000 (sin respuesta)", f"http={codigo}", codigo == "000")
 
 
+def cumple_http(codigo: str, esperado: str) -> bool:
+    """La aserción de la positiva (retos 02 y 05): el código HTTP debe ser el esperado (200)."""
+    return codigo == esperado
+
+
 @then(parsers.parse("la app responde con el código HTTP {esperado}"))
 def app_responde(actor, caso, esperado):
     pregunta = HttpStatus(f"http://localhost:{caso.puerto}")
     codigo = actor.asks_for(pregunta)
-    caso.comprobar(pregunta.command, f"http={esperado}", f"http={codigo}", codigo == esperado)
+    caso.comprobar(pregunta.command, f"http={esperado}", f"http={codigo}", cumple_http(codigo, esperado))
 
 
 @then("el usuario es root")
@@ -106,10 +116,15 @@ def usuario_root(caso):
     caso.comprobar("", "uid=0 (root)", f"uid={uid}", uid == "0")
 
 
+def cumple_usuario_no_root(uid: str) -> bool:
+    """La aserción de la positiva (reto 03): el uid no puede ser vacío ni 0 (root)."""
+    return uid not in ("", "0")
+
+
 @then("el usuario no es root")
 def usuario_sin_privilegios(caso):
     uid = caso.respuesta
-    caso.comprobar("", "uid distinto de 0", f"uid={uid}", uid not in ("", "0"))
+    caso.comprobar("", "uid distinto de 0", f"uid={uid}", cumple_usuario_no_root(uid))
 
 
 @then("el archivo se puede leer")
@@ -118,7 +133,12 @@ def archivo_presente(caso):
     caso.comprobar("", "exit=0 (el .env está en la imagen)", f"exit={salida}", salida == 0)
 
 
+def cumple_archivo_ausente(salida: int) -> bool:
+    """La aserción de la positiva (reto 04): el .env no debe estar en la imagen (exit != 0)."""
+    return salida != 0
+
+
 @then("el archivo no existe dentro de la imagen")
 def archivo_ausente(caso):
     salida = caso.respuesta
-    caso.comprobar("", "exit distinto de 0 (no hay .env)", f"exit={salida}", salida != 0)
+    caso.comprobar("", "exit distinto de 0 (no hay .env)", f"exit={salida}", cumple_archivo_ausente(salida))

@@ -1,0 +1,62 @@
+name: Mutación
+
+# Piloto de mutación automática (semanas 00 y 01): genera mutantes de las soluciones entregadas
+# y los corre contra el oráculo de la @positiva de cada reto. Un mutante sobreviviente se
+# registra en evidencias/mutacion/ pero no hace fallar el job; rojo = un mutante no se pudo
+# evaluar (error) o la propia suite se rompió.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "mutacion*"
+  schedule:
+    - cron: "0 11 1 * *"
+
+jobs:
+  semana:
+    name: Mutación semana ${{ matrix.semana }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        semana: ["00", "01"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+
+      - name: Semana 00 (Docker) - montar las soluciones entregadas en el clon del curso
+        if: matrix.semana == '00'
+        run: |
+          mkdir -p fk/aportes-comunidad/soluciones-retos/criguex
+          cp -R fork-snapshot/semana-00 fk/aportes-comunidad/soluciones-retos/criguex/
+
+      - name: Kind (1 control-plane + 2 workers)
+        if: matrix.semana == '01'
+        uses: helm/kind-action@v1.15.2
+        with:
+          cluster_name: kubecafe
+          config: .github/kind-config.yaml
+
+      - uses: azure/setup-helm@v4
+        if: matrix.semana == '01'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Mutación semana ${{ matrix.semana }} (operadores -> oráculo de la positiva -> evidencias/)
+        run: |
+          FORK="$GITHUB_WORKSPACE/fk" VENV="$RUNNER_TEMP/kcqa-bdd" \
+            bash tests/run_mutacion.sh "semana-${{ matrix.semana }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-mutacion-semana-${{ matrix.semana }}
+          path: evidencias/mutacion/${{ matrix.semana }}
+          retention-days: 30

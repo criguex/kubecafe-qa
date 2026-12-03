@@ -117,20 +117,30 @@ def api_rechaza(caso_k8s):
     caso_k8s.comprobar("", "NO CUMPLE (exit != 0)", f"exit={rc}", rc != 0)
 
 
+def cumple_mediciones_estables(mediciones: list[tuple[str, str]]) -> bool:
+    """La aserción de la positiva (retos 01 y 02): Running y 0 reinicios en ambas mediciones."""
+    return all(f == "Running" and r in ("0", "") for f, r in mediciones)
+
+
 @then("las dos mediciones quedan Running con 0 reinicios")
 def dos_mediciones_estables(caso_k8s):
     assert len(caso_k8s.mediciones) == 2, f"se esperaban 2 mediciones, hay {len(caso_k8s.mediciones)}"
     obtenido = " ".join(f"({f}/{r})" for f, r in caso_k8s.mediciones)
-    cumple = all(f == "Running" and r in ("0", "") for f, r in caso_k8s.mediciones)
-    caso_k8s.comprobar("", "CUMPLE (Running, 0 reinicios, en ambas mediciones)", obtenido, cumple)
+    caso_k8s.comprobar("", "CUMPLE (Running, 0 reinicios, en ambas mediciones)", obtenido,
+                       cumple_mediciones_estables(caso_k8s.mediciones))
+
+
+def cumple_mediciones_running(mediciones: list[tuple[str, str]]) -> bool:
+    """La aserción de la positiva (retos 03 y 04): Running en ambas mediciones (sin exigir reinicios)."""
+    return all(f == "Running" for f, _ in mediciones)
 
 
 @then("las dos mediciones quedan Running")
 def dos_mediciones_running(caso_k8s):
     assert len(caso_k8s.mediciones) == 2, f"se esperaban 2 mediciones, hay {len(caso_k8s.mediciones)}"
     obtenido = " ".join(f"({f}/{r})" for f, r in caso_k8s.mediciones)
-    cumple = all(f == "Running" for f, _ in caso_k8s.mediciones)
-    caso_k8s.comprobar("", "CUMPLE (Running en ambas mediciones)", obtenido, cumple)
+    caso_k8s.comprobar("", "CUMPLE (Running en ambas mediciones)", obtenido,
+                       cumple_mediciones_running(caso_k8s.mediciones))
 
 
 @then("los 4 pasan ambos chequeos")
