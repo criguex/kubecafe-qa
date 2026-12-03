@@ -1,0 +1,2 @@
+Error from server (BadRequest): error when creating "/root/k8s/Fundamentos-Kubernetes/semana-02-deployments/2.reto-roto/03-deployment-estrategia-invalida.yaml": Deployment in version "v1" cannot be handled as a Deployment: strict decoding error: unknown field "spec.strategy.maxSurge", unknown field "spec.strategy.maxUnavailable"
+exit apply: 1

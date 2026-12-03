@@ -1,0 +1,9 @@
+fecha_corrida: 2026-12-02T22:32:07-05:00
+kubectl: Client Version: v1.37.3 Kustomize Version: v5.8.1 
+kubectl_server: Server Version: v1.34.0 
+uname: Linux War 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+kind_clusters: kubecafe kubecafe2 
+nodos: kubecafe-control-plane   Ready   control-plane   9h    v1.34.0;kubecafe-worker          Ready   <none>          9h    v1.34.0;kubecafe-worker2         Ready   <none>          9h    v1.34.0;
+fork: /root/k8s/Fundamentos-Kubernetes
+fork_branch: criguex/semana-06
+fork_commit: 74627c6e2c31a105bf035b14c3acf809850b891d

@@ -31,6 +31,8 @@ Un `curl` al Gateway devuelve `404` **tanto** si no hay ninguna ruta adjunta (cu
 
 La corrida automatizada del arnés de la semana 02 coincidió con un incidente de infraestructura (Cilium caído, namespaces en `Terminating`). Esa corrida dio fallos espurios: **no se publicó como veredicto**. En vez de reportar "falló", se esperó a recuperar el oráculo (el clúster sano) y se reverificaron los 4 retos en vivo, uno por uno, antes de dar un resultado. Ver [[semana-02]].
 
+El mismo cuidado aplica a nuestras propias pruebas: cuando por fin corrió completa la semana 02 (2 de diciembre en la noche), el mutante del reto 02 salió en FALLA aunque su log mostraba que el mutante había muerto (0/3 disponibles, `ErrImagePull`). La falla era del oráculo, no del sujeto: la lógica de ese caso estaba invertida en `qa/semana-02/run.sh`. Se corrigió, se repitió la corrida (17 PASA) y las dos corridas quedan como evidencia.
+
 ## Rendimiento del oráculo mismo: sin ReDoS
 
 Antes de confiar en los regex del validador como parte del problema (no como oráculo), se les sometió a una prueba de performance (`qa/validador/redos.cjs`): entradas adversarias crecientes hasta ~1MB, buscando backtracking catastrófico. No se encontró ReDoS explotable; el peor caso (`04-volumen-mountpath-roto`) llega a ~100ms solo con un archivo sintético de miles de nombres idénticos. Se documenta como nota de rendimiento, no como defecto.

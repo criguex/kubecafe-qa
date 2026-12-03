@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="kubecafe-qa · Laboratorio QA del workshop De Cero a Capitán en Kubernetes: 32 retos rotos, cada uno probado con caso negativo, positivo y mutante; 117 casos PASA; el validador del curso falló en 26 de 37 mutantes.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="kubecafe-qa · Laboratorio QA del workshop De Cero a Capitán en Kubernetes: 32 retos rotos, cada uno probado con caso negativo, positivo y mutante; 134 casos PASA; el validador del curso falló en 26 de 37 mutantes.">
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#55DFBD" stroke-opacity="0.06" stroke-width="1"/>
@@ -22,7 +22,7 @@
   <text x="1216" y="69" text-anchor="end" font-family="Menlo,Consolas,monospace" font-size="12" fill="#8FA6B0">generado desde evidencias/</text>
   <g font-family="Menlo,Consolas,monospace" font-size="13">
     <text x="692" y="106" fill="#55DFBD">$ <tspan fill="#F4F7F5">python3 scripts/reporte.py --check</tspan></text>
-    <text x="692" y="133" fill="#ABC0C8">retos=32 pasa=117 falla=0 corridas_bdd=2</text>
+    <text x="692" y="133" fill="#ABC0C8">retos=32 pasa=134 falla=0 corridas_bdd=2</text>
     <text x="692" y="160" fill="#55DFBD">sin cambios</text>
     <text x="692" y="198" fill="#ABC0C8">validador del curso, 37 mutantes:</text>
     <text x="692" y="225" fill="#FB8176">original  22 falsos positivos · 4 falsos negativos</text>

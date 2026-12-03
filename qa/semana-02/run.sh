@@ -305,7 +305,7 @@ reto02() {
   kubectl rollout status deployment/reto-02-imagen -n "$ns" --timeout=15s >> "$ed/mutante.log" 2>&1
   local rc_mut=$?
   kubectl get deploy,pods -n "$ns" -o wide >> "$ed/mutante.log" 2>&1
-  local cumple_mut="CUMPLE"; [[ $rc_mut -eq 0 ]] && cumple_mut="NO CUMPLE"
+  local cumple_mut="NO CUMPLE"; [[ $rc_mut -eq 0 ]] && cumple_mut="CUMPLE"
   estado="PASA"; [[ "$cumple_mut" != "NO CUMPLE" ]] && estado="FALLA"
   record "$reto" "mutante" "$reqid" "revertir image a nginx:version-fantasma-prod-999 en copia temporal; kubectl apply; kubectl rollout status --timeout=15s" \
     "NO CUMPLE (mutante debe quedar MUERTO/detectado: el rollout no completa)" "$cumple_mut (rollout_rc=$rc_mut)" "$estado" "evidencias/semana-02/$TS/$reto/mutante.log"

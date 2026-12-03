@@ -1,0 +1,11 @@
+deployment.apps/reto-04-estructura created
+Waiting for deployment "reto-04-estructura" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "reto-04-estructura" rollout to finish: 1 of 2 updated replicas are available...
+deployment "reto-04-estructura" successfully rolled out
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS       IMAGES         SELECTOR
+deployment.apps/reto-04-estructura   2/2     2            2           11s   servicio-pagos   nginx:alpine   app=pagos
+
+NAME                                      READY   STATUS    RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/reto-04-estructura-5cbd465855-m9nfg   1/1     Running   0          11s   10.244.1.136   kubecafe-worker    <none>           <none>
+pod/reto-04-estructura-5cbd465855-xtb6v   1/1     Running   0          11s   10.244.2.196   kubecafe-worker2   <none>           <none>
+rollout rc=0 ready=2

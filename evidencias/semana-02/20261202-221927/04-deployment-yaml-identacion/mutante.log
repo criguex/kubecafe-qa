@@ -1,0 +1,4 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-02/04-deployment-yaml-identacion/deploy.yaml: 'apiVersion: apps/v1' -> 'apiVersion: v1'
+error: resource mapping not found for name: "reto-04-estructura" namespace: "" from "/root/k8s/kubecafe-qa/mutantes-tmp/semana-02/04-deployment-yaml-identacion/deploy.yaml": no matches for kind "Deployment" in version "v1"
+ensure CRDs are installed first
+exit apply: 1

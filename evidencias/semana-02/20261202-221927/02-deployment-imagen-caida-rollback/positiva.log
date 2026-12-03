@@ -1,0 +1,13 @@
+deployment.apps/reto-02-imagen created
+Waiting for deployment "reto-02-imagen" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "reto-02-imagen" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "reto-02-imagen" rollout to finish: 2 of 3 updated replicas are available...
+deployment "reto-02-imagen" successfully rolled out
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/reto-02-imagen   3/3     3            3           6s    app          nginx:alpine   app=tienda-online
+
+NAME                                  READY   STATUS    RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/reto-02-imagen-7f468bf5dd-29jr6   1/1     Running   0          6s    10.244.1.252   kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-7f468bf5dd-6sdh6   1/1     Running   0          6s    10.244.1.57    kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-7f468bf5dd-lm2gb   1/1     Running   0          6s    10.244.2.221   kubecafe-worker2   <none>           <none>
+rollout rc=0 ready=3
