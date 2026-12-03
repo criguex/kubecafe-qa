@@ -285,3 +285,17 @@ Dos hallazgos nuevos de una sesión posterior. A diferencia de KCQA-EXT-001..011
 - **Severidad:** media (correctitud; alcanzable en CI porque `evaluateUserProgress` corre en cada PR). Gatillo estrecho (hace falta que los nombres difieran justo donde la referencia tiene un `.`), pero es un defecto real de la misma familia que los 26 del informe.
 - **Arreglo propuesto:** escapar el valor antes de interpolarlo —`const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')`— o comparar el nombre de forma literal (sin construir un `RegExp` a partir de datos del usuario).
 - **¿Lo cubre `fix-validadores`?** No. El informe de los 26 corrigió la *lógica estructural* (que la referencia apunte a un recurso existente), pero dejó la construcción del `RegExp` sin escapar, que es lo que abre este falso positivo residual.
+
+## Addendum 2026-12-03 — regresión del endurecimiento de los workflows
+
+### KCQA-EXT-017 — Desde el commit 8719f4c el bot ignora las bitácoras y los registros nuevos: exige etiquetas que no existen en el repo
+
+- **Archivos:** `.github/workflows/bitacora-formulario.yml` y `.github/workflows/registro-formulario.yml` (línea 18, el `if:` del job); formularios `.github/ISSUE_TEMPLATE/bitacora-semanal.yml` y `registro-asistente.yml`.
+- **Qué cambió:** hasta `bf870ee` la condición de la bitácora era `contains(labels, 'bitacora-semanal') || startsWith(title, '📔 Bitácora')`. En `8719f4c` (2026-12-02 23:24 UTC, endurecimiento de seguridad) quedó solo la etiqueta. El registro exige `registro-asistente`.
+- **Por qué falla:** ninguna de las dos etiquetas existe en el repo (11 activas, 0 archivadas). GitHub solo agrega las etiquetas de un formulario si ya existen ([documentación de issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms#top-level-syntax)), así que el issue llega sin etiqueta y el job queda `skipped`.
+- **Reproducción:** la bitácora de la semana 00 enviada con el formulario oficial (issue #187, 2026-12-03 02:49 UTC) quedó sin etiquetas, y la corrida 47022781564 del workflow de bitácora terminó en `skipped`: sin comentario, sin XP y sin cerrar. Esperado: lo que pasó con la #175, comentada y cerrada por `github-actions[bot]` cuando la condición por título todavía existía.
+- **Evidencia:** [`evidencias/validador/etiquetas-faltantes/`](../../evidencias/validador/etiquetas-faltantes/): la #187 sin etiquetas, la corrida en `Skipped` y la lista de etiquetas del repo.
+- **Alcance:** toda bitácora y todo registro nuevos, de cualquier estudiante, desde `8719f4c`. El caso del registro se deduce del código (mismo patrón); no se probó enviando un registro. Las plantillas piden además otras cinco etiquetas inexistentes (`ayuda-comunidad`, `triage`, `documentacion`, `mejora`, `comunidad`) que no bloquean nada, solo dejan los issues sin clasificar.
+- **Severidad:** alta para la gamificación (bloquea XP y portafolios de todo el curso); el arreglo es inmediato.
+- **Arreglo propuesto:** crear las etiquetas `bitacora-semanal` y `registro-asistente`. Los issues que ya llegaron sin etiqueta se procesan al agregársela (el workflow escucha `labeled`). No volver a la condición por título, que es la que se quitó por seguridad.
+- **Reportado:** pendiente de publicar.
