@@ -1,0 +1,48 @@
+Corrida: ext-kind-20261202-234231
+Máquina: war (WSL Ubuntu-24.04), cluster Kind aislado: kind-kubecafe (kubeconfig ~/k8s/kc-ext.yaml)
+
+kubectl cliente: Client Version: v1.37.3  Kustomize Version: v5.8.1
+kubectl servidor (kind-kubecafe): Server Version: v1.34.0
+  (Warning: version difference between client (1.37) and server (1.34) exceeds the supported minor version skew of +/-1 — venía así antes de esta corrida, no se tocó)
+helm: version.BuildInfo{Version:"v3.19.0", GitCommit:"3d8990f0836691f0229297773f3524598f46bda6", GitTreeState:"clean", GoVersion:"go1.24.7"}
+kind: kind v0.30.0 go1.24.6 linux/amd64
+docker (server): 29.1.3
+
+Nodos (kind-kubecafe, 3 nodos, Cilium, Gateway API):
+  kubecafe-control-plane   Ready   control-plane   v1.34.0   Debian GNU/Linux 12 (bookworm)   containerd://2.1.3
+  kubecafe-worker          Ready   <none>          v1.34.0   Debian GNU/Linux 12 (bookworm)   containerd://2.1.3
+  kubecafe-worker2         Ready   <none>          v1.34.0   Debian GNU/Linux 12 (bookworm)   containerd://2.1.3
+
+Clon del curso: ~/k8s/Fundamentos-Kubernetes
+  branch: criguex/semana-06
+  commit: 74627c6e2c31a105bf035b14c3acf809850b891d (2026-12-02 15:15:05 +0000) "chore(asistentes): registrado tripulante @criguex desde formulario [skip ci]"
+  remotos: origin=criguex/Fundamentos-Kubernetes.git, upstream=edwinbermudez91/Fundamentos-Kubernetes.git
+  scripts/generar-asistentes.js en este commit: idéntico al que analizó hallazgos-adicionales.md (ver ese documento, sección Método).
+  baseline usado para los charts de semana-06: ~/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-06/<reto>/ (chart ya corregido por Cristian, el mismo que usó la evidencia previa de evidencias/semana-06/20261202-160852/); cada mutante se materializó sobrescribiendo SOLO el/los archivo(s) exactos que define qa/validador/mutantes-extra.cjs para ese id, dejando el resto del chart (Chart.yaml, values.yaml, templates restantes) tal cual el chart corregido, para que helm pudiera cargarlo/renderizarlo/instalarlo de verdad.
+
+Copia QA: ~/k8s/kubecafe-qa (sin cambios, no se commiteó ni se hizo push desde war)
+
+Incidente de infraestructura durante esta corrida (no es un hallazgo KCQA-EXT-00x; detalle completo en
+00-diagnostico-cilium.log): el host WSL se reinició ~20 minutos antes del inicio de esta corrida
+(uptime "up 20 min" al diagnosticar). Docker reasignó la IP del contenedor kubecafe-control-plane de
+172.20.0.3 a 172.20.0.4. El release Helm "cilium" (kube-system, instalado 2026-12-02 13:18:23 -05 con
+cilium-1.20.5) quedó con `k8sServiceHost: 172.20.0.3` fijo (necesario en Cilium+kind para el bootstrap
+de kube-proxy-replacement), ahora apuntando a una IP vieja. Resultado: cilium-agent (los 3 nodos) y
+cilium-operator (ambas réplicas) en CrashLoopBackOff/Unknown durante TODA esta corrida — sin CNI
+funcional (pods nuevos no obtienen red) ni controlador de Gateway API. Esto afectó la verificación en
+vivo de KCQA-EXT-003, KCQA-EXT-010, KCQA-EXT-011 y la parte de Endpoints/curl de KCQA-EXT-009 (ver sus
+veredictos). Los 8 casos restantes (001, 002, 004-008, y el objeto-Service de 009) se decidieron a
+nivel de apiserver/helm-lint/template/package, que no dependen de Cilium y estuvieron sanos en todo
+momento (el Service "kubernetes" en default mostró el endpoint correcto durante toda la corrida).
+No se aplicó ningún arreglo al release de Cilium: el único intento (helm upgrade --reuse-values con
+el k8sServiceHost correcto, acotado a kind-kubecafe) fue bloqueado por el clasificador de modo
+automático de Claude Code como acción destructiva sobre infraestructura compartida; no se insistió.
+
+Namespaces kcqa-ext-* creados en esta corrida: 001, 002, 003, 004, 005, 006, 007, 008, 009,
+009-control, 010, 011, 011-control. Todos recibieron `kubectl delete ns --wait=false` al terminar su
+caso; por el incidente de Cilium de arriba, los finalizers de varios quedaron pendientes y los
+namespaces siguen en estado Terminating al cierre de esta corrida (se liberarán solos cuando Cilium
+quede sano; es el mismo comportamiento ya documentado en docs/validador/informe.md, sección "Nota de
+infraestructura"). No se dejó ningún Helm release vivo (`helm list -A` no muestra ninguno kcqa-ext-*
+al cierre) ni ningún contenedor docker con prefijo kcqa- (no se usó docker directamente en esta
+corrida, solo kubectl/helm contra kind-kubecafe).

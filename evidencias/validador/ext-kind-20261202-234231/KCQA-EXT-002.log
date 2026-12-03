@@ -1,0 +1,49 @@
++ cat
++ echo '--- archivo exacto del mutante KCQA-EXT-002 (idéntico a mutantes-extra.cjs) ---'
+--- archivo exacto del mutante KCQA-EXT-002 (idéntico a mutantes-extra.cjs) ---
++ cat /root/k8s/kcqa-ext/runA/002/03-deployment-estrategia-invalida.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reto-03-estrategia
+  labels:
+    reto: "3"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdates
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: catalogo
+  template:
+    metadata:
+      labels:
+        app: catalogo
+    spec:
+      containers:
+        - name: catalogo-svc
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
++ k create ns kcqa-ext-002
++ kubectl --context kind-kubecafe create ns kcqa-ext-002
+namespace/kcqa-ext-002 created
++ k -n kcqa-ext-002 apply --dry-run=server -f /root/k8s/kcqa-ext/runA/002/03-deployment-estrategia-invalida.yaml
++ kubectl --context kind-kubecafe -n kcqa-ext-002 apply --dry-run=server -f /root/k8s/kcqa-ext/runA/002/03-deployment-estrategia-invalida.yaml
+The Deployment "reto-03-estrategia" is invalid: spec.strategy: Unsupported value: {"Type":"RollingUpdates","RollingUpdate":{"MaxUnavailable":0,"MaxSurge":1}}: supported values: "Recreate", "RollingUpdate"
++ echo 'dry-run-server exit=1'
+dry-run-server exit=1
++ k -n kcqa-ext-002 apply -f /root/k8s/kcqa-ext/runA/002/03-deployment-estrategia-invalida.yaml
++ kubectl --context kind-kubecafe -n kcqa-ext-002 apply -f /root/k8s/kcqa-ext/runA/002/03-deployment-estrategia-invalida.yaml
+The Deployment "reto-03-estrategia" is invalid: spec.strategy: Unsupported value: {"Type":"RollingUpdates","RollingUpdate":{"MaxUnavailable":0,"MaxSurge":1}}: supported values: "Recreate", "RollingUpdate"
++ echo 'apply-real exit=1'
+apply-real exit=1
++ k -n kcqa-ext-002 get deploy,pod
++ kubectl --context kind-kubecafe -n kcqa-ext-002 get deploy,pod
+No resources found in kcqa-ext-002 namespace.
++ k delete ns kcqa-ext-002 --wait=false
++ kubectl --context kind-kubecafe delete ns kcqa-ext-002 --wait=false
+namespace "kcqa-ext-002" deleted

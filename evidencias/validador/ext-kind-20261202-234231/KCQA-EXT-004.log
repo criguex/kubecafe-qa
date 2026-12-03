@@ -1,0 +1,45 @@
++ cat
++ echo '--- archivo exacto del mutante KCQA-EXT-004 (idéntico a mutantes-extra.cjs) ---'
+--- archivo exacto del mutante KCQA-EXT-004 (idéntico a mutantes-extra.cjs) ---
++ cat /root/k8s/kcqa-ext/runA/004/04-volumen-mountpath-roto.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-volumen-reto-04
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "ls -la /datos && sleep 3600"]
+      volumeMounts:
+        - name: datos-kubecafe
+          mountPath: /datos
+        - name: logs-decoy
+          mountPath: /logs
+  volumes:
+    - name: logs-decoy
+      emptyDir: {}
+    - name: volumen-bodega
+      emptyDir: {}
++ k create ns kcqa-ext-004
++ kubectl --context kind-kubecafe create ns kcqa-ext-004
+namespace/kcqa-ext-004 created
++ k -n kcqa-ext-004 apply --dry-run=server -f /root/k8s/kcqa-ext/runA/004/04-volumen-mountpath-roto.yaml
++ kubectl --context kind-kubecafe -n kcqa-ext-004 apply --dry-run=server -f /root/k8s/kcqa-ext/runA/004/04-volumen-mountpath-roto.yaml
+The Pod "pod-volumen-reto-04" is invalid: spec.containers[0].volumeMounts[0].name: Not found: "datos-kubecafe"
++ echo 'dry-run-server exit=1'
+dry-run-server exit=1
++ k -n kcqa-ext-004 apply -f /root/k8s/kcqa-ext/runA/004/04-volumen-mountpath-roto.yaml
++ kubectl --context kind-kubecafe -n kcqa-ext-004 apply -f /root/k8s/kcqa-ext/runA/004/04-volumen-mountpath-roto.yaml
+The Pod "pod-volumen-reto-04" is invalid: spec.containers[0].volumeMounts[0].name: Not found: "datos-kubecafe"
++ echo 'apply-real exit=1'
+apply-real exit=1
++ k -n kcqa-ext-004 get pod -o wide
++ kubectl --context kind-kubecafe -n kcqa-ext-004 get pod -o wide
+No resources found in kcqa-ext-004 namespace.
++ k -n kcqa-ext-004 describe pod pod-volumen-reto-04
++ kubectl --context kind-kubecafe -n kcqa-ext-004 describe pod pod-volumen-reto-04
+Error from server (NotFound): pods "pod-volumen-reto-04" not found
++ k delete ns kcqa-ext-004 --wait=false
++ kubectl --context kind-kubecafe delete ns kcqa-ext-004 --wait=false
+namespace "kcqa-ext-004" deleted
