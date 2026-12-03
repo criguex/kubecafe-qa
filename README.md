@@ -154,7 +154,7 @@ Las fuentes de cada dato están en los `datos.js` de cada figura; lo ilustrativo
 ## Límites honestos
 
 - **Semana 02 no tiene corrida completa del arnés.** Coincidió con un incidente del clúster (Cilium caído por carga concurrente) y esa corrida no se publica como veredicto. Los cuatro retos se reverificaron en vivo uno por uno ([nota](docs/semana-02/NOTA.md)).
-- **Las pruebas en clúster no corren en el CI.** Corren en un Kind de un solo host (`setup-lab.sh` del curso), siempre en secuencia: correrlas en paralelo tumba el CNI. El CI verifica la evidencia, el reporte y que pytest recoja los escenarios.
+- **Las semanas 01 a 06 no corren en el CI.** Necesitan un Kind de un solo host (`setup-lab.sh` del curso) y corren siempre en secuencia: en paralelo tumban el CNI. La semana 00 sí corre en GitHub Actions: el workflow [QA](.github/workflows/qa.yml) ejecuta el arnés y los 15 escenarios de pytest-bdd contra el repo del curso en cada push y cada lunes, y guarda la evidencia como artefacto. El workflow [verificar](.github/workflows/verificar.yml) revisa que el reporte coincida con la evidencia.
 - **Los 11 hallazgos adicionales por análisis estático** no pasaron por el oráculo en clúster; el documento lo dice en cada uno.
 - **Una versión anterior de este README** (2 de diciembre) tenía cifras escritas a mano que no coincidían con la evidencia y animaciones que no salían de corridas reales. Se retiraron; desde entonces las cifras las genera el script y el CI las revisa.
 

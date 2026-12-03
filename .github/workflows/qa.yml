@@ -30,6 +30,11 @@ jobs:
           cp -R fork-snapshot/semana-00 fk/aportes-comunidad/soluciones-retos/criguex/
       - name: Arnés semana 00 (negativa, positiva y mutante por reto)
         run: FORK="$GITHUB_WORKSPACE/fk" bash qa/semana-00/run.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pytest-bdd semana 00 (15 escenarios Gherkin sobre Screenplay)
+        run: FORK="$GITHUB_WORKSPACE/fk" VENV="$RUNNER_TEMP/kcqa-bdd" bash tests/run_semana_00.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
