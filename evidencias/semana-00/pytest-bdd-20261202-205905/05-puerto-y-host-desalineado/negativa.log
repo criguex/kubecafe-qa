@@ -1,0 +1,48 @@
+# Reto 05 negativa: escucha solo por dentro y no contesta
+# REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el tráfico reenviado por docker run -p (curl al host debe responder 200)
+
+$ docker build -t kcqa-bdd-05-orig ~/k8s/Fundamentos-Kubernetes/semana-00-fundamentos-docker/2.reto-roto/05-puerto-y-host-desalineado
+Sending build context to Docker daemon  8.192kB
+
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> ef0468b66c6a
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> f4e9fd70affe
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> 9a08b220adad
+Step 5/7 : USER appuser
+ ---> Running in 644a7f7d04a5
+ ---> Removed intermediate container 644a7f7d04a5
+ ---> 3d9c4a840d88
+Step 6/7 : EXPOSE 8080
+ ---> Running in 363b00ce25f4
+ ---> Removed intermediate container 363b00ce25f4
+ ---> 038e05501982
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in 30a4d2a46dab
+ ---> Removed intermediate container 30a4d2a46dab
+ ---> c78fd3f9465e
+Successfully built c78fd3f9465e
+Successfully tagged kcqa-bdd-05-orig:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 3.45 s]
+$ docker rm -f kcqa-bdd-05-negativa-run
+Error response from daemon: No such container: kcqa-bdd-05-negativa-run
+[exit 0 · 0.41 s]
+$ docker run -d -p 18105:8080 --name kcqa-bdd-05-negativa-run kcqa-bdd-05-orig
+c851608d0820f47496d780f707c4a6bbab43dcab2de8f88840325b32ea875868
+[exit 0 · 0.78 s]
+$ sleep 2
+$ curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:18105
+000curl: (56) Recv failure: Connection reset by peer
+[exit 56 · 0.03 s]
+$ docker rm -f kcqa-bdd-05-negativa-run
+kcqa-bdd-05-negativa-run
+[exit 0 · 0.83 s]

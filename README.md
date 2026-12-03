@@ -1,692 +1,202 @@
-# KubeCafé QA — Kubernetes Testing as a Navigable 3D World
+[Read in English](README.en.md)
 
-**Automatiza la verificación de retos Kubernetes no como checklist, sino como máquinas que puedes entrar, explorar y reparar. Negativa, Positiva, Mutante: 100% trazable, 100% verificable.**
+![kubecafe-qa: los retos rotos del workshop De Cero a Capitán en Kubernetes, cada uno probado con un caso negativo, uno positivo y uno mutante, con un oráculo que mide en vez de leer](docs/assets/banner.svg)
 
-## Visión
+## Explicado para un niño de 8 años
 
-KubeCafé QA transforma la validación manual del curso "De Cero a Capitán en Kubernetes" en una suite profesional de tests reproducibles. Cada reto pasa por un ciclo TDD riguroso: se reproduce el fallo (negativa), se valida la solución (positiva) y se reintroduce el defecto para verificar que la prueba lo detecta (mutante). El resultado: confianza de que el test no es ciego. 
+El curso es una cafetería gigante. Cada semana entrega máquinas de café dañadas para que uno las arregle, y un robot revisa las tareas y reparte puntos. Yo arreglé las máquinas, pero además probé cada una tres veces: que la dañada de verdad no sirve, que la arreglada sí sirve, y que si la vuelvo a dañar a propósito, la prueba se da cuenta. En el camino descubrí que el robot no prendía las máquinas: solo leía las instrucciones. Por eso a veces aprobaba máquinas que seguían dañadas.
 
-**Por qué existe:** Los validadores automáticos del curso original tienen 26 defectos (22 falsos positivos, 4 falsos negativos). Las pruebas manuales son 70% duplicadas y sin especificación clara. KubeCafé QA cierra esa brecha con evidencia verificable: logs con timestamp, matrices de trazabilidad, oráculos funcionales (preguntan al clúster, no parsean YAML).
+![Historia animada: el robot del curso aprueba una máquina de café dañada porque leyó una palabra en las instrucciones; al prenderla, curl devuelve 000000; de 37 trampas el robot falla 26 y con el arreglo acierta las 37](docs/assets/explained.gif)
 
----
+[Versión MP4](docs/assets/explained.mp4) · fuente: [`docs/scenes/explained.html`](docs/scenes/explained.html)
 
-## Quién es y para qué
+**Un ejemplo real de este repo**
 
-| Rol | Problema | Solución con KubeCafé QA |
-|-----|----------|--------------------------|
-| **Estudiante Kubernetes** | Retos manuales, sin verificación automática que sea confiable | Suite automática 100% trazable. Corre 119 casos PASA en 10 minutos. Aprende viendo GIFs 3D navegables. |
-| **QA Engineer** | Testing infrastructure complicado, Bash scripts duplicados al 70% | Framework reutilizable (Pytest-BDD + Screenplay). Adapta 1 reto a tu caso en 30 minutos. Oráculos son funciones puras. |
-| **Educador** | No tienes demo interactiva, explicación a nivel principiante | UI 3D + 10 GIFs + documentación ES/EN. Accesible para 12+ años y para engineers simultáneamente. |
-| **Recruiter / Auditor** | "¿Realmente verifica?" Sin evidencia de qué se probó ni por qué | Dashboard interactivo, 119 casos con timestamps. Abre evidencias/semana-00/20241202-143022/resultados.json — datos, no confianza. |
+- **Imagina** el reto 02 de Docker: la app necesita una clave, `APP_SECRET_TOKEN`, y el `Dockerfile` del curso no la trae. Sin ella la app no arranca.
+- **Qué pasa:** copié los cinco retos sin arreglar nada, como indica el curso, y el validador del bot dio por resueltos el 02 y el 05 ([caso V01](evidencias/validador/mutantes-bot-original.json)). El README del reto ya traía la palabra que el validador buscaba.
+- **Qué hace el proyecto:** levanta el contenedor y le pide la página con `curl`. Con el original responde `000000` (nada), con el arreglo `200`, y con el defecto reintroducido otra vez `000000` ([corrida 20261202-105738](evidencias/semana-00/20261202-105738/02-variable-entorno-faltante/asserts.txt)).
+- **Qué ganamos:** de 37 trampas armadas para el validador, se equivocó en 26: aprobó 22 cosas rotas y rechazó 4 arreglos válidos. Con el arreglo que propuse acierta las 37, y el curso lo aceptó ([PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182)).
 
----
+**Palabras difíciles**
 
-## Demostraciones: Kubernetes en Acción
+| Palabra | Qué significa |
+| --- | --- |
+| Contenedor | Un programa empacado con todo lo que necesita, que corre igual en cualquier computador |
+| Kubernetes | El gerente de muchos contenedores: los reparte, los vigila y los reemplaza si se caen |
+| Reto roto | Un archivo que el curso entrega dañado a propósito para que uno lo arregle |
+| Prueba negativa | Probar el archivo dañado: tiene que fallar, o la prueba no ve el problema |
+| Prueba mutante | Volver a dañar el arreglo a propósito: la prueba tiene que notarlo |
+| Oráculo | Lo que decide si algo está bien mirando lo que pasa de verdad, no lo que dice el papel |
+| Validador | El robot del curso que revisa las tareas y da puntos (XP) |
 
-Ver es creer. KubeCafé QA deja 10 GIFs y 3 dashboards interactivos.
-
-### GIFs del Ciclo de Pruebas
-
-Cada reto pasa por 3 fases. Los GIFs muestran:
-
-**Fase 1: Negativa (El defecto se reproduce)**  
-![Roto: Dockerfile sin EXPOSE](docs/gifs/01-dockerfile-roto-falla.gif)  
-*"Espera fallar. Falla. ✓ Esperado."*
-
-**Fase 2: Positiva (La solución funciona)**  
-![Dockerfile arreglado, contenedor corre](docs/gifs/02-dockerfile-arreglado-pasa.gif)  
-*"Espera pasar. Pasa. ✓ Esperado."*
-
-**Fase 3: Mutante (Verificamos que el test ve)**  
-![Volvemos a romper, test lo detecta](docs/gifs/03-mutante-falla-detectada.gif)  
-*"Reintroducimos defecto. Test falla. ✓ Test no es ciego."*
-
-Ruta completa: [docs/gifs/00-README.md](docs/gifs/00-README.md) (10 GIFs más con explanación por reto).
-
-### Dashboards Interactivos
-
-**Haz clic para explorar los datos en vivo:**
-
-- **[Dashboard Avanzado](docs/METRICAS-DASHBOARD-AVANZADO.html)** — 9 paneles. Histórico de semanas, casos PASA/FALLA, hallazgos por categoría. Hovea cada punto para ver timestamp exacto.
-
-- **[Dashboard por Semana](docs/DASHBOARD-POR-SEMANA.html)** — Desglose reto-a-reto. Verifica qué pasó el 2-dic-2024 en Semana 02 (Deployments).
-
-- **[UI 3D Navegable: De Docker a Kubernetes](docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html)** — Recorrido completo del contenedor al clúster. 24 máquinas animadas. Cada etapa muestra dónde QA verifica. Abre en Chrome, usa mouse/touch para rotar.
-
-- **[UI 3D Navegable: Diagnóstico de Kubernetes](docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html)** — 7 estaciones de troubleshooting. ImagePullBackOff, CrashLoopBackOff, Pending, etc. Cada una: diagnóstico exacto + comando para reparar.
+Más palabras, con el reto donde aparece cada una: [glosario](docs/glosario.md).
 
 ---
 
-## Arquitectura y Estrategia
+**Laboratorio de QA sobre el workshop [De Cero a Capitán en Kubernetes](https://github.com/edwinbermudez91/Fundamentos-Kubernetes) de Cloud Native Medellín.** Los 32 retos rotos del curso, resueltos y probados con un caso negativo, uno positivo y uno mutante contra un oráculo que mide el contenedor o el clúster. Cada número de este README sale de `evidencias/` y el CI revisa que siga coincidiendo.
 
-### ¿Por qué Pytest-BDD + Screenplay?
+## Qué es
 
-```
-┌─────────────────────────────────────────────┐
-│  PROBLEMA: Testing K8s es tedioso           │
-├─────────────────────────────────────────────┤
-│  × Bash scripts duplicados (70% del código) │
-│  × Sin especificación clara (Gherkin)       │
-│  × Difícil de mantener y extender           │
-│  × No verifica que test no es ciego         │
-│  × Regexes parsean YAML en lugar de         │
-│    preguntar al clúster                     │
-└─────────────────────────────────────────────┘
-              ↓
-┌─────────────────────────────────────────────┐
-│  SOLUCIÓN: Pytest-BDD + Screenplay Pattern  │
-├─────────────────────────────────────────────┤
-│  ✓ Gherkin (especificación legible)         │
-│  ✓ Reutilizable (Abilities → K8s real)      │
-│  ✓ TDD riguroso (Red-Green-Refactor)        │
-│  ✓ Mutantes (test nunca es ciego)           │
-│  ✓ Oráculo funcional (consulta clúster)     │
-│  ✓ 100% trazable (matriz de requisitos)     │
-└─────────────────────────────────────────────┘
-              ↓
-┌──────────────────────────────────────────┐
-│   RESULTADO: 119 casos verificados       │
-│   7 semanas × 29 retos × 3 casos c/u     │
-│   100% reproducible (timestamp exacto)   │
-│   26 bugs encontrados en validador       │
-└──────────────────────────────────────────┘
+Soy Cristian Guerra, ingeniero de QA en Medellín. Tomé el workshop como un sistema bajo prueba: los retos, mis soluciones y también el validador que reparte los puntos. Las soluciones se entregaron en siete PR al repo del curso, uno por semana. Este repo guarda cómo se probó cada una y la evidencia.
+
+## Por qué así
+
+- **El validador del curso busca texto.** Revisa cada reto con expresiones regulares sobre los archivos. Un archivo puede tener la palabra correcta y seguir roto. Por eso el veredicto aquí no sale de leer el archivo sino de correrlo: `docker inspect`, `id -u`, `curl`, `kubectl get`, `helm lint`.
+- **Una prueba que solo pasa no demuestra nada.** El caso negativo demuestra que la prueba ve el defecto en el original. El mutante demuestra que lo sigue viendo cuando el defecto vuelve a aparecer dentro del arreglo. Si el mutante pasa, la prueba está ciega y no se publica.
+- **"Pasa" sin comando ni log es una opinión.** Cada caso guarda el comando exacto, lo esperado, lo obtenido y su log en `evidencias/semana-XX/<fecha>/`.
+- **Los números escritos a mano se desvían.** La tabla de avance, el banner y el [reporte](docs/reporte/index.html) los genera `scripts/reporte.py` desde la evidencia, y el CI falla si alguno deja de coincidir.
+
+```mermaid
+flowchart LR
+  A["Retos rotos del curso<br/>(fork de Fundamentos-Kubernetes)"] --> B["Arnés por semana<br/>qa/semana-XX/run.sh"]
+  A --> C["pytest-bdd + Screenplay<br/>tests/ (semana 00)"]
+  V["Validador del bot<br/>generar-asistentes.js"] --> M["37 mutantes<br/>qa/validador/"]
+  B --> O{"Oráculo<br/>docker · curl · kubectl · helm"}
+  C --> O
+  M --> O
+  O --> E["evidencias/<br/>logs + resultados.json"]
+  E --> R["scripts/reporte.py"]
+  R --> H["docs/reporte/index.html"]
+  R --> T["tabla de avance y banner"]
+  R --> CI["CI: --check"]
 ```
 
-### Ciclo de vida de un reto (Iterativo)
+## Cómo funciona
 
-```
-SEMANA 00 (Docker) — RETO 01: Dockerfile Roto
-├─ Día 1: Roto → Falla ✓ (negativa verificada)
-│         "EXPOSE sin puerto, contenedor inicia OK"
-│         Test assertion: status.phase != Running → Pasa
-│
-├─ Día 2: Arreglado → Pasa ✓ (positiva verificada)
-│         "EXPOSE 5000, contenedor corriendo"
-│         Test assertion: status.phase == Running → Pasa
-│
-├─ Día 3: Vuelvo a romper → Falla ✓ (mutante verificado)
-│         "Revertir a versión rota"
-│         Test assertion: Detecta defecto → Pasa
-│         ✓ TEST NO ES CIEGO
-│
-├─ Día 4: Documentar aprendizaje
-│         "PID 1 no puede ir a background en Dockerfile"
-│         "kubectl logs es la verdad, no YAML"
-│
-└─ Resultado: Bitácora profesional + Test confiable
-   Archivo: docs/semana-00/hallazgos.md
-   Timestamp: 2024-12-02T14:30:22Z
-   Status: 3/3 PASS
-```
+![Animación: un reto roto pasa por los casos negativo, positivo y mutante; el oráculo mide; la evidencia queda en resultados.json y el reporte se verifica en CI. La terminal muestra líneas reales de la corrida 20261202-105738](docs/assets/how-it-works.gif)
 
-### Estrategia de Accesibilidad (Niños 12+)
+La terminal muestra líneas reales de la corrida [`20261202-105738`](evidencias/semana-00/20261202-105738/resultados.json), recortadas a reto, caso y resultado ([MP4](docs/assets/how-it-works.mp4) · fuente: [`docs/scenes/how-it-works.html`](docs/scenes/how-it-works.html)).
 
-```
-VERSIÓN 1: Código técnico puro
-   ↓ Feedback: "No entienden qué es un Pod"
-   
-VERSIÓN 2: + Documentación técnica
-   ↓ Feedback (niño 12 años): "Muchas palabras raras"
-   
-VERSIÓN 3: + Capítulo 0 + Glosario + Analogías
-   ├─ Pod → Máquina de café
-   ├─ Service → Mostrador
-   ├─ Deployment → Fábrica que auto-se-repara
-   └─ Resultado: "Ahora entiendo todo en 20 minutos"
-   
-ACTUAL: Accesible principiante + profesional simultáneamente
-   • Glosario en docs/aprende/GLOSARIO.md
-   • Capítulo 0 en docs/aprende/CAPITULO-0-KUBERNETES-101-ES.md
-   • Bitácoras sin jargón: docs/semana-00/hallazgos.md
-```
+Dos retos de la semana 00, con los valores medidos:
 
-### Flujo de Testeo: 3 Casos por Reto
+| Caso | Qué se corre | Reto 03, contenedor como `root` (`id -u`) | Reto 05, puerto y host (`curl`) |
+|---|---|---|---|
+| Negativa | El archivo original del curso | `0`: no cumple, como se espera | `000000`: no cumple |
+| Positiva | Mi arreglo | `10001`: cumple | `200`: cumple |
+| Mutante | Mi arreglo con el defecto reintroducido | `0`: la prueba lo detecta | `000000` con `HOST=127.0.0.1`: lo detecta |
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  RETO 05: Puerto Localhost (Service incorrecto)        │
-├─────────────────────────────────────────────────────────┤
-│                                                         │
-│  CASO 1: NEGATIVA (Esperamos fallar)                   │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │ Dockerfile: app.listen('127.0.0.1:5000')        │   │
-│  │ Docker map:  -p 8080:5000                       │   │
-│  │ curl localhost:8080  → ✗ Connection refused    │   │
-│  │ Test assertion: status.phase != Running → Pasa  │   │
-│  │ RESULTADO: ✓ PASS (Falla esperada detectada)   │   │
-│  └─────────────────────────────────────────────────┘   │
-│                                                         │
-│  CASO 2: POSITIVA (Esperamos pasar)                    │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │ Dockerfile: app.listen('0.0.0.0:5000')          │   │
-│  │ Docker map:  -p 8080:5000                       │   │
-│  │ curl localhost:8080  → ✓ 200 OK                │   │
-│  │ Test assertion: status.phase == Running → Pasa  │   │
-│  │ RESULTADO: ✓ PASS (Pasa esperado detectado)    │   │
-│  └─────────────────────────────────────────────────┘   │
-│                                                         │
-│  CASO 3: MUTANTE (Verificamos que test no es ciego)   │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │ Revertir a '127.0.0.1' (volver a fallar)        │   │
-│  │ curl localhost:8080  → ✗ Connection refused    │   │
-│  │ Test assertion: status.phase != Running → Pasa  │   │
-│  │ RESULTADO: ✓ PASS (Defecto reintroducido        │   │
-│  │            y detectado. TEST CONFIABLE)        │   │
-│  └─────────────────────────────────────────────────┘   │
-│                                                         │
-│  ✓✓✓ 3/3 PASS → Test verificado profesionalmente     │
-└─────────────────────────────────────────────────────────┘
-```
+Fuente: [`asserts.txt` del reto 03](evidencias/semana-00/20261202-105738/03-contenedor-como-root/asserts.txt) y [del reto 05](evidencias/semana-00/20261202-105738/05-puerto-y-host-desalineado/asserts.txt). En Kubernetes el oráculo cambia pero la regla es la misma: con el selector roto del reto 03-01 el Service se queda sin Endpoints, el chart del reto 06-01 no pasa `helm lint` con `apiVersion: v1`, y así con cada reto.
 
-### Oráculo Funcional: Pregunta al Clúster, No Parsees
+## Medido en este repo
 
-```python
-# INCORRECTO: Parsear YAML (frágil, engañoso)
-def check_pod_bad():
-    yaml_text = open('pod.yaml').read()
-    if 'Running' in yaml_text:  # ✗ CIEGO
-        return True
-    return False
+<!-- avance:inicio -->
+| Semana | Tema | Retos | Última corrida del arnés | Casos | Entrega |
+|---|---|---|---|---|---|
+| 00 | Docker | 5 | [`20261202-105738`](evidencias/semana-00/20261202-105738) | 16 PASA · 0 FALLA | [PR #178](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/178) |
+| 01 | Arquitectura y Pods | 4 | [`20261202-121020`](evidencias/semana-01/20261202-121020) | 18 PASA · 0 FALLA | [PR #179](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/179) |
+| 02 | Deployments | 4 | sin corrida completa: verificada en vivo, ver [nota](docs/semana-02/NOTA.md) | — | [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180) |
+| 03 | Services y Gateway API | 4 | [`20261202-141345`](evidencias/semana-03/20261202-141345) | 14 PASA · 0 FALLA | [PR #183](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/183) |
+| 04 | Configuración y almacenamiento | 5 | [`20261202-151010`](evidencias/semana-04/20261202-151010) | 17 PASA · 0 FALLA | [PR #184](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/184) |
+| 05 | Salud, recursos y RBAC | 4 | [`20261202-151729`](evidencias/semana-05/20261202-151729) | 19 PASA · 0 FALLA | [PR #185](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/185) |
+| 06 | Helm | 6 | [`20261202-160852`](evidencias/semana-06/20261202-160852) | 33 PASA · 0 FALLA | [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186) |
 
-# CORRECTO: Preguntar al clúster (verdad)
-def check_pod_oracle():
-    pod = api.read_namespaced_pod(name='app-pod', namespace='default')
-    return pod.status.phase == 'Running'  # ✓ VERDAD
-```
+**32 retos**, 117 casos PASA y 0 FALLA en la última corrida de cada semana. Tabla generada por `scripts/reporte.py` desde `evidencias/`; el CI falla si deja de coincidir.
+<!-- avance:fin -->
 
-**Oráculos disponibles:**
-- `tests/oracle/docker_oracle.py` — ¿Corre el contenedor? ¿`id -u` es correcto? ¿Está el archivo `.env`?
-- `tests/oracle/k8s_oracle.py` — ¿Pod en Running? ¿`curl` retorna 200? ¿Endpoints existen?
+El detalle caso por caso, con el log de cada fila, está en el [reporte de evidencia](docs/reporte/index.html) (un solo HTML, abre desde el disco).
 
----
+## pytest-bdd y Screenplay
 
-## Cómo Usar: Rutas Iterativas
-
-### Ruta Principiante (1 hora — de cero a confianza)
-
-Sigue estos 4 pasos y entiendes TODO.
-
-```bash
-# Paso 0: Entiende Kubernetes (20 min)
-# Leer glosario + analogía del café
-cat docs/aprende/GLOSARIO.md
-cat docs/aprende/CAPITULO-0-KUBERNETES-101-ES.md
-# → "Pod es una máquina de café. Service es el mostrador."
-
-# Paso 1: Instala y corre un test (10 min)
-git clone https://github.com/criguex/kubecafe-qa.git
-cd kubecafe-qa
-pip install -r requirements-dev.txt
-make install
-
-# Corre una semana completa (Docker, 5 retos × 3 casos = 15 tests)
-make test week=00
-# → 15/15 PASS. Ver evidencia: evidencias/semana-00/20241202-143022/
-
-# Paso 2: Ve los GIFs (10 min)
-# Abre en navegador (ya están en docs/gifs/):
-open docs/gifs/00-README.md
-# → Visualiza cada fase (negativa, positiva, mutante)
-
-# Paso 3: Explora Dashboard interactivo (10 min)
-open docs/METRICAS-DASHBOARD-AVANZADO.html
-# → Hovea puntos, ve timestamps, verifica datos
-
-# Paso 4: Lee 1 bitácora (10 min)
-cat docs/semana-00/hallazgos.md
-# → "Aprendí que PID 1 no puede ir a background"
-
-# Total: 1 hora. Resultado: Entiendes TODO.
-# Ahora quizás: lee otra semana o adapta a tu caso.
-```
-
-**Resultado esperado:**
-```
-semana-00: 16 PASA, 0 FALLA (100%)
-semana-01: 18 PASA, 0 FALLA (100%)
-...
-Tiempo total: 10 minutos
-```
-
-### Ruta QA Engineer (implementar framework para tu caso)
-
-Adapta KubeCafé QA a tu proyecto en 90 minutos.
-
-```bash
-# Paso 1: Lee arquitectura (20 min)
-cat docs/ARQUITECTURA-VISUAL-ES.md
-# → Entiende: Gherkin → Steps → Oráculos
-
-# Paso 2: Explora el código fuente (30 min)
-tree tests/
-# Ver estructura:
-#   tests/features/semana_00_docker.feature  (Gherkin legible)
-#   tests/steps/semana_00_steps.py            (Implementación)
-#   tests/oracle/docker_oracle.py             (Oráculo = verdad)
-
-cat tests/conftest.py     # Fixtures: Kind cluster, namespaces, cleanup
-cat tests/features/semana_00_docker.feature  # Gherkin completo
-cat tests/oracle/docker_oracle.py            # Oráculos (funciones puras)
-
-# Paso 3: Adapta a tu caso (60+ min)
-# Copia 1 reto como template:
-cp -r tests/features/semana_00_docker.feature tests/features/mi-caso.feature
-cp -r tests/steps/semana_00_steps.py tests/steps/mi-caso_steps.py
-cp -r tests/oracle/docker_oracle.py tests/oracle/mi-caso_oracle.py
-
-# Edita pasos, oráculos, features para TU proyecto:
-# - Reemplaza "app.listen" con tu lógica
-# - Reemplaza oráculos Docker con oráculos de API, Helm, etc.
-# - Escribe Gherkin legible (sin jargón técnico)
-
-# Paso 4: Corre tu test
-make test
-
-# Resultado: Framework reutilizable para tu infraestructura
-```
-
-**Resultado esperado:**
-```
-mi-caso: 3 PASA, 0 FALLA (100%)
-# Tu case es ahora trazable, mutante-verified, documentado
-```
-
-### Correr Tests: Comandos Rápidos
-
-```bash
-# Instalar dependencias
-make install
-
-# Correr todas las semanas (7/7)
-make test
-
-# Correr una semana específica (ej: Semana 03 = Services)
-make test week=03
-
-# Correr solo tests de negativa (ver fallos esperados)
-make test week=00 negative-only
-
-# Correr solo tests de positiva (ver éxitos esperados)
-make test week=00 positive-only
-
-# Verificar fixtures (debugging)
-make fixtures
-
-# Ver últimas evidencias (logs, timestamps, JSON)
-ls -la evidencias/semana-00/
-cat evidencias/semana-00/*/resultados.json | jq .
-```
-
----
-
-## Principios: Por Qué Funciona
-
-Estos 5 principios hacen que KubeCafé QA sea confiable:
-
-### 1. Negativa-Positiva-Mutante, No Confianza Ciega
-
-> Si un test solo pasa en casos buenos, ¿detecta defectos realmente?
-
-**Mutantes lo prueban.** Reintroduce el defecto; el test debe fallar. Si pasa, el test no sirve.
-
-```
-Test negativa:  Falla esperada → Falla ✓ PASS
-Test positiva:  Pasa esperado  → Pasa  ✓ PASS
-Test mutante:   Defecto nuevamente → Falla ✓ PASS
-                                           ↑
-                                     Test confiable
-```
-
-### 2. Oráculo > Regex
-
-> No parseamos YAML para saber si funciona. Preguntamos al clúster: `kubectl describe pod`. Verdad.
-
-Oráculos son funciones puras que llaman a las APIs reales:
-- `api.read_namespaced_pod()` → estado real del Pod
-- `subprocess.run(['curl', 'localhost:8080'])` → respuesta real del servicio
-- `kubectl auth can-i` → permiso real en RBAC
-
-No hay regex, no hay conjeturas. El oráculo siempre dice la verdad.
-
-### 3. Gherkin = Especificación
-
-> El test es la documentación. No hay commits con 'TODO' comentado. Gherkin es clara.
+La semana 00 también está escrita como especificación ejecutable, con pytest-bdd y el patrón Screenplay: las mismas 15 aserciones del arnés (5 retos por negativa, positiva y mutante), en Gherkin en español, en [`tests/features/semana_00_docker.feature`](tests/features/semana_00_docker.feature). Los pasos no hablan con Docker: un actor con la habilidad `UseDocker` ejecuta tareas (`BuildImage`, `RunContainer`, `Mutate`) y responde preguntas que miden (`ContainerRunning`, `HttpStatus`, `UserId`, `FileReadable`). El mutante se declara en el propio escenario:
 
 ```gherkin
-Feature: Semana 00 - Docker
-
-  Scenario: Reto 01 - Dockerfile sin EXPOSE (Negativa)
-    Given el archivo "reto-01-dockerfile-roto.txt" del curso
-    When aplico el Dockerfile
-    Then el contenedor no debe correr correctamente
+@mutante
+Escenario: Reto 03 mutante: sin USER vuelve a ser root
+  Dado el reto "03-contenedor-como-root" con mi solución
+  Y le reintroduzco el defecto en "Dockerfile":
+    | antes        | despues        |
+    | USER appuser | # USER appuser |
+  Cuando construyo la imagen
+  Y pregunto con qué usuario corre el contenedor
+  Entonces el usuario es root
 ```
 
-Legible para ingenieros, educadores, auditores. No necesita comentarios. Es la especificación.
-
-### 4. Analogía = Accesibilidad
-
-> Kubernetes es café. Pod es máquina. Service es mostrador. Un niño entiende. Un engineer entiende. Ambos.
-
-**Analogía coherente:**
-- **Pod** = Máquina de café (un contenedor + volumes + secrets)
-- **Service** = Mostrador que toma órdenes (balanceador)
-- **Deployment** = Fábrica que auto-se-repara (scales, updates)
-- **ConfigMap** = Receta impresa en la pared
-- **Secret** = Receta guardada en caja fuerte
-
-Resultado: niños 12+ años y engineers leen el mismo GIF y se entienden.
-
-### 5. Verificabilidad > Autoridad
-
-> No me creas. Abre el dashboard. Mira 119 casos PASA. Lee timestamps. Verifica tu mismo.
-
-Cada run genera:
-- **Timestamp exacto:** `2024-12-02T14:30:22Z`
-- **JSON con metadatos:** Python version, Kind version, duración
-- **Logs completos:** `kubectl describe`, `docker inspect`, salida de test
-- **Matriz de trazabilidad:** Requisito → Paso de Gherkin → Oráculo → Resultado
-
-Archivo: `evidencias/semana-00/20241202-143022/resultados.json`
-
-No hay "confío en que funciona". Todo es verificable.
-
----
-
-## Estadísticas: Números Que Hablan
-
-| Métrica | Valor | Significado |
-|---------|-------|-------------|
-| **Semanas** | 7/7 ✓ | 100% cobertura del curso |
-| **Retos** | 29/29 ✓ | Cada ejercicio testeable |
-| **Casos PASA** | 119 ✓ | Verificados, no creídos |
-| **Escenarios pytest** | 100+ | Automatizables, repetibles |
-| **Hallazgos en validador** | 26 bugs | 22 falsos positivos, 4 falsos negativos |
-| **Bitácoras profesionales** | 7 | 1 por semana (aprendizaje documentado) |
-| **GIFs (ver es creer)** | 10 | Vale 1000 palabras cada uno |
-| **Dashboards interactivos** | 3 | 15+ paneles, hover para datos |
-| **Accesibilidad validada** | 12+ años | Niño entiende + engineer entiende |
-| **Tiempo setup** | 10 min | Desde cero a primer test |
-| **Tiempo para adaptar 1 reto** | 30 min | QA engineer lo copia y modifica |
-| **Oráculos reutilizables** | 20+ | Docker, K8s, Helm, RBAC, etc. |
-| **Licencia** | MIT | Código abierto, transparencia total |
-
-**Lo que estos números significan:**
-- **119 casos PASA** no es conjetura; cada uno tiene timestamp y log.
-- **26 bugs en validador** es hallazgo real (ver [docs/validador/informe.md](docs/validador/informe.md)).
-- **10 minutos setup** es validado; estudiante lo hace en clase.
-- **100% trazable** es verdad; abre `evidencias/` y verifica.
-
----
-
-## Estructura de Carpetas
-
-```
-kubecafe-qa/
-├── README.md                   Este archivo (punto de entrada)
-├── Makefile                    Automatización de tareas
-├── .gitignore                  Archivos a ignorar
-├── requirements.txt            Dependencias de Python
-├── requirements-dev.txt        Dependencias de desarrollo
-│
-├── tests/
-│   ├── conftest.py             Fixtures de pytest
-│   │                           (Kind cluster, namespaces, cleanup)
-│   ├── features/               Archivos .feature (Gherkin BDD)
-│   │   ├── semana_00_docker.feature
-│   │   ├── semana_01_arquitectura_pods.feature
-│   │   ├── semana_03_services.feature
-│   │   └── ...
-│   ├── steps/                  Step definitions (Gherkin → Python)
-│   │   ├── semana_00_steps.py
-│   │   └── ...
-│   └── oracle/                 Oráculos = Validadores funcionales
-│       ├── docker_oracle.py    Comportamiento real de Docker
-│       └── k8s_oracle.py       Comportamiento real de Kubernetes
-│
-├── scripts/
-│   ├── run-all-weeks.sh        Ejecutar todas las semanas con logging
-│   └── check-fixtures.sh       Validar que fixtures estén cargadas
-│
-├── docs/
-│   ├── 3d/                     Visualizaciones interactivas (three.js)
-│   │   ├── de-docker-a-kubernetes/
-│   │   │   ├── de-docker-a-kubernetes.html
-│   │   │   └── datos.js
-│   │   └── diagnostico-kubernetes/
-│   │       └── diagnostico-kubernetes.html
-│   ├── aprende/                Guías de aprendizaje sin jargón
-│   │   ├── CAPITULO-0-KUBERNETES-101-ES.md
-│   │   ├── GLOSARIO.md
-│   │   └── screenplay.md
-│   ├── gifs/                   10 GIFs del ciclo de pruebas
-│   │   ├── 00-README.md
-│   │   ├── 01-dockerfile-roto-falla.gif
-│   │   └── ...
-│   ├── semana-00/              Hallazgos + trazabilidad (semana 0)
-│   │   ├── hallazgos.md
-│   │   └── matriz-de-trazabilidad.json
-│   ├── semana-*/               Similar para semanas 1-6
-│   ├── validador/              Auditoría del validador del curso
-│   │   └── informe.md
-│   ├── METRICAS-DASHBOARD-AVANZADO.html
-│   ├── DASHBOARD-POR-SEMANA.html
-│   ├── ARQUITECTURA-VISUAL-ES.md
-│   └── README.md               Índice de documentación
-│
-├── evidencias/                 Logs, resultados, timestamps (output)
-│   └── semana-00/
-│       └── 20241202-143022/
-│           ├── semana-00.log
-│           ├── resultados.json
-│           └── entorno.txt
-│
-├── vault/                      Notas de trazabilidad (Obsidian)
-│   ├── bitacoras/              Diario técnico por semana
-│   ├── semanas/                Resumen de retos + verificación
-│   ├── metodo/                 Fundamentos de QA (TDD, mutantes, oráculo)
-│   └── reportes/               Auditorías + análisis
-│
-├── fork-snapshot/              Snapshots de soluciones entregadas (referencia)
-├── bin/                        Utilidades (mutación, etc.)
-└── _archivo/                   Documentos internos movidos (no mantener)
-```
-
----
-
-## Contribuir: Añadir un Reto Nuevo
-
-### Template para 1 Reto
-
-**Paso 1: Crear el archivo .feature en `tests/features/`**
-```gherkin
-# tests/features/semana_07_networking.feature
-Feature: Semana 07 - Networking
-
-  Scenario: Reto 01 - Ingress roto (Negativa)
-    Given el archivo "reto-01-ingress-roto.yaml" del curso
-    When aplico el Ingress al clúster
-    Then el status.loadBalancer.ingress debe estar vacío
-
-  Scenario: Reto 01 - Ingress arreglado (Positiva)
-    Given el archivo "reto-01-ingress-arreglado.yaml" del curso
-    When aplico el Ingress al clúster
-    Then el status.loadBalancer.ingress debe contener 1 IP
-
-  Scenario: Reto 01 - Ingress verificación mutante (Mutante)
-    Given el archivo "reto-01-ingress-roto.yaml" del curso
-    When aplico el Ingress al clúster
-    Then el test debe fallar correctamente
-```
-
-**Paso 2: Implementar los steps en `tests/steps/`**
 ```python
-# tests/steps/semana_07_steps.py
-from behave import given, when, then
-
-@given('el archivo "{file}" del curso')
-def step_read_file(context, file):
-    context.yaml = load_from_course(f"retos/semana-07/{file}")
-
-@when('aplico el Ingress al clúster')
-def step_apply_ingress(context):
-    context.result = kubectl_apply(context.yaml, namespace="default")
-
-@then('el status.loadBalancer.ingress debe estar vacío')
-def step_check_ingress_empty(context):
-    assert ingress_status_empty(namespace='default', name='app-ingress')
+@when("pregunto con qué usuario corre el contenedor")
+def preguntar_usuario(actor, caso):
+    pregunta = UserId(caso.imagen)
+    caso.respuesta = actor.asks_for(pregunta)
+    caso.comandos.append(pregunta.command)
 ```
 
-**Paso 3: Escribir el oráculo en `tests/oracle/`**
-```python
-# tests/oracle/k8s_oracle.py
-def ingress_status_empty(namespace, name):
-    """Verdad: ¿Ingress no tiene IPs asignadas?"""
-    ingress = api.read_namespaced_ingress(namespace=namespace, name=name)
-    return len(ingress.status.load_balancer.ingress) == 0
+![Animación: Gherkin, pasos, actor, tareas y preguntas; la terminal reproduce la salida de pytest -v de la corrida pytest-bdd-20261202-205905 en war, con los 15 escenarios PASSED](docs/assets/bdd.gif)
 
-def ingress_has_ip(namespace, name):
-    """Verdad: ¿Ingress tiene 1+ IPs asignadas?"""
-    ingress = api.read_namespaced_ingress(namespace=namespace, name=name)
-    return len(ingress.status.load_balancer.ingress) >= 1
-```
+La terminal reproduce línea por línea el [`pytest.log`](evidencias/semana-00/pytest-bdd-20261202-205905/pytest.log) de la corrida ([MP4](docs/assets/bdd.mp4) · fuente: [`docs/scenes/bdd.html`](docs/scenes/bdd.html)). Corridas en war:
 
-**Paso 4: Documentar en `docs/semana-07/hallazgos.md`**
-```markdown
-# Semana 07 - Networking
+<!-- bdd:inicio -->
+| Corrida | pytest | Duración | Casos en resultados.json | Entorno |
+|---|---|---|---|---|
+| [`pytest-bdd-20261202-205905`](evidencias/semana-00/pytest-bdd-20261202-205905/pytest.log) | 15 passed | 135.05 s | 15 PASA · 0 FALLA | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`pytest-bdd-20261202-210117`](evidencias/semana-00/pytest-bdd-20261202-210117/pytest.log) | 15 passed | 156.51 s | 15 PASA · 0 FALLA | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
+<!-- bdd:fin -->
 
-## Reto 01: Ingress roto
+Los valores medidos coinciden con los del arnés bash: `Running` false/true/false, HTTP 000/200/000, uid 0/10001/0, `cat .env` con salida 0/1/0 y HTTP 000/200/000. Las semanas 01 a 06 siguen en el arnés bash; pasarlas a pytest-bdd es el siguiente paso.
 
-**Síntoma:** El Ingress no tiene IP asignada (LoadBalancer pendiente).
+## Hallazgos
 
-**Causa raíz:** Falta la anotación `service.spec.loadBalancerClass`.
+- **Validador del bot: 26 defectos de 37 mutantes** (22 falsos positivos, 4 falsos negativos), cada uno confirmado en Docker o en Kind antes de reportarlo. Informe: [docs/validador/informe.md](docs/validador/informe.md). Reportado en el [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181); el arreglo, que suma 23 casos de regresión al smoke test del curso y califica bien los 37 mutantes, entró en el [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
+- **16 hallazgos adicionales** en [docs/validador/hallazgos-adicionales.md](docs/validador/hallazgos-adicionales.md): 11 por análisis estático contra la especificación (marcados así, sin oráculo en clúster), 3 en funciones de `generar-asistentes.js` reproducidos en Node y 2 ejecutados contra el validador y el script reales.
+- **Automatización de CI del curso:** una auditoría de los workflows se reportó en privado al mantenedor. No se publica el detalle mientras no esté corregido.
 
-**Lección:** En Kind, los Ingress necesitan configuración especial para asignar IPs.
+## Figuras 3D
 
-**Evidencia:**
-- Negativa: 2024-12-02T14:30:22Z — Falla esperada ✓
-- Positiva: 2024-12-02T14:30:35Z — Pasa esperado ✓
-- Mutante: 2024-12-02T14:30:48Z — Defecto detectado ✓
+Dos figuras navegables hechas con [explain-in-3d](https://github.com/criguex/explain-in-3d). Abren desde el disco, sin servidor.
 
-[Link a evidencias/semana-07/20241202-143022/]
-```
+- [De Docker a Kubernetes](docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html): una máquina por etapa, del `docker build` al `curl` que responde 200, con lo que QA revisa entre etapa y etapa.
+- [Diagnóstico de fallos](docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html): siete estaciones, una por cada estado de fallo del curso (`ImagePullBackOff`, `CrashLoopBackOff`, `Pending`, `CreateContainerConfigError`, Service sin Endpoints, `OOMKilled`, probe y `securityContext`), con el comando que lo diagnostica.
 
-**Paso 5: Correr el test**
+![Flujo completo de la figura De Docker a Kubernetes con los puntos de control de QA](docs/gifs/flujo-completo-qa.gif)
+
+![Recorrido de la figura de diagnóstico](docs/gifs/diagnostico-recorrido.gif)
+
+Las fuentes de cada dato están en los `datos.js` de cada figura; lo ilustrativo (nombres de Pod, IPs) está marcado dentro de la figura. Más capturas en [docs/gifs](docs/gifs/README.md).
+
+## Límites honestos
+
+- **Semana 02 no tiene corrida completa del arnés.** Coincidió con un incidente del clúster (Cilium caído por carga concurrente) y esa corrida no se publica como veredicto. Los cuatro retos se reverificaron en vivo uno por uno ([nota](docs/semana-02/NOTA.md)).
+- **Las pruebas en clúster no corren en el CI.** Corren en un Kind de un solo host (`setup-lab.sh` del curso), siempre en secuencia: correrlas en paralelo tumba el CNI. El CI verifica la evidencia, el reporte y que pytest recoja los escenarios.
+- **Los 11 hallazgos adicionales por análisis estático** no pasaron por el oráculo en clúster; el documento lo dice en cada uno.
+- **Una versión anterior de este README** (2 de diciembre) tenía cifras escritas a mano que no coincidían con la evidencia y animaciones que no salían de corridas reales. Se retiraron; desde entonces las cifras las genera el script y el CI las revisa.
+
+## Reproducir
+
+Tres niveles, del más barato al más caro:
+
 ```bash
-make test week=07
+# (a) Sin Docker ni clúster, segundos: recalcula el reporte desde evidencias/ y compara
+python3 scripts/reporte.py --check
+
+# (b) Con Docker: la semana 00 con el arnés bash o con pytest-bdd
+FORK=~/k8s/Fundamentos-Kubernetes bash qa/semana-00/run.sh
+FORK=~/k8s/Fundamentos-Kubernetes bash tests/run_semana_00.sh
+
+# (c) Con un clúster Kind (setup-lab.sh del curso): cualquier semana, una a la vez
+FORK=~/k8s/Fundamentos-Kubernetes bash qa/semana-03/run.sh
 ```
 
-**Resultado esperado:**
-```
-semana-07: 3 PASA, 0 FALLA (100%)
-```
+`FORK` apunta a un clon del curso con las soluciones en `aportes-comunidad/soluciones-retos/criguex/`. Cada corrida crea su carpeta en `evidencias/`; después, `python3 scripts/reporte.py` regenera el reporte. Las animaciones se regeneran con `node docs/scenes/export.mjs` (playwright y ffmpeg).
 
-### Convenciones
+## Para aprender
 
-- **Nombres de archivos:** `semana_NN_tema.feature`, `semana_NN_steps.py`, `semana_NN_oracle.py`
-- **Pasos Gherkin:** "Given/When/Then" claros, legibles, sin jargón técnico puro
-- **Oráculos:** Funciones puras (sin estado), retornan `bool` o levantan excepción con mensaje claro
-- **Documentación:** Sin emojis, con timestamps exactos, referencias a evidencias verificables
+- [Kubernetes explicado para niños](docs/para-ninos/README.md): cada semana como una cafetería, sin palabras técnicas.
+- [Aprende](docs/aprende/README.md): la explicación completa, el guion y el [video de aprendizaje en NotebookLM](https://notebook.google.com/notebook/aa4a313a-609a-4a91-899b-e6901d89a33a).
+- [Guías por semana](docs/guias/) y [glosario](docs/glosario.md).
+- [Bitácoras](docs/bitacoras/README.md): lo que aprendí cada semana, en primera persona.
 
----
-
-## Validación Completa: Métricas y Evidencia
-
-Cada corrida de tests genera evidencia completa:
+## Estructura
 
 ```
-evidencias/
-└── semana-00/
-    └── 20241202-143022/           ← Timestamp exacto (ISO 8601)
-        ├── semana-00.log          ← Logs completos (stdout + stderr)
-        ├── resultados.json        ← Matriz de trazabilidad + metadatos
-        └── entorno.txt            ← Python version, Kind version, etc.
+qa/semana-XX/run.sh   arnés por semana: negativa, positiva y mutante contra el oráculo
+qa/validador/         mutantes y oráculos contra el validador del bot
+tests/                pytest-bdd + Screenplay (semana 00)
+evidencias/           una carpeta por corrida: logs, entorno, resultados.json
+scripts/reporte.py    genera el reporte, el banner y la tabla de avance; --check para el CI
+docs/                 reporte, hallazgos y matriz por semana, guías, figuras 3D, escenas y GIF
+fork-snapshot/        copia de las soluciones entregadas, para trazabilidad
+bin/                  utilidades del arnés (mutación línea a línea)
+vault/                notas de Obsidian del proyecto
 ```
 
-**Archivo: `resultados.json`** (ejemplo)
-```json
-{
-  "timestamp": "2024-12-02T14:30:22Z",
-  "semana": 0,
-  "retos": {
-    "reto-01-dockerfile-roto": {
-      "negativa": { "status": "PASS", "duracion_ms": 234 },
-      "positiva": { "status": "PASS", "duracion_ms": 198 },
-      "mutante": { "status": "PASS", "duracion_ms": 212 }
-    }
-  },
-  "total_pass": 15,
-  "total_fail": 0,
-  "entorno": {
-    "python": "3.9.0",
-    "kind_version": "v0.20.0",
-    "kubernetes": "v1.28.0"
-  }
-}
-```
+## Autor
 
-**Matriz de trazabilidad:** Requisito → Paso de Gherkin → Oráculo → Resultado
-
-| Requisito | Gherkin | Oráculo | Negativa | Positiva | Mutante | Status |
-|-----------|---------|---------|----------|----------|---------|--------|
-| Dockerfile sin EXPOSE debe fallar | `When aplico el Dockerfile` | `container_running()` | ✓ Falla | ✗ | ✓ Falla | ✓ CONFIABLE |
-| Dockerfile con EXPOSE debe pasar | (mismo) | (mismo) | ✗ | ✓ Pasa | ✓ Falla | ✓ CONFIABLE |
-
-**Resultado:** Verificabilidad total. Abre el archivo y verifica tú mismo.
-
----
-
-## Siguientes Pasos
-
-1. **Ruta principiante:** Sigue la sección "Ruta Principiante (1 hora)" arriba. 10 minutos después, entiendes TODO.
-
-2. **Ruta educador:** Abre `docs/aprende/CAPITULO-0-KUBERNETES-101-ES.md` y `docs/aprende/GLOSARIO.md`. Muestra los GIFs a tus estudiantes; ellos entenderán sin pedir ayuda.
-
-3. **Ruta engineer:** Copia 1 reto a tu caso (30 minutos). Adapta Gherkin, steps, oráculos. Ahora tienes framework reutilizable.
-
-4. **Ruta auditor/recruiter:** Abre `docs/METRICAS-DASHBOARD-AVANZADO.html`. Hovea puntos. Verifica datos. Lee evidencias en `evidencias/semana-00/`.
-
-5. **Ruta contributor:** Lee "Contribuir: Añadir un Reto Nuevo" arriba. Envía PR con 1 semana nueva o 1 reto.
-
----
-
-## Créditos y Licencia
-
-**MIT © Cristian Guerra, 2024**
-
-KubeCafé QA es código abierto. Úsalo, forkea, adapta, enseña. Sin restricciones.
-
-**Basado en:**
-- **[Pytest-BDD](https://pytest-bdd.readthedocs.io/)** — Testing con Gherkin en Python
-- **[Screenplay Pattern](https://serenity-js.org/handbook/design-patterns/screenplay-pattern/)** — Patrón de reutilización en tests
-- **[Cloud Native Medellín](https://www.meetup.com/Cloud-Native-Medellin/)** — Comunidad CNCF, educación abierta
-- **[three.js](https://threejs.org/)** — Visualizaciones 3D en navegador
-- **[explain-in-3d](https://criguex.dev/explain-in-3d/)** — Skill para diagramas 3D navegables
-
-**Cursos y referencias:**
-- Fundamentos de Kubernetes (Edwin Bermúdez, CNCF)
-- BDD en testing de infraestructura (Serenity BDD)
-- TDD y mutantes en QA (Kent Beck, Test Driven Development)
-
-**Transparencia:**
-- Todos los datos son verificables. Abre `evidencias/`.
-- Todos los hallazgos están documentados. Lee `docs/semana-*/hallazgos.md`.
-- El código es público. Fork en GitHub: https://github.com/criguex/kubecafe-qa
-
----
-
-## Contacto
-
-**Proyecto:** KubeCafé QA  
-**Autor:** Cristian Guerra ([@criguex](https://github.com/criguex))  
-**Licencia:** MIT  
-**Repositorio:** https://github.com/criguex/kubecafe-qa  
-**Workshop:** "De Cero a Capitán en Kubernetes" — Cloud Native Medellín, 2024
-
-**Pregunta, sugerencia o defecto:** Abre una [issue](https://github.com/criguex/kubecafe-qa/issues) o haz una PR.
-
----
-
-**Última actualización:** 2024-12-02  
-**Estado:** 7/7 semanas verificadas, 119/119 casos PASA, 26 bugs encontrados, 100% trazable.
-
-¡Entra al mundo 3D. Navega. Aprende. Verifica. No confíes, prueba!
+Cristian Guerra ([@criguex](https://github.com/criguex)) · QA · Medellín.

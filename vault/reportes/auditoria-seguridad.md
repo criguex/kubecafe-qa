@@ -1,6 +1,6 @@
 # Auditoría de seguridad de la automatización del curso
 
-Vuelve a [[Home]]. Lineamiento aplicado: [[LINEAMIENTOS]] (punto 7 — reporte privado y responsable, no publicar la receta).
+Vuelve a [[Home]]. Criterio: reporte privado y responsable, sin publicar la receta de explotación.
 
 ## Qué se revisó
 
@@ -10,7 +10,7 @@ Además del robot que califica los retos ([[validador-26-bugs]]), el curso tiene
 
 Se encontraron **11 hallazgos** de seguridad en esos workflows. Siguiendo el mismo principio de responsabilidad que con el validador —no quedarse callado, pero tampoco exponer la vulnerabilidad en abierto antes de que el mantenedor pueda reaccionar— el reporte **no se publicó en este repositorio ni en ningún canal público**.
 
-Se envió **en privado, directamente al mantenedor del curso**, con el reporte completo de los 11 hallazgos y una oferta de PR/parche para corregirlos. El reporte se mandó el 2 de diciembre de 2026 , porque el repositorio del curso no tiene habilitado el reporte privado de vulnerabilidades de GitHub. A la fecha de esta nota, el reporte fue enviado y queda pendiente la respuesta del mantenedor sobre si prefiere abrir el PR directamente o recibir el parche.
+Se envió **en privado, directamente al mantenedor del curso**, con el reporte completo de los 11 hallazgos y una oferta de PR/parche para corregirlos. El reporte se mandó el 2 de diciembre de 2026, porque el repositorio del curso no tiene habilitado el reporte privado de vulnerabilidades de GitHub. A la fecha de esta nota, el reporte fue enviado y queda pendiente la respuesta del mantenedor sobre si prefiere abrir el PR directamente o recibir el parche.
 
 ## Dónde vive el detalle (fuera del repo público)
 
@@ -20,4 +20,4 @@ No se incluyen aquí payloads, nombres de workflows afectados, ni ningún detall
 
 ## Relación con el resto del proyecto
 
-Esta auditoría es el mismo método de QA del proyecto ([[pruebas-negativa-positiva-mutante]], [[oraculo-funcional]]) aplicado a un activo distinto: no un reto del curso ni el validador de retos, sino la automatización de CI/CD que corre sobre cada PR. El criterio de qué reportar y cómo —en privado, con responsabilidad, sin publicar la receta de explotación— es uno de los [[LINEAMIENTOS]] de este proyecto para reusar en el siguiente.
+Esta auditoría es el mismo método de QA del proyecto ([[pruebas-negativa-positiva-mutante]], [[oraculo-funcional]]) aplicado a un activo distinto: no un reto del curso ni el validador de retos, sino la automatización de CI/CD que corre sobre cada PR. El criterio de qué reportar y cómo —en privado, con responsabilidad, sin publicar la receta de explotación— es parte del método de este proyecto.

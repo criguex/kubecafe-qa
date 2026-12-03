@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>kubecafe-qa · explicado para un niño</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:960px;height:540px;overflow:hidden;background:#071B2B}
+svg{display:block}
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#55DFBD" stroke-opacity="0.06"/></pattern>
+  </defs>
+  <rect width="960" height="540" fill="#071B2B"/><rect width="960" height="540" fill="url(#grid)"/><rect width="6" height="540" fill="#55DFBD"/>
+  <text x="28" y="44" font-size="24" font-weight="700" fill="#F4F7F5">kubecafe-qa</text>
+  <text id="sub" x="28" y="70" font-size="14" fill="#ABC0C8"></text>
+  <text x="932" y="44" text-anchor="end" font-size="12" font-weight="600" fill="#55DFBD">Cristian Guerra · QA · Medellín</text>
+
+  <g id="machine" transform="translate(70,110)">
+    <rect x="0" y="0" width="170" height="210" rx="16" fill="#123448" stroke="#214456" stroke-width="2"/>
+    <rect x="22" y="22" width="126" height="54" rx="8" fill="#0D2638" stroke="#214456"/>
+    <text id="mlabel" x="85" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#F4F7F5"></text>
+    <text id="mlabel2" x="85" y="64" text-anchor="middle" font-size="11" fill="#ABC0C8"></text>
+    <circle id="light" cx="140" cy="104" r="9" fill="#FB8176"/>
+    <rect x="58" y="96" width="54" height="16" rx="4" fill="#0D2638" stroke="#214456"/>
+    <rect x="76" y="112" width="18" height="22" fill="#214456"/>
+    <path d="M58 150 L112 150 L106 196 L64 196 Z" fill="#F4F7F5" opacity="0.9"/>
+    <path d="M112 160 q16 4 0 22" fill="none" stroke="#F4F7F5" stroke-width="4" opacity="0.9"/>
+  </g>
+  <text id="mcap" x="155" y="350" text-anchor="middle" font-size="13" fill="#ABC0C8"></text>
+
+  <g id="paper" opacity="0">
+    <rect x="0" y="0" width="150" height="100" rx="6" fill="#F4F7F5"/>
+    <text x="12" y="22" font-size="12" font-weight="700" fill="#071B2B">README.md</text>
+    <rect x="12" y="32" width="110" height="5" rx="2" fill="#ABC0C8"/>
+    <rect x="12" y="44" width="90" height="5" rx="2" fill="#ABC0C8"/>
+    <rect id="hl" x="8" y="54" width="134" height="18" rx="4" fill="#FFC56E" opacity="0"/>
+    <text x="12" y="67" font-family="Menlo,Consolas,monospace" font-size="11" fill="#071B2B">APP_SECRET_TOKEN</text>
+    <rect x="12" y="80" width="100" height="5" rx="2" fill="#ABC0C8"/>
+  </g>
+
+  <g id="robot" transform="translate(690,128)" opacity="0">
+    <line x1="70" y1="-26" x2="70" y2="0" stroke="#ABC0C8" stroke-width="3"/>
+    <circle cx="70" cy="-30" r="7" fill="#FFC56E"/>
+    <rect x="10" y="0" width="120" height="86" rx="14" fill="#123448" stroke="#214456" stroke-width="2"/>
+    <circle id="eye1" cx="48" cy="38" r="10" fill="#55DFBD"/><circle id="eye2" cx="92" cy="38" r="10" fill="#55DFBD"/>
+    <rect x="45" y="62" width="50" height="8" rx="4" fill="#214456"/>
+    <rect x="22" y="94" width="96" height="78" rx="12" fill="#123448" stroke="#214456" stroke-width="2"/>
+    <text id="rlabel" x="70" y="140" text-anchor="middle" font-size="12" fill="#ABC0C8"></text>
+  </g>
+  <g id="stamp" opacity="0" transform="translate(680,330) rotate(-8)">
+    <rect x="0" y="0" width="190" height="46" rx="8" fill="none" stroke="#FFC56E" stroke-width="4"/>
+    <text id="stampt" x="95" y="31" text-anchor="middle" font-size="19" font-weight="800" fill="#FFC56E"></text>
+  </g>
+
+  <g id="term" opacity="0" transform="translate(300,300)">
+    <rect x="0" y="0" width="360" height="74" rx="10" fill="#0D2638" stroke="#214456"/>
+    <circle cx="16" cy="14" r="4" fill="#214456"/><circle cx="30" cy="14" r="4" fill="#214456"/><circle cx="44" cy="14" r="4" fill="#214456"/>
+    <text x="16" y="42" font-family="Menlo,Consolas,monospace" font-size="12.5" fill="#55DFBD">$ <tspan fill="#F4F7F5">curl http://localhost:18002</tspan></text>
+    <text id="curlout" x="16" y="62" font-family="Menlo,Consolas,monospace" font-size="12.5" fill="#FB8176"></text>
+  </g>
+
+  <g id="bars" opacity="0" transform="translate(300,96)">
+    <text id="btitle" x="0" y="0" font-size="15" font-weight="700" fill="#F4F7F5"></text>
+    <g transform="translate(0,22)">
+      <text id="bl1" x="0" y="14" font-size="12" fill="#ABC0C8"></text>
+      <rect x="0" y="22" width="600" height="20" rx="5" fill="#0D2638"/>
+      <rect id="b1a" x="0" y="22" width="0" height="20" fill="#FB8176"/>
+      <rect id="b1b" x="0" y="22" width="0" height="20" fill="#FFC56E"/>
+      <rect id="b1c" x="0" y="22" width="0" height="20" fill="#55DFBD"/>
+      <text id="bl1v" x="0" y="62" font-size="12" fill="#ABC0C8"></text>
+    </g>
+    <g id="bar2" transform="translate(0,104)" opacity="0">
+      <text id="bl2" x="0" y="14" font-size="12" fill="#ABC0C8"></text>
+      <rect x="0" y="22" width="600" height="20" rx="5" fill="#0D2638"/>
+      <rect id="b2" x="0" y="22" width="0" height="20" fill="#55DFBD"/>
+      <text id="bl2v" x="0" y="62" font-size="12" fill="#55DFBD"></text>
+    </g>
+  </g>
+
+  <rect x="24" y="446" width="912" height="66" rx="12" fill="#0D2638" stroke="#214456"/>
+  <text id="cap" x="44" y="478" font-size="17" font-weight="600" fill="#F4F7F5"></text>
+  <text id="cap2" x="44" y="500" font-size="13" fill="#ABC0C8"></text>
+  <rect id="prog" x="24" y="526" width="0" height="3" rx="2" fill="#55DFBD"/>
+</svg>
+<script>
+const q = new URLSearchParams(location.search);
+const LANG = q.get('lang') === 'en' ? 'en' : 'es';
+const STORY = {
+  duration: 20,
+  sub: { es: 'Explicado para un niño de 8 años: el robot que calificaba sin probar el café',
+         en: "Explained like you're 8: the robot that graded without tasting the coffee" },
+  machine: { es: ['Reto 02', 'falta un ingrediente'], en: ['Challenge 02', 'an ingredient is missing'] },
+  mcap: { es: 'luz roja: la máquina sigue dañada', en: 'red light: the machine is still broken' },
+  robot: { es: 'robot del curso', en: 'course robot' },
+  stamp: { es: 'APROBADO +XP', en: 'APPROVED +XP' },
+  curlout: { es: '000000 · no sale café', en: '000000 · no coffee comes out' },
+  btitle: { es: '37 trampas para el robot', en: '37 traps for the robot' },
+  bl1: { es: 'Robot original', en: 'Original robot' },
+  bl1v: { es: '22 cosas rotas aprobadas · 4 arreglos buenos rechazados · 11 bien', en: '22 broken things approved · 4 good fixes rejected · 11 right' },
+  bl2: { es: 'Robot con el arreglo (PR #182, aceptado por el curso)', en: 'Robot with the fix (PR #182, merged by the course)' },
+  bl2v: { es: '37 de 37 bien', en: '37 of 37 right' },
+  beats: [
+    { t: 0, es: ['El curso entrega máquinas de café dañadas para que las arregles.', 'A esta le falta un ingrediente secreto: así no sale café.'],
+            en: ['The course hands out broken coffee machines for you to fix.', 'This one is missing a secret ingredient, so no coffee comes out.'] },
+    { t: 3.2, es: ['Un robot revisa las tareas y reparte puntos (XP).', 'Pero no prende la máquina: solo lee la hoja de instrucciones.'],
+              en: ['A robot checks the homework and hands out points (XP).', "But it never switches the machine on: it only reads the instruction sheet."] },
+    { t: 6.6, es: ['La hoja ya traía la palabra que el robot buscaba.', 'Así que aprobó una máquina que seguía dañada.'],
+              en: ['The sheet already had the word the robot was looking for.', 'So it approved a machine that was still broken.'] },
+    { t: 9.8, es: ['Nosotros sí la prendemos y medimos: no sale café.', 'Eso es un oráculo: mirar lo que pasa de verdad, no lo que dice el papel.'],
+              en: ['We do switch it on and measure: no coffee comes out.', 'That is an oracle: look at what really happens, not at what the paper says.'] },
+    { t: 13.2, es: ['Le pusimos 37 trampas al robot y midió mal 26.', 'Cada trampa se comprobó en Docker o en Kubernetes.'],
+               en: ['We set 37 traps for the robot and it got 26 wrong.', 'Every trap was checked in Docker or Kubernetes.'] },
+    { t: 16.6, es: ['Con nuestro arreglo acierta las 37.', 'El curso lo aceptó: ahora los puntos premian máquinas que sí funcionan.'],
+               en: ['With our fix it gets all 37 right.', 'The course merged it: points now reward machines that really work.'] },
+  ],
+};
+const $ = (id) => document.getElementById(id);
+const T = (o) => o[LANG];
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, p) => a + (b - a) * p;
+$('sub').textContent = T(STORY.sub);
+$('mlabel').textContent = T(STORY.machine)[0];
+$('mlabel2').textContent = T(STORY.machine)[1];
+$('mcap').textContent = T(STORY.mcap);
+$('rlabel').textContent = T(STORY.robot);
+$('stampt').textContent = T(STORY.stamp);
+$('btitle').textContent = T(STORY.btitle);
+$('bl1').textContent = T(STORY.bl1);
+$('bl1v').textContent = T(STORY.bl1v);
+$('bl2').textContent = T(STORY.bl2);
+$('bl2v').textContent = T(STORY.bl2v);
+function render(t) {
+  let beat = STORY.beats[0];
+  for (const b of STORY.beats) if (t >= b.t) beat = b;
+  $('cap').textContent = beat[LANG][0];
+  $('cap2').textContent = beat[LANG][1];
+  const fadeCap = clamp((t - beat.t) / 0.35);
+  $('cap').setAttribute('opacity', fadeCap); $('cap2').setAttribute('opacity', fadeCap);
+
+  const blink = Math.floor(t * 2) % 2 === 0 ? 1 : 0.35;
+  $('light').setAttribute('opacity', t < 16.6 ? blink : 1);
+  $('light').setAttribute('fill', '#FB8176');
+
+  const robotIn = ease((t - 3.2) / 0.8);
+  $('robot').setAttribute('opacity', t < 13.2 ? robotIn : 1 - ease((t - 13.2) / 0.5));
+
+  const pIn = ease((t - 4.0) / 1.2);
+  const px = lerp(250, 520, pIn), py = lerp(150, 150, pIn);
+  $('paper').setAttribute('transform', `translate(${px},${py})`);
+  $('paper').setAttribute('opacity', t < 4.0 ? 0 : (t < 13.2 ? 1 : 1 - ease((t - 13.2) / 0.5)));
+  $('hl').setAttribute('opacity', t >= 5.4 && t < 13.2 ? (Math.floor(t * 3) % 2 ? 0.95 : 0.55) : 0);
+  const look = t >= 4.6 && t < 6.6 ? -6 : 0;
+  $('eye1').setAttribute('cx', 48 + look); $('eye2').setAttribute('cx', 92 + look);
+
+  const s = ease((t - 6.8) / 0.4);
+  $('stamp').setAttribute('opacity', t < 6.8 ? 0 : (t < 13.2 ? 1 : 1 - ease((t - 13.2) / 0.5)));
+  $('stamp').setAttribute('transform', `translate(680,330) rotate(-8) scale(${t < 6.8 ? 1 : lerp(1.6, 1, s)})`);
+
+  $('term').setAttribute('opacity', t < 9.8 ? 0 : (t < 13.2 ? ease((t - 9.8) / 0.5) : 1 - ease((t - 13.2) / 0.5)));
+  $('curlout').textContent = t >= 11.0 ? T(STORY.curlout) : '';
+  const shake = t >= 11.0 && t < 12.2 ? Math.sin(t * 60) * 4 : 0;
+  $('machine').setAttribute('transform', `translate(${70 + shake},110)`);
+
+  const barsIn = clamp((t - 13.4) / 0.5);
+  $('bars').setAttribute('opacity', barsIn);
+  const g = ease((t - 13.8) / 2.0);
+  const unit = 600 / 37;
+  $('b1a').setAttribute('width', 22 * unit * g);
+  $('b1b').setAttribute('x', 22 * unit * g); $('b1b').setAttribute('width', 4 * unit * g);
+  $('b1c').setAttribute('x', 26 * unit * g); $('b1c').setAttribute('width', 11 * unit * g);
+  $('bl1v').setAttribute('opacity', clamp((t - 15.2) / 0.4));
+  $('bar2').setAttribute('opacity', clamp((t - 16.6) / 0.4));
+  $('b2').setAttribute('width', 37 * unit * ease((t - 16.8) / 1.6));
+  $('bl2v').setAttribute('opacity', clamp((t - 18.2) / 0.4));
+
+  $('prog').setAttribute('width', 912 * clamp(t / STORY.duration));
+}
+window.render = render;
+render(q.has('t') ? parseFloat(q.get('t')) : STORY.duration);
+</script>
+</body>
+</html>

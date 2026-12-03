@@ -1,6 +1,6 @@
 # Prueba negativa, positiva y mutante
 
-Vuelve a [[Home]]. Relacionado: [[oraculo-funcional]], [[trazabilidad-y-evidencia]], [[LINEAMIENTOS]] (punto 1).
+Vuelve a [[Home]]. Relacionado: [[oraculo-funcional]], [[trazabilidad-y-evidencia]].
 
 ## La idea
 

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="kubecafe-qa · Laboratorio QA del workshop De Cero a Capitán en Kubernetes: 32 retos rotos, cada uno probado con caso negativo, positivo y mutante; 117 casos PASA; el validador del curso falló en 26 de 37 mutantes.">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#55DFBD" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <clipPath id="r"><rect width="1280" height="320" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="1280" height="320" fill="#071B2B"/>
+    <rect width="1280" height="320" fill="url(#grid)"/>
+    <rect x="0" y="0" width="8" height="320" fill="#55DFBD"/>
+  </g>
+  <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="64" y="112" font-size="54" font-weight="700" fill="#F4F7F5">kubecafe-qa</text>
+    <text x="66" y="158" font-size="22" fill="#F4F7F5">Los 32 retos rotos de De Cero a Capitán</text>
+    <text x="66" y="189" font-size="22" fill="#ABC0C8">en Kubernetes, cada uno probado tres veces</text>
+    <text x="66" y="220" font-size="22" fill="#ABC0C8">con un oráculo que mide en vez de leer.</text>
+    <text x="66" y="276" font-size="15" font-weight="600" fill="#55DFBD">Cristian Guerra · QA · Medellín</text>
+  </g>
+  <rect x="668" y="40" width="568" height="240" rx="16" fill="#0D2638" stroke="#214456"/>
+  <circle cx="692" cy="64" r="5" fill="#214456"/><circle cx="710" cy="64" r="5" fill="#214456"/><circle cx="728" cy="64" r="5" fill="#214456"/>
+  <text x="1216" y="69" text-anchor="end" font-family="Menlo,Consolas,monospace" font-size="12" fill="#8FA6B0">generado desde evidencias/</text>
+  <g font-family="Menlo,Consolas,monospace" font-size="13">
+    <text x="692" y="106" fill="#55DFBD">$ <tspan fill="#F4F7F5">python3 scripts/reporte.py --check</tspan></text>
+    <text x="692" y="133" fill="#ABC0C8">retos=32 pasa=117 falla=0 corridas_bdd=2</text>
+    <text x="692" y="160" fill="#55DFBD">sin cambios</text>
+    <text x="692" y="198" fill="#ABC0C8">validador del curso, 37 mutantes:</text>
+    <text x="692" y="225" fill="#FB8176">original  22 falsos positivos · 4 falsos negativos</text>
+    <text x="692" y="252" fill="#55DFBD">arreglo   37 de 37 bien (PR #182)</text>
+  </g>
+</svg>

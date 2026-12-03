@@ -1,0 +1,60 @@
+# Reto 01 positiva: con daemon off sigue vivo
+# REQ-01: el proceso principal (PID 1) debe correr Nginx en primer plano ('daemon off'); si no, el contenedor se apaga solo
+
+$ docker build -t kcqa-bdd-01-fix ~/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-00/01-dockerfile-roto
+Sending build context to Docker daemon   7.68kB
+
+Step 1/4 : FROM nginx:alpine
+ ---> 7fc0fb4af7bf
+Step 2/4 : COPY index.html /usr/share/nginx/html/index.html
+ ---> Using cache
+ ---> 651985b4cee0
+Step 3/4 : EXPOSE 80
+ ---> Using cache
+ ---> 1181bdef7d1a
+Step 4/4 : CMD ["nginx", "-g", "daemon off;"]
+ ---> Running in e543e126b0da
+ ---> Removed intermediate container e543e126b0da
+ ---> 6850845eeb18
+Successfully built 6850845eeb18
+Successfully tagged kcqa-bdd-01-fix:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 2.47 s]
+$ docker rm -f kcqa-bdd-01-positiva-run
+Error response from daemon: No such container: kcqa-bdd-01-positiva-run
+[exit 0 · 0.41 s]
+$ docker run -d -p 18101:80 --name kcqa-bdd-01-positiva-run kcqa-bdd-01-fix
+bad031dee32c7e6fdea810c830cf9d2bc56d975de33de2e83bbd58aeef4d1d90
+[exit 0 · 1.23 s]
+$ sleep 3
+$ docker inspect -f '{{.State.Running}}' kcqa-bdd-01-positiva-run
+true
+[exit 0 · 0.65 s]
+$ docker logs --tail 20 kcqa-bdd-01-positiva-run
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+/docker-entrypoint.sh: Configuration complete; ready for start up
+2026/12/03 02:01:37 [notice] 1#1: using the "epoll" event method
+2026/12/03 02:01:37 [notice] 1#1: nginx/1.31.10
+2026/12/03 02:01:37 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+2026/12/03 02:01:37 [notice] 1#1: OS: Linux 6.18.33.2-microsoft-standard-WSL2
+2026/12/03 02:01:37 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1024:1048576
+2026/12/03 02:01:37 [notice] 1#1: start worker processes
+2026/12/03 02:01:37 [notice] 1#1: start worker process 30
+2026/12/03 02:01:37 [notice] 1#1: start worker process 31
+2026/12/03 02:01:37 [notice] 1#1: start worker process 32
+2026/12/03 02:01:37 [notice] 1#1: start worker process 33
+2026/12/03 02:01:37 [notice] 1#1: start worker process 34
+2026/12/03 02:01:37 [notice] 1#1: start worker process 35
+2026/12/03 02:01:37 [notice] 1#1: start worker process 36
+2026/12/03 02:01:37 [notice] 1#1: start worker process 37
+2026/12/03 02:01:37 [notice] 1#1: start worker process 38
+2026/12/03 02:01:37 [notice] 1#1: start worker process 39
+2026/12/03 02:01:37 [notice] 1#1: start worker process 40
+2026/12/03 02:01:37 [notice] 1#1: start worker process 41
+[exit 0 · 0.21 s]
+$ docker rm -f kcqa-bdd-01-positiva-run
+kcqa-bdd-01-positiva-run
+[exit 0 · 1.46 s]

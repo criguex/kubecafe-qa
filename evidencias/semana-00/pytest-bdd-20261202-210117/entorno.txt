@@ -1,0 +1,11 @@
+fecha_corrida: 2026-12-02T21:01:22-05:00
+docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+python: 3.12.3
+pytest: 9.2.0
+pytest-bdd: 9.0.1
+sistema: Linux 6.18.33.2-microsoft-standard-WSL2
+fork: ~/k8s/Fundamentos-Kubernetes
+fork_rama: criguex/semana-06
+fork_commit: 74627c6e2c31a105bf035b14c3acf809850b891d
+prefijo_docker: kcqa-bdd-* (solo se crean y se borran recursos con este prefijo)
+duracion_total_s: 151

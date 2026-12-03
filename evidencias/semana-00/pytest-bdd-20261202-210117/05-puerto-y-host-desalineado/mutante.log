@@ -1,0 +1,51 @@
+# Reto 05 mutante: con HOST de loopback no contesta
+# REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el tráfico reenviado por docker run -p (curl al host debe responder 200)
+
+$ ~/.venvs/kcqa-bdd/bin/python ~/k8s/kubecafe-qa/bin/mutate_line.py $TMP/05-puerto-y-host-desalineado/app.py 'HOST = "0.0.0.0"' '# MUTANTE QA (pytest-bdd): HOST = "0.0.0.0" -> HOST = "127.0.0.1"' 'HOST = "127.0.0.1"'
+mutacion aplicada en $TMP/05-puerto-y-host-desalineado/app.py: 'HOST = "0.0.0.0"' -> 'HOST = "127.0.0.1"'
+[exit 0 · 0.05 s]
+$ docker build -t kcqa-bdd-05-mut $TMP/05-puerto-y-host-desalineado
+Sending build context to Docker daemon  8.704kB
+
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 9de15f72172b
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 0c90a3441901
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> f7fcba9ff4ad
+Step 5/7 : USER appuser
+ ---> Running in 9722b168b0b6
+ ---> Removed intermediate container 9722b168b0b6
+ ---> 03b20557e169
+Step 6/7 : EXPOSE 8080
+ ---> Running in c5a32c8329ef
+ ---> Removed intermediate container c5a32c8329ef
+ ---> dfba3bf8b3a4
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in 1937caf13c45
+ ---> Removed intermediate container 1937caf13c45
+ ---> 91d294554a46
+Successfully built 91d294554a46
+Successfully tagged kcqa-bdd-05-mut:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 3.81 s]
+$ docker rm -f kcqa-bdd-05-mutante-run
+Error response from daemon: No such container: kcqa-bdd-05-mutante-run
+[exit 0 · 0.53 s]
+$ docker run -d -p 18105:8080 --name kcqa-bdd-05-mutante-run kcqa-bdd-05-mut
+d98b449b8d26b93e302d9e7ea9914416c78a577e34d2511c1da3dd237b64ed3b
+[exit 0 · 0.71 s]
+$ sleep 2
+$ curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:18105
+000curl: (56) Recv failure: Connection reset by peer
+[exit 56 · 0.02 s]
+$ docker rm -f kcqa-bdd-05-mutante-run
+kcqa-bdd-05-mutante-run
+[exit 0 · 1.03 s]

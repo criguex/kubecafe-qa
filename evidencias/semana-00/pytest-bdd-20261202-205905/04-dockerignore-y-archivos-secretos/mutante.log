@@ -1,0 +1,43 @@
+# Reto 04 mutante: sin .dockerignore vuelve la fuga
+# REQ-04: la imagen construida no debe contener el archivo .env con secretos
+
+$ rm $TMP/04-dockerignore-y-archivos-secretos/.dockerignore
+[exit 0 · 0.03 s]
+$ ~/.venvs/kcqa-bdd/bin/python ~/k8s/kubecafe-qa/bin/mutate_line.py $TMP/04-dockerignore-y-archivos-secretos/Dockerfile 'COPY --chown=appuser:appgroup app.py .' '# MUTANTE QA (pytest-bdd): COPY --chown=appuser:appgroup app.py . -> COPY --chown=appuser:appgroup . .' 'COPY --chown=appuser:appgroup . .'
+mutacion aplicada en $TMP/04-dockerignore-y-archivos-secretos/Dockerfile: 'COPY --chown=appuser:appgroup app.py .' -> 'COPY --chown=appuser:appgroup . .'
+[exit 0 · 0.06 s]
+$ docker build -t kcqa-bdd-04-mut $TMP/04-dockerignore-y-archivos-secretos
+Sending build context to Docker daemon  9.216kB
+
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> ef0468b66c6a
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> f4e9fd70affe
+Step 4/7 : COPY --chown=appuser:appgroup . .
+ ---> 0ceb18165970
+Step 5/7 : USER appuser
+ ---> Running in c728518933eb
+ ---> Removed intermediate container c728518933eb
+ ---> 2427cb840d56
+Step 6/7 : EXPOSE 8080
+ ---> Running in 7f96dff8036b
+ ---> Removed intermediate container 7f96dff8036b
+ ---> 660b38e8be3b
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in b73b37b8ed6f
+ ---> Removed intermediate container b73b37b8ed6f
+ ---> 1e1f81b26497
+Successfully built 1e1f81b26497
+Successfully tagged kcqa-bdd-04-mut:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 9.09 s]
+$ docker run --rm kcqa-bdd-04-mut cat .env
+[salida omitida en la evidencia: 340 bytes]
+[exit 0 · 0.94 s]

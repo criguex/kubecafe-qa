@@ -1,49 +1,9 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+*.pyc
 .pytest_cache/
-.coverage
-htmlcov/
-
-# Virtual environments
 venv/
-ENV/
-env/
-.venv
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+.venv/
+node_modules/
 .DS_Store
-
-# Test artifacts
-evidencias/*/*.log
-*.ndjson
-.hypothesis/
-
-# Temporary files
-*.tmp
-*.temp
-.env.local
+mutantes-tmp/
+docs/scenes/frames/

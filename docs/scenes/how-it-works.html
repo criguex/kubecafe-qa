@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>kubecafe-qa · cómo funciona</title>
+<style>
+:root{--navy:#071B2B;--deep:#0D2638;--panel:#123448;--grid:#214456;--mint:#55DFBD;--gold:#FFC56E;--coral:#FB8176;--white:#F4F7F5;--muted:#ABC0C8;--muted2:#8FA6B0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:960px;height:540px;overflow:hidden;background:var(--navy)}
+body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--white);position:relative;background-image:linear-gradient(rgba(85,223,189,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(85,223,189,.06) 1px,transparent 1px);background-size:40px 40px}
+.bar{position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--mint)}
+h1{position:absolute;left:28px;top:18px;font-size:24px;font-weight:700}
+.sub{position:absolute;left:28px;top:50px;font-size:14px;color:var(--muted)}
+.sign{position:absolute;right:28px;top:26px;font-size:12px;font-weight:600;color:var(--mint)}
+svg.edges{position:absolute;left:0;top:0}
+.node{position:absolute;background:var(--deep);border:1.5px solid var(--grid);border-radius:10px;padding:8px 11px;opacity:.32}
+.node b{display:block;font-size:13.5px;font-weight:700;color:var(--white);white-space:nowrap}
+.node span{display:block;font-size:11.5px;line-height:1.35;color:var(--muted);margin-top:3px;white-space:nowrap}
+.node.on{opacity:1}
+.node.on.pass{border-color:var(--mint)}.node.on.fail{border-color:var(--coral)}.node.on.warn{border-color:var(--gold)}.node.on.plain{border-color:#3a6276}
+.node.hot{box-shadow:0 0 0 3px rgba(85,223,189,.25)}
+.node.hot.fail{box-shadow:0 0 0 3px rgba(251,129,118,.28)}.node.hot.warn{box-shadow:0 0 0 3px rgba(255,197,110,.28)}
+.sym-pass{color:var(--mint)}.sym-fail{color:var(--coral)}.sym-warn{color:var(--gold)}
+.caption{position:absolute;left:28px;right:28px;top:304px;font-size:16px;font-weight:600;color:var(--white);display:flex;gap:10px;align-items:center}
+.caption i{font-style:normal;font-size:12px;font-weight:700;color:var(--navy);background:var(--mint);border-radius:999px;padding:2px 9px}
+.term{position:absolute;left:24px;right:24px;top:338px;bottom:22px;background:var(--deep);border:1px solid var(--grid);border-radius:12px;padding:30px 16px 10px;font:12.5px/18px Menlo,Consolas,monospace;color:var(--muted);overflow:hidden}
+.term .dots{position:absolute;left:14px;top:11px;display:flex;gap:6px}.term .dots u{display:block;width:9px;height:9px;border-radius:50%;background:var(--grid)}
+.term .tt{position:absolute;right:14px;top:8px;font-size:11px;color:var(--muted2)}
+.term p{white-space:pre;overflow:hidden;text-overflow:clip}
+.term .cmd{color:var(--white)}.term .cmd:before{content:"$ ";color:var(--mint)}
+.term .pass{color:var(--mint)}.term .fail{color:var(--coral)}.term .warn{color:var(--gold)}.term .hi{color:var(--white)}
+.cursor{display:inline-block;width:7px;height:13px;background:var(--mint);vertical-align:-2px}
+.progress{position:absolute;left:24px;bottom:10px;height:3px;background:var(--mint);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<h1 id="title"></h1><div class="sub" id="subtitle"></div><div class="sign">Cristian Guerra · QA · Medellín</div>
+<svg class="edges" width="960" height="540" id="edges"></svg>
+<div id="nodes"></div>
+<div class="caption" id="caption"></div>
+<div class="term" id="term"><div class="dots"><u></u><u></u><u></u></div><div class="tt" id="tt"></div><div id="lines"></div></div>
+<div class="progress" id="progress"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const LANG = q.get('lang') === 'en' ? 'en' : 'es';
+const loc = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v[LANG] : v;
+const RAW = {
+ "title": "kubecafe-qa",
+ "subtitle": {
+  "es": "Cada reto roto se prueba tres veces. Si el mutante sobrevive, la prueba está ciega.",
+  "en": "Every broken challenge is tested three times. If the mutant survives, the test is blind."
+ },
+ "termTitle": {
+  "es": "corrida real 20261202-105738 · reto/caso -> obtenido",
+  "en": "real run 20261202-105738 · challenge/case -> observed"
+ },
+ "duration": 15,
+ "termRows": 7,
+ "nodes": [
+  {
+   "x": 28,
+   "y": 142,
+   "w": 172,
+   "h": 58,
+   "title": {
+    "es": "Reto roto",
+    "en": "Broken challenge"
+   },
+   "lines": [
+    {
+     "es": "tal como lo entrega el curso",
+     "en": "as the course ships it"
+    }
+   ],
+   "on": 0.2
+  },
+  {
+   "x": 240,
+   "y": 78,
+   "w": 196,
+   "h": 58,
+   "kind": "fail",
+   "title": {
+    "es": "Negativa",
+    "en": "Negative"
+   },
+   "lines": [
+    {
+     "es": "el original debe NO cumplir",
+     "en": "the original must NOT pass"
+    }
+   ],
+   "on": 1.9
+  },
+  {
+   "x": 240,
+   "y": 142,
+   "w": 196,
+   "h": 58,
+   "kind": "pass",
+   "title": {
+    "es": "Positiva",
+    "en": "Positive"
+   },
+   "lines": [
+    {
+     "es": "el arreglo debe cumplir",
+     "en": "the fix must pass"
+    }
+   ],
+   "on": 4.0
+  },
+  {
+   "x": 240,
+   "y": 206,
+   "w": 196,
+   "h": 58,
+   "kind": "fail",
+   "title": {
+    "es": "Mutante",
+    "en": "Mutant"
+   },
+   "lines": [
+    {
+     "es": "defecto de vuelta: debe fallar",
+     "en": "defect put back: must fail"
+    }
+   ],
+   "on": 6.2
+  },
+  {
+   "x": 476,
+   "y": 142,
+   "w": 196,
+   "h": 58,
+   "kind": "warn",
+   "title": {
+    "es": "Oráculo",
+    "en": "Oracle"
+   },
+   "lines": [
+    {
+     "es": "docker · id -u · curl · kubectl",
+     "en": "docker · id -u · curl · kubectl"
+    }
+   ],
+   "on": 8.6
+  },
+  {
+   "x": 712,
+   "y": 104,
+   "w": 220,
+   "h": 58,
+   "title": {
+    "es": "Evidencia",
+    "en": "Evidence"
+   },
+   "lines": [
+    {
+     "es": "un log por caso + resultados.json",
+     "en": "a log per case + resultados.json"
+    }
+   ],
+   "on": 11.0
+  },
+  {
+   "x": 712,
+   "y": 186,
+   "w": 220,
+   "h": 58,
+   "kind": "pass",
+   "title": {
+    "es": "Reporte y CI",
+    "en": "Report and CI"
+   },
+   "lines": [
+    {
+     "es": "reporte.py --check",
+     "en": "reporte.py --check"
+    }
+   ],
+   "on": 13.0
+  }
+ ],
+ "edges": [
+  {
+   "pts": [
+    [
+     200,
+     162
+    ],
+    [
+     220,
+     162
+    ],
+    [
+     220,
+     107
+    ],
+    [
+     240,
+     107
+    ]
+   ],
+   "on": 1.5,
+   "kind": "fail"
+  },
+  {
+   "pts": [
+    [
+     200,
+     171
+    ],
+    [
+     240,
+     171
+    ]
+   ],
+   "on": 3.6
+  },
+  {
+   "pts": [
+    [
+     200,
+     180
+    ],
+    [
+     220,
+     180
+    ],
+    [
+     220,
+     235
+    ],
+    [
+     240,
+     235
+    ]
+   ],
+   "on": 5.8,
+   "kind": "fail"
+  },
+  {
+   "pts": [
+    [
+     436,
+     107
+    ],
+    [
+     456,
+     107
+    ],
+    [
+     456,
+     162
+    ],
+    [
+     476,
+     162
+    ]
+   ],
+   "on": 8.2
+  },
+  {
+   "pts": [
+    [
+     436,
+     171
+    ],
+    [
+     476,
+     171
+    ]
+   ],
+   "on": 8.2
+  },
+  {
+   "pts": [
+    [
+     436,
+     235
+    ],
+    [
+     456,
+     235
+    ],
+    [
+     456,
+     180
+    ],
+    [
+     476,
+     180
+    ]
+   ],
+   "on": 8.2
+  },
+  {
+   "pts": [
+    [
+     672,
+     171
+    ],
+    [
+     692,
+     171
+    ],
+    [
+     692,
+     133
+    ],
+    [
+     712,
+     133
+    ]
+   ],
+   "on": 10.6
+  },
+  {
+   "pts": [
+    [
+     822,
+     162
+    ],
+    [
+     822,
+     186
+    ]
+   ],
+   "on": 12.6
+  }
+ ],
+ "captions": [
+  {
+   "t": 0,
+   "text": {
+    "es": "Se parte del archivo roto tal como lo entrega el curso",
+    "en": "Start from the broken file exactly as the course ships it"
+   }
+  },
+  {
+   "t": 1.8,
+   "text": {
+    "es": "Negativa: el original debe fallar la aserción, o la prueba no ve el defecto",
+    "en": "Negative: the original must fail the assertion, or the test cannot see the defect"
+   }
+  },
+  {
+   "t": 3.9,
+   "text": {
+    "es": "Positiva: el arreglo debe pasar la misma aserción",
+    "en": "Positive: the fix must pass the same assertion"
+   }
+  },
+  {
+   "t": 6.1,
+   "text": {
+    "es": "Mutante: se reintroduce el defecto en el arreglo y la prueba debe notarlo",
+    "en": "Mutant: the defect is put back into the fix and the test must notice"
+   }
+  },
+  {
+   "t": 8.5,
+   "text": {
+    "es": "El oráculo mide el contenedor o el clúster, no el texto del archivo",
+    "en": "The oracle measures the container or the cluster, not the file's text"
+   }
+  },
+  {
+   "t": 10.9,
+   "text": {
+    "es": "Cada caso deja su log y una fila en resultados.json",
+    "en": "Every case leaves its log and a row in resultados.json"
+   }
+  },
+  {
+   "t": 12.9,
+   "text": {
+    "es": "El reporte sale de esa evidencia y el CI revisa que coincida",
+    "en": "The report is built from that evidence and CI checks it matches"
+   }
+  }
+ ],
+ "term": [
+  {
+   "t": 0.3,
+   "c": "cmd",
+   "text": "bash qa/semana-00/run.sh"
+  },
+  {
+   "t": 2.2,
+   "c": "pass",
+   "text": "[PASA] 03-contenedor-como-root/negativa -> NO CUMPLE (uid=0)"
+  },
+  {
+   "t": 4.3,
+   "c": "pass",
+   "text": "[PASA] 03-contenedor-como-root/positiva -> CUMPLE (uid=10001)"
+  },
+  {
+   "t": 6.5,
+   "c": "pass",
+   "text": "[PASA] 03-contenedor-como-root/mutante -> NO CUMPLE (uid=0)"
+  },
+  {
+   "t": 8.9,
+   "c": "pass",
+   "text": "[PASA] 05-puerto-y-host-desalineado/mutante -> NO CUMPLE (http=000000)"
+  },
+  {
+   "t": 10.2,
+   "c": "hi",
+   "text": "RESULTADO FINAL: TODO PASA"
+  },
+  {
+   "t": 11.3,
+   "c": "cmd",
+   "text": "python3 scripts/reporte.py --check"
+  },
+  {
+   "t": 12.7,
+   "c": "out",
+   "text": "retos=32 pasa=117 falla=0 corridas_bdd=2"
+  },
+  {
+   "t": 12.9,
+   "c": "pass",
+   "text": "sin cambios"
+  }
+ ]
+};
+const SCENE = { ...RAW, title: loc(RAW.title), subtitle: loc(RAW.subtitle), termTitle: loc(RAW.termTitle),
+  nodes: RAW.nodes.map((n) => ({ ...n, title: loc(n.title), lines: (n.lines || []).map(loc) })),
+  captions: RAW.captions.map((c) => ({ ...c, text: loc(c.text) })) };
+const NS = 'http://www.w3.org/2000/svg';
+const COL = { mint: '#55DFBD', fail: '#FB8176', warn: '#FFC56E', pass: '#55DFBD' };
+const SYM = { pass: '✓', fail: '✗', warn: '!' };
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+document.getElementById('title').textContent = SCENE.title;
+document.getElementById('subtitle').textContent = SCENE.subtitle;
+document.getElementById('tt').textContent = SCENE.termTitle;
+const nodesEl = document.getElementById('nodes');
+const nodes = SCENE.nodes.map((n) => {
+  const el = document.createElement('div');
+  el.className = 'node ' + (n.kind || 'plain');
+  Object.assign(el.style, { left: n.x + 'px', top: n.y + 'px', width: n.w + 'px', height: n.h + 'px' });
+  const sym = n.sym ? `<em class="sym-${n.sym}" style="font-style:normal">${SYM[n.sym]} </em>` : '';
+  el.innerHTML = `<b>${sym}${esc(n.title)}</b>` + (n.lines || []).map((l) => `<span>${esc(l)}</span>`).join('');
+  nodesEl.appendChild(el);
+  return { ...n, el };
+});
+const svg = document.getElementById('edges');
+const defs = document.createElementNS(NS, 'defs');
+for (const [k, c] of Object.entries({ m: '#55DFBD', f: '#FB8176', w: '#FFC56E', g: '#214456' })) {
+  const mk = document.createElementNS(NS, 'marker');
+  for (const [a, v] of Object.entries({ id: 'a' + k, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' })) mk.setAttribute(a, v);
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M0,0 L10,5 L0,10 z'); p.setAttribute('fill', c); mk.appendChild(p); defs.appendChild(mk);
+}
+svg.appendChild(defs);
+const edges = SCENE.edges.map((e) => {
+  const d = 'M ' + e.pts.map((p) => p.join(',')).join(' L ');
+  const base = document.createElementNS(NS, 'path');
+  base.setAttribute('d', d); base.setAttribute('fill', 'none'); base.setAttribute('stroke', '#214456'); base.setAttribute('stroke-width', '2'); base.setAttribute('marker-end', 'url(#ag)');
+  const kind = e.kind || 'mint';
+  const live = document.createElementNS(NS, 'path');
+  live.setAttribute('d', d); live.setAttribute('fill', 'none'); live.setAttribute('stroke', COL[kind]); live.setAttribute('stroke-width', '2.4'); live.setAttribute('stroke-linejoin', 'round');
+  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 5); dot.setAttribute('fill', COL[kind]);
+  svg.append(base, live, dot);
+  let label = null;
+  if (e.label) {
+    label = document.createElementNS(NS, 'g');
+    const tw = e.label.length * 6.4 + 12;
+    const r = document.createElementNS(NS, 'rect');
+    for (const [a, v] of Object.entries({ x: e.labelAt[0] - tw / 2, y: e.labelAt[1] - 12, width: tw, height: 17, rx: 5, fill: '#071B2B', stroke: '#214456' })) r.setAttribute(a, v);
+    const t = document.createElementNS(NS, 'text');
+    for (const [a, v] of Object.entries({ x: e.labelAt[0], y: e.labelAt[1], 'text-anchor': 'middle', 'font-size': 11.5, fill: kind === 'mint' ? '#F4F7F5' : COL[kind] })) t.setAttribute(a, v);
+    t.textContent = e.label; label.append(r, t); svg.appendChild(label);
+  }
+  const len = live.getTotalLength();
+  live.setAttribute('stroke-dasharray', len);
+  return { ...e, base, live, dot, label, len, kind };
+});
+const linesEl = document.getElementById('lines');
+const cap = document.getElementById('caption');
+function render(t) {
+  for (const n of nodes) {
+    const on = t >= n.on;
+    n.el.classList.toggle('on', on);
+    n.el.classList.toggle('hot', on && t < n.on + 0.9);
+  }
+  for (const e of edges) {
+    const p = Math.max(0, Math.min(1, (t - e.on) / (e.dur || 0.6)));
+    e.live.setAttribute('stroke-dashoffset', e.len * (1 - p));
+    e.live.setAttribute('marker-end', p >= 1 ? `url(#a${e.kind === 'fail' ? 'f' : e.kind === 'warn' ? 'w' : 'm'})` : '');
+    e.live.style.opacity = p > 0 ? 1 : 0;
+    const moving = p > 0 && p < 1;
+    e.dot.style.opacity = moving ? 1 : 0;
+    if (moving) { const pt = e.live.getPointAtLength(e.len * p); e.dot.setAttribute('cx', pt.x); e.dot.setAttribute('cy', pt.y); }
+    if (e.label) e.label.style.opacity = p >= 1 ? 1 : 0;
+  }
+  let c = null;
+  SCENE.captions.forEach((k, i) => { if (t >= k.t) c = { ...k, i }; });
+  cap.innerHTML = c ? `<i>${c.i + 1}/${SCENE.captions.length}</i><span>${esc(c.text)}</span>` : '';
+  cap.style.opacity = c ? Math.min(1, (t - c.t) / 0.3) : 0;
+  const shown = SCENE.term.filter((l) => t >= l.t);
+  const visible = shown.slice(-SCENE.termRows);
+  linesEl.innerHTML = visible.map((l, idx) => {
+    let text = l.text;
+    let cursor = '';
+    if (l.c === 'cmd') {
+      const k = Math.floor(Math.min(1, (t - l.t) / 0.7) * text.length);
+      if (k < text.length || idx === visible.length - 1) cursor = '<span class="cursor"></span>';
+      text = text.slice(0, k);
+    }
+    return `<p class="${l.c}">${esc(text)}${cursor}</p>`;
+  }).join('');
+  document.getElementById('progress').style.width = (912 * Math.min(1, t / SCENE.duration)) + 'px';
+}
+window.render = render;
+render(q.has('t') ? parseFloat(q.get('t')) : SCENE.duration);
+</script>
+</body>
+</html>

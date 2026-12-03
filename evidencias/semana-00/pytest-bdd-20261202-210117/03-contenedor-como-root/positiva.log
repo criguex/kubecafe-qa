@@ -1,0 +1,38 @@
+# Reto 03 positiva: con USER appuser no es root
+# REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)
+
+$ docker build -t kcqa-bdd-03-fix ~/k8s/Fundamentos-Kubernetes/aportes-comunidad/soluciones-retos/criguex/semana-00/03-contenedor-como-root
+Sending build context to Docker daemon  8.704kB
+
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 9de15f72172b
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 0c90a3441901
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> 80a3e5265454
+Step 5/7 : USER appuser
+ ---> Running in 9fc72dd562f9
+ ---> Removed intermediate container 9fc72dd562f9
+ ---> 25762f363580
+Step 6/7 : EXPOSE 8080
+ ---> Running in 0f4acc866a69
+ ---> Removed intermediate container 0f4acc866a69
+ ---> 2ca87732811e
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Running in fe85ad2a1803
+ ---> Removed intermediate container fe85ad2a1803
+ ---> af07f20f715e
+Successfully built af07f20f715e
+Successfully tagged kcqa-bdd-03-fix:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 6.19 s]
+$ docker run --rm kcqa-bdd-03-fix id -u
+10001
+[exit 0 · 2.63 s]

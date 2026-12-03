@@ -1,6 +1,6 @@
 # Oráculo funcional
 
-Vuelve a [[Home]]. Relacionado: [[pruebas-negativa-positiva-mutante]], [[trazabilidad-y-evidencia]], [[validador-26-bugs]], [[LINEAMIENTOS]] (punto 2).
+Vuelve a [[Home]]. Relacionado: [[pruebas-negativa-positiva-mutante]], [[trazabilidad-y-evidencia]], [[validador-26-bugs]].
 
 ## La idea
 

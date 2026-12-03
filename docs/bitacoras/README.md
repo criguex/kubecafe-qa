@@ -9,4 +9,3 @@ Borradores para revisar y enviar por el [formulario de bitácora](https://github
 - [Semana 04 — Configuración y almacenamiento](semana-04.md)
 - [Semana 05 — Salud, recursos y RBAC](semana-05.md)
 - [Semana 06 — Helm](semana-06.md)
-- [Semana 06 — Helm](semana-06.md)

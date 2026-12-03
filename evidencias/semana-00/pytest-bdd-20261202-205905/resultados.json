@@ -1,0 +1,152 @@
+[
+  {
+    "reto": "01-dockerfile-roto",
+    "caso": "negativa",
+    "req_id": "REQ-01: el proceso principal (PID 1) debe correr Nginx en primer plano ('daemon off'); si no, el contenedor se apaga solo",
+    "comando": "docker build -t kcqa-bdd-01-orig $FORK/semana-00-fundamentos-docker/2.reto-roto/01-dockerfile-roto; docker run -d -p 18101:80 --name kcqa-bdd-01-negativa-run kcqa-bdd-01-orig; sleep 3; docker inspect -f {{.State.Running}} kcqa-bdd-01-negativa-run",
+    "esperado": "Running=false",
+    "obtenido": "Running=false",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/01-dockerfile-roto/negativa.log"
+  },
+  {
+    "reto": "01-dockerfile-roto",
+    "caso": "positiva",
+    "req_id": "REQ-01: el proceso principal (PID 1) debe correr Nginx en primer plano ('daemon off'); si no, el contenedor se apaga solo",
+    "comando": "docker build -t kcqa-bdd-01-fix $FORK/aportes-comunidad/soluciones-retos/criguex/semana-00/01-dockerfile-roto; docker run -d -p 18101:80 --name kcqa-bdd-01-positiva-run kcqa-bdd-01-fix; sleep 3; docker inspect -f {{.State.Running}} kcqa-bdd-01-positiva-run",
+    "esperado": "Running=true",
+    "obtenido": "Running=true",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/01-dockerfile-roto/positiva.log"
+  },
+  {
+    "reto": "01-dockerfile-roto",
+    "caso": "mutante",
+    "req_id": "REQ-01: el proceso principal (PID 1) debe correr Nginx en primer plano ('daemon off'); si no, el contenedor se apaga solo",
+    "comando": "docker build -t kcqa-bdd-01-mut <copia temporal de la solución>; mutate_line.py Dockerfile 'CMD [\"nginx\", \"-g\", \"daemon off;\"]' -> 'CMD [\"nginx\"]'; docker run -d -p 18101:80 --name kcqa-bdd-01-mutante-run kcqa-bdd-01-mut; sleep 3; docker inspect -f {{.State.Running}} kcqa-bdd-01-mutante-run",
+    "esperado": "Running=false",
+    "obtenido": "Running=false",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/01-dockerfile-roto/mutante.log"
+  },
+  {
+    "reto": "02-variable-entorno-faltante",
+    "caso": "negativa",
+    "req_id": "REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde",
+    "comando": "docker build -t kcqa-bdd-02-orig $FORK/semana-00-fundamentos-docker/2.reto-roto/02-variable-entorno-faltante; docker run -d -p 18102:8080 --name kcqa-bdd-02-negativa-run kcqa-bdd-02-orig; sleep 2; curl -sS -o /dev/null -w %{http_code} --max-time 3 http://localhost:18102",
+    "esperado": "http=000 (sin respuesta)",
+    "obtenido": "http=000",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/02-variable-entorno-faltante/negativa.log"
+  },
+  {
+    "reto": "02-variable-entorno-faltante",
+    "caso": "positiva",
+    "req_id": "REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde",
+    "comando": "docker build -t kcqa-bdd-02-fix $FORK/aportes-comunidad/soluciones-retos/criguex/semana-00/02-variable-entorno-faltante; docker run -d -p 18102:8080 --name kcqa-bdd-02-positiva-run kcqa-bdd-02-fix; sleep 2; curl -sS -o /dev/null -w %{http_code} --max-time 3 http://localhost:18102",
+    "esperado": "http=200",
+    "obtenido": "http=200",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/02-variable-entorno-faltante/positiva.log"
+  },
+  {
+    "reto": "02-variable-entorno-faltante",
+    "caso": "mutante",
+    "req_id": "REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde",
+    "comando": "docker build -t kcqa-bdd-02-mut <copia temporal de la solución>; mutate_line.py Dockerfile 'ENV APP_SECRET_TOKEN=\"token-local-dev-12345\"' -> '# ENV APP_SECRET_TOKEN=\"token-local-dev-12345\"'; docker run -d -p 18102:8080 --name kcqa-bdd-02-mutante-run kcqa-bdd-02-mut; sleep 2; curl -sS -o /dev/null -w %{http_code} --max-time 3 http://localhost:18102",
+    "esperado": "http=000 (sin respuesta)",
+    "obtenido": "http=000",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/02-variable-entorno-faltante/mutante.log"
+  },
+  {
+    "reto": "03-contenedor-como-root",
+    "caso": "negativa",
+    "req_id": "REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)",
+    "comando": "docker build -t kcqa-bdd-03-orig $FORK/semana-00-fundamentos-docker/2.reto-roto/03-contenedor-como-root; docker run --rm kcqa-bdd-03-orig id -u",
+    "esperado": "uid=0 (root)",
+    "obtenido": "uid=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/03-contenedor-como-root/negativa.log"
+  },
+  {
+    "reto": "03-contenedor-como-root",
+    "caso": "positiva",
+    "req_id": "REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)",
+    "comando": "docker build -t kcqa-bdd-03-fix $FORK/aportes-comunidad/soluciones-retos/criguex/semana-00/03-contenedor-como-root; docker run --rm kcqa-bdd-03-fix id -u",
+    "esperado": "uid distinto de 0",
+    "obtenido": "uid=10001",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/03-contenedor-como-root/positiva.log"
+  },
+  {
+    "reto": "03-contenedor-como-root",
+    "caso": "mutante",
+    "req_id": "REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)",
+    "comando": "docker build -t kcqa-bdd-03-mut <copia temporal de la solución>; mutate_line.py Dockerfile 'USER appuser' -> '# USER appuser'; docker run --rm kcqa-bdd-03-mut id -u",
+    "esperado": "uid=0 (root)",
+    "obtenido": "uid=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/03-contenedor-como-root/mutante.log"
+  },
+  {
+    "reto": "04-dockerignore-y-archivos-secretos",
+    "caso": "negativa",
+    "req_id": "REQ-04: la imagen construida no debe contener el archivo .env con secretos",
+    "comando": "docker build -t kcqa-bdd-04-orig $FORK/semana-00-fundamentos-docker/2.reto-roto/04-dockerignore-y-archivos-secretos; docker run --rm kcqa-bdd-04-orig cat .env",
+    "esperado": "exit=0 (el .env está en la imagen)",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/04-dockerignore-y-archivos-secretos/negativa.log"
+  },
+  {
+    "reto": "04-dockerignore-y-archivos-secretos",
+    "caso": "positiva",
+    "req_id": "REQ-04: la imagen construida no debe contener el archivo .env con secretos",
+    "comando": "docker build -t kcqa-bdd-04-fix $FORK/aportes-comunidad/soluciones-retos/criguex/semana-00/04-dockerignore-y-archivos-secretos; docker run --rm kcqa-bdd-04-fix cat .env",
+    "esperado": "exit distinto de 0 (no hay .env)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/04-dockerignore-y-archivos-secretos/positiva.log"
+  },
+  {
+    "reto": "04-dockerignore-y-archivos-secretos",
+    "caso": "mutante",
+    "req_id": "REQ-04: la imagen construida no debe contener el archivo .env con secretos",
+    "comando": "docker build -t kcqa-bdd-04-mut <copia temporal de la solución>; rm .dockerignore; mutate_line.py Dockerfile 'COPY --chown=appuser:appgroup app.py .' -> 'COPY --chown=appuser:appgroup . .'; docker run --rm kcqa-bdd-04-mut cat .env",
+    "esperado": "exit=0 (el .env está en la imagen)",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/04-dockerignore-y-archivos-secretos/mutante.log"
+  },
+  {
+    "reto": "05-puerto-y-host-desalineado",
+    "caso": "negativa",
+    "req_id": "REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el tráfico reenviado por docker run -p (curl al host debe responder 200)",
+    "comando": "docker build -t kcqa-bdd-05-orig $FORK/semana-00-fundamentos-docker/2.reto-roto/05-puerto-y-host-desalineado; docker run -d -p 18105:8080 --name kcqa-bdd-05-negativa-run kcqa-bdd-05-orig; sleep 2; curl -sS -o /dev/null -w %{http_code} --max-time 3 http://localhost:18105",
+    "esperado": "http=000 (sin respuesta)",
+    "obtenido": "http=000",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/05-puerto-y-host-desalineado/negativa.log"
+  },
+  {
+    "reto": "05-puerto-y-host-desalineado",
+    "caso": "positiva",
+    "req_id": "REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el tráfico reenviado por docker run -p (curl al host debe responder 200)",
+    "comando": "docker build -t kcqa-bdd-05-fix $FORK/aportes-comunidad/soluciones-retos/criguex/semana-00/05-puerto-y-host-desalineado; docker run -d -p 18105:8080 --name kcqa-bdd-05-positiva-run kcqa-bdd-05-fix; sleep 2; curl -sS -o /dev/null -w %{http_code} --max-time 3 http://localhost:18105",
+    "esperado": "http=200",
+    "obtenido": "http=200",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/05-puerto-y-host-desalineado/positiva.log"
+  },
+  {
+    "reto": "05-puerto-y-host-desalineado",
+    "caso": "mutante",
+    "req_id": "REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el tráfico reenviado por docker run -p (curl al host debe responder 200)",
+    "comando": "docker build -t kcqa-bdd-05-mut <copia temporal de la solución>; mutate_line.py app.py 'HOST = \"0.0.0.0\"' -> 'HOST = \"127.0.0.1\"'; docker run -d -p 18105:8080 --name kcqa-bdd-05-mutante-run kcqa-bdd-05-mut; sleep 2; curl -sS -o /dev/null -w %{http_code} --max-time 3 http://localhost:18105",
+    "esperado": "http=000 (sin respuesta)",
+    "obtenido": "http=000",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-00/pytest-bdd-20261202-205905/05-puerto-y-host-desalineado/mutante.log"
+  }
+]

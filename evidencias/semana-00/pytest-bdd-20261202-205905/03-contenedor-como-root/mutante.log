@@ -1,0 +1,38 @@
+# Reto 03 mutante: sin USER vuelve a ser root
+# REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)
+
+$ ~/.venvs/kcqa-bdd/bin/python ~/k8s/kubecafe-qa/bin/mutate_line.py $TMP/03-contenedor-como-root/Dockerfile 'USER appuser' '# MUTANTE QA (pytest-bdd): USER appuser -> # USER appuser' '# USER appuser'
+mutacion aplicada en $TMP/03-contenedor-como-root/Dockerfile: 'USER appuser' -> '# USER appuser'
+[exit 0 · 0.04 s]
+$ docker build -t kcqa-bdd-03-mut $TMP/03-contenedor-como-root
+Sending build context to Docker daemon  9.216kB
+
+Step 1/6 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/6 : WORKDIR /app
+ ---> Using cache
+ ---> ef0468b66c6a
+Step 3/6 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> f4e9fd70affe
+Step 4/6 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> 1488b147c3bc
+Step 5/6 : EXPOSE 8080
+ ---> Running in ef6e7426038c
+ ---> Removed intermediate container ef6e7426038c
+ ---> 18776f15fa8d
+Step 6/6 : CMD ["python", "app.py"]
+ ---> Running in 7e31ff871ecb
+ ---> Removed intermediate container 7e31ff871ecb
+ ---> 7b7622c0ea8e
+Successfully built 7b7622c0ea8e
+Successfully tagged kcqa-bdd-03-mut:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 3.11 s]
+$ docker run --rm kcqa-bdd-03-mut id -u
+0
+[exit 0 · 2.08 s]

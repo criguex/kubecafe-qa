@@ -41,6 +41,6 @@ Si añades una semana nueva, mantén esta estructura:
 
 ## Autoría
 
-Cristian Guerra ([@criguex](https://github.com/criguex)), 2024.
+Cristian Guerra ([@criguex](https://github.com/criguex)).
 
 Workshop KubeCafé, Cloud Native Medellín (CNCF).

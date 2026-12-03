@@ -1,6 +1,6 @@
 # Trazabilidad y evidencia
 
-Vuelve a [[Home]]. Relacionado: [[pruebas-negativa-positiva-mutante]], [[oraculo-funcional]], [[LINEAMIENTOS]] (punto 4).
+Vuelve a [[Home]]. Relacionado: [[pruebas-negativa-positiva-mutante]], [[oraculo-funcional]].
 
 ## La idea
 

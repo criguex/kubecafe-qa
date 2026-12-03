@@ -48,7 +48,7 @@ Detalle completo por reto (síntoma, diagnóstico, causa raíz, arreglo, lecció
 
 La semana 06 está resuelta y verificada: el validador oficial del curso (`verificar-reto.sh criguex semana-06`) da **6/6 OK** y la corrida de evidencia conservada (`evidencias/semana-06/20261202-160852/`) tiene **33 casos PASA, 0 FALLA**, cubriendo los 6 retos más los chequeos estáticos y el validador oficial. El PR #186 se apoya en esa verificación.
 
-Nota de proceso honesta ([[LINEAMIENTOS]], punto 5): la corrida automatizada del arnés quedó interrumpida (el proceso de fondo se reinició varias veces y hubo que detenerlo a mano), así que se descartaron las corridas parciales y se conservó la última completa. La verificación de fondo es el validador oficial 6/6, no solo el arnés.
+Nota de proceso: la corrida automatizada del arnés quedó interrumpida (el proceso de fondo se reinició varias veces y hubo que detenerlo a mano), así que se descartaron las corridas parciales y se conservó la última completa. La verificación de fondo es el validador oficial 6/6, no solo el arnés.
 
 ## Evidencia
 

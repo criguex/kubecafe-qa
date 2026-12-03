@@ -1,0 +1,49 @@
+# Reto 02 mutante: con el ENV comentado no responde
+# REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde
+
+$ ~/.venvs/kcqa-bdd/bin/python ~/k8s/kubecafe-qa/bin/mutate_line.py $TMP/02-variable-entorno-faltante/Dockerfile 'ENV APP_SECRET_TOKEN="token-local-dev-12345"' '# MUTANTE QA (pytest-bdd): ENV APP_SECRET_TOKEN="token-local-dev-12345" -> # ENV APP_SECRET_TOKEN="token-local-dev-12345"' '# ENV APP_SECRET_TOKEN="token-local-dev-12345"'
+mutacion aplicada en $TMP/02-variable-entorno-faltante/Dockerfile: 'ENV APP_SECRET_TOKEN="token-local-dev-12345"' -> '# ENV APP_SECRET_TOKEN="token-local-dev-12345"'
+[exit 0 · 0.04 s]
+$ docker build -t kcqa-bdd-02-mut $TMP/02-variable-entorno-faltante
+Sending build context to Docker daemon  9.728kB
+
+Step 1/7 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> 9de15f72172b
+Step 3/7 : RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+ ---> Using cache
+ ---> 0c90a3441901
+Step 4/7 : COPY --chown=appuser:appgroup app.py .
+ ---> Using cache
+ ---> 6c2541b45537
+Step 5/7 : USER appuser
+ ---> Using cache
+ ---> 058a313de1ad
+Step 6/7 : EXPOSE 8080
+ ---> Using cache
+ ---> 7156d31805e9
+Step 7/7 : CMD ["python", "app.py"]
+ ---> Using cache
+ ---> 7ff85c11d939
+Successfully built 7ff85c11d939
+Successfully tagged kcqa-bdd-02-mut:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 0.50 s]
+$ docker rm -f kcqa-bdd-02-mutante-run
+Error response from daemon: No such container: kcqa-bdd-02-mutante-run
+[exit 0 · 0.21 s]
+$ docker run -d -p 18102:8080 --name kcqa-bdd-02-mutante-run kcqa-bdd-02-mut
+176599fce9d8db267f269054a7f35bda94a13d1d2e542f1f253420683037849f
+[exit 0 · 0.61 s]
+$ sleep 2
+$ curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:18102
+000curl: (7) Failed to connect to localhost port 18102 after 0 ms: Couldn't connect to server
+[exit 7 · 0.02 s]
+$ docker rm -f kcqa-bdd-02-mutante-run
+kcqa-bdd-02-mutante-run
+[exit 0 · 0.34 s]

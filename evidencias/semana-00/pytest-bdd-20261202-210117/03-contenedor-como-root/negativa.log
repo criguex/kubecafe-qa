@@ -1,0 +1,31 @@
+# Reto 03 negativa: el original corre como root
+# REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)
+
+$ docker build -t kcqa-bdd-03-orig ~/k8s/Fundamentos-Kubernetes/semana-00-fundamentos-docker/2.reto-roto/03-contenedor-como-root
+Sending build context to Docker daemon   7.68kB
+
+Step 1/5 : FROM python:3.12-alpine
+ ---> c5ba3deef00c
+Step 2/5 : WORKDIR /app
+ ---> Using cache
+ ---> 9de15f72172b
+Step 3/5 : COPY app.py .
+ ---> 8701a367c8a8
+Step 4/5 : EXPOSE 8080
+ ---> Running in 1b3ae7c0e31f
+ ---> Removed intermediate container 1b3ae7c0e31f
+ ---> 778e18972bc9
+Step 5/5 : CMD ["python", "app.py"]
+ ---> Running in 6329abb99ffe
+ ---> Removed intermediate container 6329abb99ffe
+ ---> 4aca3a5c008d
+Successfully built 4aca3a5c008d
+Successfully tagged kcqa-bdd-03-orig:latest
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+[exit 0 · 2.90 s]
+$ docker run --rm kcqa-bdd-03-orig id -u
+0
+[exit 0 · 1.24 s]

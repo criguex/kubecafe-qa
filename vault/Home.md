@@ -34,7 +34,6 @@ Mapa de este vault:
 - **[[validador-26-bugs]], [[auditoria-seguridad]]** — lo que se reportó hacia afuera.
 - **[[explicacion-y-notebooklm]], [[figuras-3d]], [[presentacion]]** — material para aprender esto sin tecnicismos.
 - **[[bitacora-semana-00]] → [[bitacora-semana-06]]** — bitácoras semanales (borradores, documentadas aquí, no enviadas).
-- **[[LINEAMIENTOS]]** — cómo trabajamos, para reusar en el próximo proyecto.
 
 ## Las 7 semanas
 
@@ -67,6 +66,3 @@ Cada reto se midió con comportamiento real (contenedor corriendo, `id -u`, `cur
 - [[figuras-3d]] — las dos figuras 3D navegables (de Docker a Kubernetes, y diagnóstico de fallos).
 - [[presentacion]] — estado de la presentación del proyecto.
 
-## Lineamientos
-
-- [[LINEAMIENTOS]] — las 10 reglas de cómo trabajamos en este proyecto, para reusar en el siguiente.

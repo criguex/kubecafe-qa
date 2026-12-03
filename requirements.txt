@@ -1,6 +1,2 @@
-pytest>=7.0.0
-pytest-bdd>=6.0.0
-pyyaml>=6.0
-kubernetes>=28.0.0
-docker>=6.0.0
-pydantic>=2.0.0
+pytest==9.2.0
+pytest-bdd==9.0.1
