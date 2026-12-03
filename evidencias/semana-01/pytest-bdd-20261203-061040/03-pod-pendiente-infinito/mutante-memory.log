@@ -1,0 +1,22 @@
+# Reto 03 mutante-memory: revertir memory a 500Gi lo vuelve a romper
+# REQ-03: el Pod reto-03-exigente debe ser programado (Scheduled) y llegar a Running con recursos realistas para los 2 workers
+
+$ kubectl create ns kcqa-bdd-s01-r03-positiva
+namespace/kcqa-bdd-s01-r03-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/03-pod-pendiente-infinito/03-pod-pendiente-infinito.yaml 'memory: "128Mi"' '# MUTANTE QA (pytest-bdd): memory: "128Mi" ->           memory: "500Gi"' '          memory: "500Gi"'
+mutacion aplicada en $TMP/03-pod-pendiente-infinito/03-pod-pendiente-infinito.yaml: 'memory: "128Mi"' -> '          memory: "500Gi"'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s01-r03-positiva -f $TMP/03-pod-pendiente-infinito/03-pod-pendiente-infinito.yaml
+pod/reto-03-exigente created
+[exit 0 · 0.08 s]
+$ sleep 8
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+reto-03-exigente   0/1     Pending   0          8s    <none>   <none>   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r03-positiva" deleted
+[exit 0 · 5.16 s]

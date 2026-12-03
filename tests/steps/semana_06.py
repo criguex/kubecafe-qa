@@ -116,12 +116,7 @@ def template_y_yamllint(actor_k8s, caso_k8s):
     rendered.write_text(tarea.result.stdout, encoding="utf-8")
     yl = actor_k8s.ability_to(UseKubectl).run_raw("yamllint", "-d",
                                                   "{extends: relaxed, rules: {line-length: disable}}", str(rendered))
-    # yamllint solo valida SINTAXIS YAML: un bloque "resources:limits:\n  cpu:..." con
-    # "requests:" como hermano mal ubicado (lo que deja la falta de nindent, sin nindent
-    # pero con el recorte "{{-" de por medio) es YAML sintácticamente válido aunque la
-    # clave no sea la que el esquema de Kubernetes espera; por eso se suma dry-run=server
-    # (que SÍ valida contra el esquema real) para no depender solo de yamllint/helm
-    # template, verificado en vivo contra helm 4.3.2 + yamllint 1.38.0.
+    # Sin nindent el YAML sigue siendo sintácticamente válido; solo dry-run=server detecta el esquema roto.
     dry = ServerDryRun(rendered, namespace="default") if tarea.result.returncode == 0 else None
     if dry is not None:
         actor_k8s.attempts_to(dry)

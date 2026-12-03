@@ -1,0 +1,23 @@
+# Reto 02 mutante: revertir la clave a TOKEN_SECRETO lo vuelve a romper
+# REQ-02: el Pod caja-reto-02 debe llegar a Running (sin CreateContainerConfigError) con TOKEN inyectado desde el Secret credenciales-kubecafe (clave API_TOKEN)
+
+$ kubectl create ns kcqa-bdd-s04-r02-positiva
+namespace/kcqa-bdd-s04-r02-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/02-secret-base64-roto/02-secret-base64-roto.yaml 'key: API_TOKEN' '# MUTANTE QA (pytest-bdd): key: API_TOKEN ->               key: TOKEN_SECRETO' '              key: TOKEN_SECRETO'
+mutacion aplicada en $TMP/02-secret-base64-roto/02-secret-base64-roto.yaml: 'key: API_TOKEN' -> '              key: TOKEN_SECRETO'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s04-r02-positiva -f $TMP/02-secret-base64-roto/02-secret-base64-roto.yaml
+secret/credenciales-kubecafe created
+pod/caja-reto-02 created
+[exit 0 · 0.10 s]
+$ sleep 6
+$ kubectl get pod caja-reto-02 -n kcqa-bdd-s04-r02-positiva -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod caja-reto-02 -n kcqa-bdd-s04-r02-positiva -o wide
+NAME           READY   STATUS                       RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+caja-reto-02   0/1     CreateContainerConfigError   0          6s    10.244.2.7   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s04-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r02-positiva" deleted
+[exit 0 · 10.13 s]

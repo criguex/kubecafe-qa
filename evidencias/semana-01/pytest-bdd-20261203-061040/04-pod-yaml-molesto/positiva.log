@@ -1,0 +1,30 @@
+# Reto 04 positiva: con el YAML corregido el API server acepta el manifiesto y el Pod queda Running
+# REQ-04: kubectl apply debe aceptar el manifiesto y el Pod reto-04-sintaxis debe llegar a Running
+
+$ kubectl create ns kcqa-bdd-s01-r04-positiva
+namespace/kcqa-bdd-s01-r04-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s01-r04-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/04-pod-yaml-molesto.yaml
+pod/reto-04-sintaxis created
+[exit 0 · 0.08 s]
+$ sleep 10
+$ kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-04-sintaxis   1/1     Running   0          10s   10.244.2.8   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ sleep 20
+$ kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-04-sintaxis   1/1     Running   0          30s   10.244.2.8   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r04-positiva" deleted
+[exit 0 · 10.13 s]

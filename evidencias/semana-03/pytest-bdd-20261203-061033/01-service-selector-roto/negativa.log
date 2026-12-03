@@ -1,0 +1,17 @@
+# Reto 01 negativa: el selector equivocado deja los Endpoints vacíos
+# REQ-01: el Service barra-svc debe tener Endpoints no vacios y un curl desde un Pod cliente debe devolver 200
+
+$ kubectl create ns kcqa-bdd-s03-r01-negativa
+namespace/kcqa-bdd-s03-r01-negativa created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s03-r01-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-03-services-gateway/2.reto-roto/01-service-selector-roto.yaml
+deployment.apps/kubecafe-barra created
+service/barra-svc created
+[exit 0 · 0.14 s]
+$ sleep 5
+$ kubectl get endpoints barra-svc -n kcqa-bdd-s03-r01-negativa -o 'jsonpath={.subsets}'
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+[exit 0 · 0.05 s]
+$ kubectl delete ns kcqa-bdd-s03-r01-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r01-negativa" deleted
+[exit 0 · 10.32 s]

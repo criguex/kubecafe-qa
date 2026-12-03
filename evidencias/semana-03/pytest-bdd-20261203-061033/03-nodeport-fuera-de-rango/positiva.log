@@ -1,0 +1,34 @@
+# Reto 03 positiva: con el nodePort corregido el Service responde 200 en un worker
+# REQ-03: el Service vitrina-svc debe crearse con un nodePort valido (30000-32767) y responder 200 por ese puerto en un worker
+
+$ kubectl create ns kcqa-bdd-s03-r03-positiva
+namespace/kcqa-bdd-s03-r03-positiva created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s03-r03-positiva -f $TMP/kcqa-menu-backend.yaml
+deployment.apps/kcqa-menu-backend created
+[exit 0 · 0.08 s]
+$ kubectl rollout status deployment/kcqa-menu-backend -n kcqa-bdd-s03-r03-positiva --timeout=60s
+Waiting for deployment "kcqa-menu-backend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kcqa-menu-backend" successfully rolled out
+[exit 0 · 0.52 s]
+$ kubectl apply -n kcqa-bdd-s03-r03-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-03/03-nodeport-fuera-de-rango.yaml
+service/vitrina-svc created
+[exit 0 · 0.11 s]
+$ sleep 5
+$ kubectl delete pod kcqa-client -n kcqa-bdd-s03-r03-positiva --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.05 s]
+$ kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s03-r03-positiva --restart=Never --command -- sleep 120
+pod/kcqa-client created
+[exit 0 · 0.06 s]
+$ kubectl wait --for=condition=Ready pod/kcqa-client -n kcqa-bdd-s03-r03-positiva --timeout=60s
+pod/kcqa-client condition met
+[exit 0 · 0.49 s]
+$ kubectl get svc vitrina-svc -n kcqa-bdd-s03-r03-positiva -o 'jsonpath={.spec.ports[0].nodePort}'
+30090[exit 0 · 0.06 s]
+$ kubectl get node kubecafe-worker -o 'jsonpath={.status.addresses[?(@.type=="InternalIP")].address}'
+172.18.0.4[exit 0 · 0.06 s]
+$ kubectl exec -n kcqa-bdd-s03-r03-positiva kcqa-client -- curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://172.18.0.4:30090
+200[exit 0 · 0.10 s]
+$ kubectl delete ns kcqa-bdd-s03-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r03-positiva" deleted
+[exit 0 · 42.41 s]

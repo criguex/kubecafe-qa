@@ -1,0 +1,132 @@
+[
+  {
+    "reto": "estaticos",
+    "caso": "yamllint",
+    "req_id": "yamllint -c .yamllint.yml no debe reportar errores en los 4 archivos de criguex/semana-05",
+    "comando": "yamllint -c .yamllint.yml semana-05/; yamllint -c .yamllint.yml semana-05/",
+    "esperado": "exit 0",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/estaticos/yamllint.log"
+  },
+  {
+    "reto": "01-liveness-probe-ruta-rota",
+    "caso": "negativa",
+    "req_id": "REQ-01: el Pod debe quedar Ready y SIN reinicios sostenidos; livenessProbe debe apuntar a una ruta que nginx responda con 200",
+    "comando": "kubectl apply -n kcqa-bdd-s05-r01-negativa -f 01-liveness-probe-ruta-rota.yaml; sleep 20; kubectl get pod reto-01-probe -n kcqa-bdd-s05-r01-negativa -o jsonpath (ready+restartCount)",
+    "esperado": "NO CUMPLE (ready != true o restartCount != 0)",
+    "obtenido": "ready=true restarts=2",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/01-liveness-probe-ruta-rota/negativa.log"
+  },
+  {
+    "reto": "01-liveness-probe-ruta-rota",
+    "caso": "positiva",
+    "req_id": "REQ-01: el Pod debe quedar Ready y SIN reinicios sostenidos; livenessProbe debe apuntar a una ruta que nginx responda con 200",
+    "comando": "kubectl apply -n kcqa-bdd-s05-r01-positiva -f 01-liveness-probe-ruta-rota.yaml; sleep 20; kubectl get pod reto-01-probe -n kcqa-bdd-s05-r01-positiva -o jsonpath (ready+restartCount); kubectl apply --dry-run=server -n kcqa-bdd-s05-r01-positiva -f 01-liveness-probe-ruta-rota.yaml; kubectl apply --dry-run=server -n kcqa-bdd-s05-r01-positiva -f 01-liveness-probe-ruta-rota.yaml",
+    "esperado": "exit 0",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/01-liveness-probe-ruta-rota/positiva.log"
+  },
+  {
+    "reto": "01-liveness-probe-ruta-rota",
+    "caso": "mutante-path",
+    "req_id": "REQ-01: el Pod debe quedar Ready y SIN reinicios sostenidos; livenessProbe debe apuntar a una ruta que nginx responda con 200",
+    "comando": "mutate_line_at 01-liveness-probe-ruta-rota.yaml linea 24: 'path: /' -> 'path: /ruta-inexistente-999'; kubectl apply -n kcqa-bdd-s05-r01-positiva -f 01-liveness-probe-ruta-rota.yaml; sleep 20; kubectl get pod reto-01-probe -n kcqa-bdd-s05-r01-positiva -o jsonpath (ready+restartCount)",
+    "esperado": "NO CUMPLE (ready != true o restartCount != 0)",
+    "obtenido": "ready=true restarts=2",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/01-liveness-probe-ruta-rota/mutante-path.log"
+  },
+  {
+    "reto": "02-pod-oomkilled-limite-bajo",
+    "caso": "negativa",
+    "req_id": "REQ-02: el Pod debe quedar Running y SIN OOMKilled; limits.memory debe ser suficiente (>=32Mi) para el proceso (~24Mi)",
+    "comando": "kubectl apply -n kcqa-bdd-s05-r02-negativa -f 02-pod-oomkilled-limite-bajo.yaml; sleep 20; kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-negativa -o jsonpath (ready+restartCount); kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-negativa -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'; kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-negativa -o jsonpath='{.status.containerStatuses[0].state.terminated.reason}'",
+    "esperado": "NO CUMPLE (restartCount != 0 o razon=OOMKilled)",
+    "obtenido": "restarts=2 razon=OOMKilled",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/02-pod-oomkilled-limite-bajo/negativa.log"
+  },
+  {
+    "reto": "02-pod-oomkilled-limite-bajo",
+    "caso": "positiva",
+    "req_id": "REQ-02: el Pod debe quedar Running y SIN OOMKilled; limits.memory debe ser suficiente (>=32Mi) para el proceso (~24Mi)",
+    "comando": "kubectl apply -n kcqa-bdd-s05-r02-positiva -f 02-pod-oomkilled-limite-bajo.yaml; sleep 35; kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o jsonpath (ready+restartCount); kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'; kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o jsonpath='{.status.containerStatuses[0].state.terminated.reason}'; kubectl apply --dry-run=server -n kcqa-bdd-s05-r02-positiva -f 02-pod-oomkilled-limite-bajo.yaml; kubectl apply --dry-run=server -n kcqa-bdd-s05-r02-positiva -f 02-pod-oomkilled-limite-bajo.yaml",
+    "esperado": "exit 0",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/02-pod-oomkilled-limite-bajo/positiva.log"
+  },
+  {
+    "reto": "02-pod-oomkilled-limite-bajo",
+    "caso": "mutante-memoria",
+    "req_id": "REQ-02: el Pod debe quedar Running y SIN OOMKilled; limits.memory debe ser suficiente (>=32Mi) para el proceso (~24Mi)",
+    "comando": "mutate_line_at 02-pod-oomkilled-limite-bajo.yaml linea 22: 'memory: \"32Mi\"' -> 'memory: \"8Mi\"'; mutate_line_at 02-pod-oomkilled-limite-bajo.yaml linea 32: 'memory: \"32Mi\"' -> 'memory: \"8Mi\"'; kubectl apply -n kcqa-bdd-s05-r02-positiva -f 02-pod-oomkilled-limite-bajo.yaml; sleep 20; kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o jsonpath (ready+restartCount); kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'; kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o jsonpath='{.status.containerStatuses[0].state.terminated.reason}'",
+    "esperado": "NO CUMPLE (restartCount != 0 o razon=OOMKilled)",
+    "obtenido": "restarts=2 razon=OOMKilled",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/02-pod-oomkilled-limite-bajo/mutante-memoria.log"
+  },
+  {
+    "reto": "03-security-context-root-bloqueado",
+    "caso": "negativa",
+    "req_id": "REQ-03: el Pod debe quedar Running/Ready con runAsNonRoot:true y responder HTTP 200 en su containerPort",
+    "comando": "kubectl apply -n kcqa-bdd-s05-r03-negativa -f 03-security-context-root-bloqueado.yaml; sleep 15; kubectl get pod reto-03-nonroot -n kcqa-bdd-s05-r03-negativa -o jsonpath='{.status.containerStatuses[0].ready}'",
+    "esperado": "NO CUMPLE (ready != true)",
+    "obtenido": "ready='false'",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/03-security-context-root-bloqueado/negativa.log"
+  },
+  {
+    "reto": "03-security-context-root-bloqueado",
+    "caso": "positiva",
+    "req_id": "REQ-03: el Pod debe quedar Running/Ready con runAsNonRoot:true y responder HTTP 200 en su containerPort",
+    "comando": "kubectl apply -n kcqa-bdd-s05-r03-positiva -f 03-security-context-root-bloqueado.yaml; sleep 15; kubectl get pod reto-03-nonroot -n kcqa-bdd-s05-r03-positiva -o jsonpath='{.status.containerStatuses[0].ready}'; kubectl exec -n kcqa-bdd-s05-r03-positiva kcqa-client -- curl -sS -o /dev/null -w %{http_code} --max-time 5 http://10.244.1.8:8080/; kubectl apply --dry-run=server -n kcqa-bdd-s05-r03-positiva -f 03-security-context-root-bloqueado.yaml; kubectl apply --dry-run=server -n kcqa-bdd-s05-r03-positiva -f 03-security-context-root-bloqueado.yaml",
+    "esperado": "exit 0",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/03-security-context-root-bloqueado/positiva.log"
+  },
+  {
+    "reto": "03-security-context-root-bloqueado",
+    "caso": "mutante-imagen",
+    "req_id": "REQ-03: el Pod debe quedar Running/Ready con runAsNonRoot:true y responder HTTP 200 en su containerPort",
+    "comando": "mutate_line_at 03-security-context-root-bloqueado.yaml linea 21: 'image: nginxinc/nginx-unprivileged:alpine' -> 'image: nginx:alpine'; kubectl apply -n kcqa-bdd-s05-r03-positiva -f 03-security-context-root-bloqueado.yaml; sleep 15; kubectl get pod reto-03-nonroot -n kcqa-bdd-s05-r03-positiva -o jsonpath='{.status.containerStatuses[0].ready}'",
+    "esperado": "NO CUMPLE (ready != true)",
+    "obtenido": "ready='false'",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/03-security-context-root-bloqueado/mutante-imagen.log"
+  },
+  {
+    "reto": "04-rbac-permisos-insuficientes",
+    "caso": "negativa",
+    "req_id": "REQ-04: el ServiceAccount auditor-reto-04 debe poder 'get' y 'list' pods en el namespace default",
+    "comando": "kubectl apply -n default -f 04-rbac-permisos-insuficientes.yaml; sleep 3; kubectl auth can-i list pods --as=system:serviceaccount:default:auditor-reto-04 -n default",
+    "esperado": "no",
+    "obtenido": "no",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/04-rbac-permisos-insuficientes/negativa.log"
+  },
+  {
+    "reto": "04-rbac-permisos-insuficientes",
+    "caso": "positiva",
+    "req_id": "REQ-04: el ServiceAccount auditor-reto-04 debe poder 'get' y 'list' pods en el namespace default",
+    "comando": "kubectl apply -n default -f 04-rbac-permisos-insuficientes.yaml; sleep 3; kubectl auth can-i list pods --as=system:serviceaccount:default:auditor-reto-04 -n default; kubectl auth can-i get pods --as=system:serviceaccount:default:auditor-reto-04 -n default; kubectl apply --dry-run=server -n default -f 04-rbac-permisos-insuficientes.yaml; kubectl apply --dry-run=server -n default -f 04-rbac-permisos-insuficientes.yaml",
+    "esperado": "exit 0",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/04-rbac-permisos-insuficientes/positiva.log"
+  },
+  {
+    "reto": "04-rbac-permisos-insuficientes",
+    "caso": "mutante-rbac",
+    "req_id": "REQ-04: el ServiceAccount auditor-reto-04 debe poder 'get' y 'list' pods en el namespace default",
+    "comando": "mutate_line_at 04-rbac-permisos-insuficientes.yaml linea 24: 'resources: [\"pods\"]' -> 'resources: [\"configmaps\"]'; mutate_line_at 04-rbac-permisos-insuficientes.yaml linea 25: 'verbs: [\"get\", \"list\"]' -> 'verbs: [\"create\"]'; kubectl apply -n default -f 04-rbac-permisos-insuficientes.yaml; sleep 3; kubectl auth can-i list pods --as=system:serviceaccount:default:auditor-reto-04 -n default",
+    "esperado": "no",
+    "obtenido": "no",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-05/pytest-bdd-20261203-061044/04-rbac-permisos-insuficientes/mutante-rbac.log"
+  }
+]

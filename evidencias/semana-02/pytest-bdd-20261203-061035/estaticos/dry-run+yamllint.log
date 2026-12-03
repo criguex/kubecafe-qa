@@ -1,0 +1,23 @@
+# Chequeo estático: los 4 YAML corregidos pasan dry-run server y yamllint
+# Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml
+
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/01-deployment-selector-roto.yaml
+deployment.apps/reto-01-selector created (server dry run)
+[exit 0 · 0.09 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/01-deployment-selector-roto.yaml
+[exit 0 · 0.10 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/02-deployment-imagen-caida-rollback.yaml
+deployment.apps/reto-02-imagen created (server dry run)
+[exit 0 · 0.08 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/02-deployment-imagen-caida-rollback.yaml
+[exit 0 · 0.10 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/03-deployment-estrategia-invalida.yaml
+deployment.apps/reto-03-estrategia created (server dry run)
+[exit 0 · 0.08 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/03-deployment-estrategia-invalida.yaml
+[exit 0 · 0.10 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/04-deployment-yaml-identacion.yaml
+deployment.apps/reto-04-estructura created (server dry run)
+[exit 0 · 0.08 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/04-deployment-yaml-identacion.yaml
+[exit 0 · 0.10 s]

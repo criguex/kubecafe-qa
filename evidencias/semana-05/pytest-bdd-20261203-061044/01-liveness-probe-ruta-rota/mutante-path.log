@@ -1,0 +1,17 @@
+# Reto 01 mutante: revertir la ruta de la liveness probe lo vuelve a romper
+# REQ-01: el Pod debe quedar Ready y SIN reinicios sostenidos; livenessProbe debe apuntar a una ruta que nginx responda con 200
+
+$ kubectl create ns kcqa-bdd-s05-r01-positiva
+namespace/kcqa-bdd-s05-r01-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s05-r01-positiva -f $TMP/01-liveness-probe-ruta-rota/01-liveness-probe-ruta-rota.yaml
+pod/reto-01-probe created
+[exit 0 · 0.07 s]
+$ sleep 20
+$ kubectl get pod reto-01-probe -n kcqa-bdd-s05-r01-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+2[exit 0 · 0.04 s]
+$ kubectl get pod reto-01-probe -n kcqa-bdd-s05-r01-positiva -o 'jsonpath={.status.containerStatuses[0].ready}'
+true[exit 0 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s05-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s05-r01-positiva" deleted
+[exit 0 · 10.14 s]

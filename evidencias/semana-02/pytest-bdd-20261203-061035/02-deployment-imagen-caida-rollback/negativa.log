@@ -1,0 +1,15 @@
+# Reto 02 negativa: la imagen fantasma nunca llega a 3/3 Ready
+# REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad
+
+$ kubectl create ns kcqa-bdd-s02-r02-negativa
+namespace/kcqa-bdd-s02-r02-negativa created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s02-r02-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-02-deployments/2.reto-roto/02-deployment-imagen-caida-rollback.yaml
+deployment.apps/reto-02-imagen created
+[exit 0 · 0.08 s]
+$ sleep 15
+$ kubectl get deploy reto-02-imagen -n kcqa-bdd-s02-r02-negativa -o 'jsonpath={.status.readyReplicas}'
+[exit 0 · 0.05 s]
+$ kubectl delete ns kcqa-bdd-s02-r02-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r02-negativa" deleted
+[exit 0 · 10.26 s]

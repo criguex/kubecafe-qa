@@ -1,0 +1,12 @@
+# Reto 04 negativa: el nombre del volumeMount que no coincide rechaza el Pod
+# REQ-04: el Pod pod-volumen-reto-04 debe ser aceptado por el API Server y llegar a Running con el volumen volumen-bodega montado en /datos
+
+$ kubectl create ns kcqa-bdd-s04-r04-negativa
+namespace/kcqa-bdd-s04-r04-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s04-r04-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-04-configuracion-almacenamiento/2.reto-roto/04-volumen-mountpath-roto.yaml
+The Pod "pod-volumen-reto-04" is invalid: spec.containers[0].volumeMounts[0].name: Not found: "datos-kubecafe"
+[exit 1 · 0.07 s]
+$ kubectl delete ns kcqa-bdd-s04-r04-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r04-negativa" deleted
+[exit 0 · 5.14 s]

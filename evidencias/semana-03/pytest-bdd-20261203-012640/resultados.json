@@ -1,0 +1,42 @@
+[
+  {
+    "reto": "estaticos",
+    "caso": "dry-run+yamllint",
+    "req_id": "Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml",
+    "comando": "kubectl apply --dry-run=server -f <archivo>; yamllint -c .yamllint.yml <archivo> (04-*.yaml)",
+    "esperado": "exit 0 en todos (1 archivos)",
+    "obtenido": "04-httproute-parentref-roto.yaml(dry=0,yl=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-012640/estaticos/dry-run+yamllint.log"
+  },
+  {
+    "reto": "04-httproute-parentref-roto",
+    "caso": "negativa",
+    "req_id": "REQ-04: el HTTPRoute kubecafe-api-route debe enlazarse al Gateway kubecafe-gateway (status.parents con Accepted=True y ResolvedRefs=True)",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r04-negativa -f cocina.yaml; kubectl apply -n kcqa-bdd-s03-r04-negativa -f gateway.yaml; kubectl apply -n kcqa-bdd-s03-r04-negativa -f 04-httproute-parentref-roto.yaml; sleep 6; kubectl get httproute kubecafe-api-route -n kcqa-bdd-s03-r04-negativa -o jsonpath='{.status.parents}'",
+    "esperado": "NO CUMPLE (status.parents vacio)",
+    "obtenido": "parents=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-012640/04-httproute-parentref-roto/negativa.log"
+  },
+  {
+    "reto": "04-httproute-parentref-roto",
+    "caso": "positiva",
+    "req_id": "REQ-04: el HTTPRoute kubecafe-api-route debe enlazarse al Gateway kubecafe-gateway (status.parents con Accepted=True y ResolvedRefs=True)",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r04-positiva -f cocina.yaml; kubectl apply -n kcqa-bdd-s03-r04-positiva -f gateway.yaml; kubectl delete httproute kubecafe-api-route -n kcqa-bdd-s03-r04-positiva; kubectl apply -n kcqa-bdd-s03-r04-positiva -f 04-httproute-parentref-roto.yaml; sleep 6",
+    "esperado": "CUMPLE (Accepted=True, ResolvedRefs=True)",
+    "obtenido": "accepted=True resolvedRefs=True",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-012640/04-httproute-parentref-roto/positiva.log"
+  },
+  {
+    "reto": "04-httproute-parentref-roto",
+    "caso": "mutante-parentref",
+    "req_id": "REQ-04: el HTTPRoute kubecafe-api-route debe enlazarse al Gateway kubecafe-gateway (status.parents con Accepted=True y ResolvedRefs=True)",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r04-positiva -f cocina.yaml; kubectl apply -n kcqa-bdd-s03-r04-positiva -f gateway.yaml; mutate_line.py 04-httproute-parentref-roto.yaml '- name: kubecafe-gateway' -> '- name: gateway-fantasma'; kubectl delete httproute kubecafe-api-route -n kcqa-bdd-s03-r04-positiva; kubectl apply -n kcqa-bdd-s03-r04-positiva -f 04-httproute-parentref-roto.yaml; sleep 6; kubectl get httproute kubecafe-api-route -n kcqa-bdd-s03-r04-positiva -o jsonpath='{.status.parents}'",
+    "esperado": "NO CUMPLE (status.parents vacio)",
+    "obtenido": "parents=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-012640/04-httproute-parentref-roto/mutante-parentref.log"
+  }
+]

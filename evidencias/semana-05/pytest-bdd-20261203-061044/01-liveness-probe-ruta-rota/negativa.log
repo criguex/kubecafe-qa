@@ -1,0 +1,17 @@
+# Reto 01 negativa: la ruta rota de la liveness probe deja el Pod inestable
+# REQ-01: el Pod debe quedar Ready y SIN reinicios sostenidos; livenessProbe debe apuntar a una ruta que nginx responda con 200
+
+$ kubectl create ns kcqa-bdd-s05-r01-negativa
+namespace/kcqa-bdd-s05-r01-negativa created
+[exit 0 · 0.03 s]
+$ kubectl apply -n kcqa-bdd-s05-r01-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-05-operacion-seguridad/2.reto-roto/01-liveness-probe-ruta-rota.yaml
+pod/reto-01-probe created
+[exit 0 · 0.08 s]
+$ sleep 20
+$ kubectl get pod reto-01-probe -n kcqa-bdd-s05-r01-negativa -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+2[exit 0 · 0.04 s]
+$ kubectl get pod reto-01-probe -n kcqa-bdd-s05-r01-negativa -o 'jsonpath={.status.containerStatuses[0].ready}'
+true[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s05-r01-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s05-r01-negativa" deleted
+[exit 0 · 10.24 s]

@@ -1,0 +1,40 @@
+# Reto 05 positiva: con la clave corregida el Pod sirve pagina.html por HTTP
+# REQ-05: el Pod web-reto-05 debe llegar a Running y servir por HTTP el archivo montado desde el ConfigMap (curl 200 con el contenido de pagina.html)
+
+$ kubectl create ns kcqa-bdd-s04-r05-positiva
+namespace/kcqa-bdd-s04-r05-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s04-r05-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/05-configmap-volumen-roto.yaml
+configmap/menu-html-reto-05 created
+pod/web-reto-05 created
+[exit 0 · 0.09 s]
+$ kubectl wait --for=condition=Ready pod/web-reto-05 -n kcqa-bdd-s04-r05-positiva --timeout=60s
+pod/web-reto-05 condition met
+[exit 0 · 2.27 s]
+$ sleep 5
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-positiva -o wide
+NAME          READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+web-reto-05   1/1     Running   0          7s    10.244.2.9   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl exec -n kcqa-bdd-s04-r05-positiva web-reto-05 -- cat /usr/share/nginx/html/index.html
+<h1>☕ Menú KubeCafé Reto 05</h1>
+[exit 0 · 0.06 s]
+$ kubectl delete pod kcqa-client -n kcqa-bdd-s04-r05-positiva --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.04 s]
+$ kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s04-r05-positiva --restart=Never --command -- sleep 120
+pod/kcqa-client created
+[exit 0 · 0.04 s]
+$ kubectl wait --for=condition=Ready pod/kcqa-client -n kcqa-bdd-s04-r05-positiva --timeout=60s
+pod/kcqa-client condition met
+[exit 0 · 1.95 s]
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-positiva -o 'jsonpath={.status.podIP}'
+10.244.2.9[exit 0 · 0.04 s]
+$ kubectl exec -n kcqa-bdd-s04-r05-positiva kcqa-client -- curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://10.244.2.9/
+200[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s04-r05-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r05-positiva" deleted
+[exit 0 · 42.16 s]

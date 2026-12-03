@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/_temp/kcqa-bdd/bin/python
+rootdir: /home/runner/work/kubecafe-qa/kubecafe-qa
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 111 items / 88 deselected / 23 selected
+
+tests/test_semana_06.py::test_reto_01_negativa_apiversion_v1_con_type_application_rechaza_el_chart_en_helm_lint PASSED [  4%]
+tests/test_semana_06.py::test_reto_01_positiva_con_apiversion_v2_helm_lint_aprueba_el_chart_y_el_pod_queda_ready PASSED [  8%]
+tests/test_semana_06.py::test_reto_01_mutante_revertir_apiversion_a_v1_lo_vuelve_a_rechazar_en_helm_lint PASSED [ 13%]
+tests/test_semana_06.py::test_chequeo_estático_reto_01_helm_lint_helm_template_yamllint_y_dryrun_server PASSED [ 17%]
+tests/test_semana_06.py::test_reto_02_negativa_la_clave_valuesimagentag_rota_rechaza_el_chart_en_lint_e_instalación PASSED [ 21%]
+tests/test_semana_06.py::test_reto_02_positiva_con_valuesimagetag_el_chart_pasa_helm_lint_y_el_pod_queda_ready_con_nginxalpine PASSED [ 26%]
+tests/test_semana_06.py::test_reto_02_mutante_revertir_la_clave_a_valuesimagentag_lo_vuelve_a_romper PASSED [ 30%]
+tests/test_semana_06.py::test_chequeo_estático_reto_02_helm_lint_helm_template_yamllint_y_dryrun_server PASSED [ 34%]
+tests/test_semana_06.py::test_reto_03_negativa_sin_nindent_el_yaml_renderizado_queda_inválido_y_la_instalación_falla PASSED [ 39%]
+tests/test_semana_06.py::test_reto_03_positiva_con_nindent_12_el_yaml_es_válido_y_el_pod_queda_ready_con_el_resources_correcto PASSED [ 43%]
+tests/test_semana_06.py::test_reto_03_mutante_quitar_nindent_12_lo_vuelve_a_romper PASSED [ 47%]
+tests/test_semana_06.py::test_chequeo_estático_reto_03_helm_lint_helm_template_yamllint_y_dryrun_server PASSED [ 52%]
+tests/test_semana_06.py::test_reto_04_negativa_selector_equivocado_deja_los_endpoints_vacíos PASSED [ 56%]
+tests/test_semana_06.py::test_reto_04_positiva_con_selector_y_targetport_corregidos_los_endpoints_no_están_vacíos_y_el_service_responde PASSED [ 60%]
+tests/test_semana_06.py::test_reto_04_mutante_revertir_el_selector_del_service_lo_vuelve_a_vaciar_los_endpoints PASSED [ 65%]
+tests/test_semana_06.py::test_chequeo_estático_reto_04_helm_lint_helm_template_yamllint_y_dryrun_server PASSED [ 69%]
+tests/test_semana_06.py::test_reto_05_negativa_el_puerto_fijo_9999_del_hook_de_prueba_hace_fallar_helm_test PASSED [ 73%]
+tests/test_semana_06.py::test_reto_05_positiva_con_el_puerto_real_del_service_helm_test_termina_en_phase_succeeded PASSED [ 78%]
+tests/test_semana_06.py::test_reto_05_mutante_revertir_el_hook_al_puerto_fijo_9999_lo_vuelve_a_hacer_fallar PASSED [ 82%]
+tests/test_semana_06.py::test_chequeo_estático_reto_05_helm_lint_helm_template_yamllint_y_dryrun_server PASSED [ 86%]
+tests/test_semana_06.py::test_reto_06_positiva__flujo_cli_completo_install_v1_upgrade_a_un_tag_roto_historial_rollback_y_upgrade_a_valuesprodyaml_corregido PASSED [ 91%]
+tests/test_semana_06.py::test_reto_06_mutante_revertir_el_tag_de_valuesprodyaml_a_la_versión_fantasma_vuelve_a_romper_el_upgrade PASSED [ 95%]
+tests/test_semana_06.py::test_chequeo_estático_reto_06_helm_lint_helm_template_yamllint_y_dryrun_server PASSED [100%]
+
+- generated xml file: /home/runner/work/kubecafe-qa/kubecafe-qa/evidencias/semana-06/pytest-bdd-20261203-061046/junit.xml -
+================ 23 passed, 88 deselected in 521.30s (0:08:41) =================

@@ -1,0 +1,102 @@
+[
+  {
+    "reto": "estaticos",
+    "caso": "dry-run+yamllint",
+    "req_id": "Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml",
+    "comando": "kubectl apply --dry-run=server -f <archivo>; yamllint -c .yamllint.yml <archivo> (0[1-3]-*.yaml)",
+    "esperado": "exit 0 en todos (3 archivos)",
+    "obtenido": "01-service-selector-roto.yaml(dry=0,yl=0) 02-service-targetport-incorrecto.yaml(dry=0,yl=0) 03-nodeport-fuera-de-rango.yaml(dry=0,yl=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/estaticos/dry-run+yamllint.log"
+  },
+  {
+    "reto": "01-service-selector-roto",
+    "caso": "negativa",
+    "req_id": "REQ-01: el Service barra-svc debe tener Endpoints no vacios y un curl desde un Pod cliente debe devolver 200",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r01-negativa -f 01-service-selector-roto.yaml; sleep 5; kubectl get endpoints barra-svc -n kcqa-bdd-s03-r01-negativa -o jsonpath='{.subsets}'",
+    "esperado": "NO CUMPLE (Endpoints vacios)",
+    "obtenido": "subsets=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/01-service-selector-roto/negativa.log"
+  },
+  {
+    "reto": "01-service-selector-roto",
+    "caso": "positiva",
+    "req_id": "REQ-01: el Service barra-svc debe tener Endpoints no vacios y un curl desde un Pod cliente debe devolver 200",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r01-positiva -f 01-service-selector-roto.yaml; kubectl rollout status deployment/kubecafe-barra -n kcqa-bdd-s03-r01-positiva --timeout=60s; sleep 5; kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s03-r01-positiva -- sleep 120",
+    "esperado": "CUMPLE (Endpoints no vacios, curl 200)",
+    "obtenido": "subsets_no_vacio=True http_code=200",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/01-service-selector-roto/positiva.log"
+  },
+  {
+    "reto": "01-service-selector-roto",
+    "caso": "mutante-selector",
+    "req_id": "REQ-01: el Service barra-svc debe tener Endpoints no vacios y un curl desde un Pod cliente debe devolver 200",
+    "comando": "mutate_service_selector.py 01-service-selector-roto.yaml tras 'name: barra-svc': 'app: kubecafe-barra' -> 'app: barra-equivocada'; kubectl apply -n kcqa-bdd-s03-r01-positiva -f 01-service-selector-roto.yaml; sleep 5; kubectl get endpoints barra-svc -n kcqa-bdd-s03-r01-positiva -o jsonpath='{.subsets}'",
+    "esperado": "NO CUMPLE (Endpoints vacios)",
+    "obtenido": "subsets=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/01-service-selector-roto/mutante-selector.log"
+  },
+  {
+    "reto": "02-service-targetport-incorrecto",
+    "caso": "negativa",
+    "req_id": "REQ-02: el Service caja-svc debe tener Endpoints en el puerto 80 y un curl desde un Pod cliente debe devolver 200",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r02-negativa -f 02-service-targetport-incorrecto.yaml; kubectl rollout status deployment/kubecafe-caja -n kcqa-bdd-s03-r02-negativa --timeout=60s; sleep 5; kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s03-r02-negativa -- sleep 120; kubectl exec -n kcqa-bdd-s03-r02-negativa kcqa-client -- curl -sS -o /dev/null -w %{http_code} --max-time 5 http://caja-svc",
+    "esperado": "NO CUMPLE (connection refused u otro != 200)",
+    "obtenido": "http_code=000",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/02-service-targetport-incorrecto/negativa.log"
+  },
+  {
+    "reto": "02-service-targetport-incorrecto",
+    "caso": "positiva",
+    "req_id": "REQ-02: el Service caja-svc debe tener Endpoints en el puerto 80 y un curl desde un Pod cliente debe devolver 200",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r02-positiva -f 02-service-targetport-incorrecto.yaml; kubectl rollout status deployment/kubecafe-caja -n kcqa-bdd-s03-r02-positiva --timeout=60s; sleep 5; kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s03-r02-positiva -- sleep 120; kubectl exec -n kcqa-bdd-s03-r02-positiva kcqa-client -- curl -sS -o /dev/null -w %{http_code} --max-time 5 http://caja-svc",
+    "esperado": "CUMPLE (curl 200)",
+    "obtenido": "http_code=200",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/02-service-targetport-incorrecto/positiva.log"
+  },
+  {
+    "reto": "02-service-targetport-incorrecto",
+    "caso": "mutante-targetport",
+    "req_id": "REQ-02: el Service caja-svc debe tener Endpoints en el puerto 80 y un curl desde un Pod cliente debe devolver 200",
+    "comando": "mutate_line.py 02-service-targetport-incorrecto.yaml 'targetPort: 80' -> 'targetPort: 9090'; kubectl apply -n kcqa-bdd-s03-r02-positiva -f 02-service-targetport-incorrecto.yaml; kubectl rollout status deployment/kubecafe-caja -n kcqa-bdd-s03-r02-positiva --timeout=60s; sleep 5; kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s03-r02-positiva -- sleep 120; kubectl exec -n kcqa-bdd-s03-r02-positiva kcqa-client -- curl -sS -o /dev/null -w %{http_code} --max-time 5 http://caja-svc",
+    "esperado": "NO CUMPLE (connection refused u otro != 200)",
+    "obtenido": "http_code=000",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/02-service-targetport-incorrecto/mutante-targetport.log"
+  },
+  {
+    "reto": "03-nodeport-fuera-de-rango",
+    "caso": "negativa",
+    "req_id": "REQ-03: el Service vitrina-svc debe crearse con un nodePort valido (30000-32767) y responder 200 por ese puerto en un worker",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r03-negativa -f 03-nodeport-fuera-de-rango.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/03-nodeport-fuera-de-rango/negativa.log"
+  },
+  {
+    "reto": "03-nodeport-fuera-de-rango",
+    "caso": "positiva",
+    "req_id": "REQ-03: el Service vitrina-svc debe crearse con un nodePort valido (30000-32767) y responder 200 por ese puerto en un worker",
+    "comando": "kubectl apply -n kcqa-bdd-s03-r03-positiva -f kcqa-menu-backend.yaml; kubectl rollout status deployment/kcqa-menu-backend -n kcqa-bdd-s03-r03-positiva --timeout=60s; kubectl apply -n kcqa-bdd-s03-r03-positiva -f 03-nodeport-fuera-de-rango.yaml; sleep 5; kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s03-r03-positiva -- sleep 120",
+    "esperado": "CUMPLE (Service creado, nodePort valido, curl 200)",
+    "obtenido": "rc=0 nodePort=30090 http_code=200",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/03-nodeport-fuera-de-rango/positiva.log"
+  },
+  {
+    "reto": "03-nodeport-fuera-de-rango",
+    "caso": "mutante-nodeport",
+    "req_id": "REQ-03: el Service vitrina-svc debe crearse con un nodePort valido (30000-32767) y responder 200 por ese puerto en un worker",
+    "comando": "mutate_line.py 03-nodeport-fuera-de-rango.yaml 'nodePort: 30090' -> 'nodePort: 8080'; kubectl apply -n kcqa-bdd-s03-r03-positiva -f 03-nodeport-fuera-de-rango.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-03/pytest-bdd-20261203-061033/03-nodeport-fuera-de-rango/mutante-nodeport.log"
+  }
+]

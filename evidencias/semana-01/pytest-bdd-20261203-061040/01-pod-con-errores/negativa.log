@@ -1,0 +1,19 @@
+# Reto 01 negativa: imagen fantasma y puerto fuera de rango no llegan a Running
+# REQ-01: el Pod reto-01-imagen debe llegar a Running y mantenerse estable (sin reinicios) con imagen valida y puerto en rango 1-65535
+
+$ kubectl create ns kcqa-bdd-s01-r01-negativa
+namespace/kcqa-bdd-s01-r01-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s01-r01-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-01-arquitectura/2.reto-roto/01-pod-con-errores.yaml
+The Pod "reto-01-imagen" is invalid: spec.containers[0].ports[0].containerPort: Invalid value: 80809: must be between 1 and 65535, inclusive
+[exit 1 · 0.12 s]
+$ sleep 3
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-negativa -o 'jsonpath={.status.phase}'
+Error from server (NotFound): pods "reto-01-imagen" not found
+[exit 1 · 0.04 s]
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-negativa -o wide
+Error from server (NotFound): pods "reto-01-imagen" not found
+[exit 1 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r01-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r01-negativa" deleted
+[exit 0 · 5.12 s]

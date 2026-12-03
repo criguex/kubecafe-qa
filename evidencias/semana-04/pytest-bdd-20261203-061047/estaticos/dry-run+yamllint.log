@@ -1,0 +1,32 @@
+# Chequeo estático: los 5 YAML corregidos pasan dry-run server y yamllint
+# Los 5 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml
+
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/01-configmap-clave-inexistente.yaml
+configmap/menu-precios-cfg created (server dry run)
+pod/barista-reto-01 created (server dry run)
+[exit 0 · 0.10 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/01-configmap-clave-inexistente.yaml
+[exit 0 · 0.07 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/02-secret-base64-roto.yaml
+secret/credenciales-kubecafe created (server dry run)
+pod/caja-reto-02 created (server dry run)
+[exit 0 · 0.09 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/02-secret-base64-roto.yaml
+[exit 0 · 0.07 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/03-pvc-pendiente-storageclass.yaml
+persistentvolume/bodega-reto-03-pv created (server dry run)
+persistentvolumeclaim/bodega-reto-03-pvc created (server dry run)
+[exit 0 · 0.09 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/03-pvc-pendiente-storageclass.yaml
+[exit 0 · 0.07 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/04-volumen-mountpath-roto.yaml
+pod/pod-volumen-reto-04 created (server dry run)
+[exit 0 · 0.07 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/04-volumen-mountpath-roto.yaml
+[exit 0 · 0.07 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/05-configmap-volumen-roto.yaml
+configmap/menu-html-reto-05 created (server dry run)
+pod/web-reto-05 created (server dry run)
+[exit 0 · 0.09 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/05-configmap-volumen-roto.yaml
+[exit 0 · 0.07 s]

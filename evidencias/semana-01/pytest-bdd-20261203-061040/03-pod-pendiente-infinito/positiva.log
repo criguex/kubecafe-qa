@@ -1,0 +1,30 @@
+# Reto 03 positiva: con recursos realistas el Pod queda Running estable
+# REQ-03: el Pod reto-03-exigente debe ser programado (Scheduled) y llegar a Running con recursos realistas para los 2 workers
+
+$ kubectl create ns kcqa-bdd-s01-r03-positiva
+namespace/kcqa-bdd-s01-r03-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s01-r03-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/03-pod-pendiente-infinito.yaml
+pod/reto-03-exigente created
+[exit 0 · 0.07 s]
+$ sleep 10
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-03-exigente   1/1     Running   0          10s   10.244.2.7   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ sleep 20
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-03-exigente   1/1     Running   0          30s   10.244.2.7   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r03-positiva" deleted
+[exit 0 · 10.13 s]

@@ -1,0 +1,22 @@
+# Reto 01 mutante-imagen: revertir a la imagen fantasma lo vuelve a romper
+# REQ-01: el Pod reto-01-imagen debe llegar a Running y mantenerse estable (sin reinicios) con imagen valida y puerto en rango 1-65535
+
+$ kubectl create ns kcqa-bdd-s01-r01-positiva
+namespace/kcqa-bdd-s01-r01-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/01-pod-con-errores/01-pod-con-errores.yaml 'image: nginx:alpine' '# MUTANTE QA (pytest-bdd): image: nginx:alpine ->       image: nginx:version-fantasma-999' '      image: nginx:version-fantasma-999'
+mutacion aplicada en $TMP/01-pod-con-errores/01-pod-con-errores.yaml: 'image: nginx:alpine' -> '      image: nginx:version-fantasma-999'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s01-r01-positiva -f $TMP/01-pod-con-errores/01-pod-con-errores.yaml
+pod/reto-01-imagen created
+[exit 0 · 0.08 s]
+$ sleep 10
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o wide
+NAME             READY   STATUS         RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-01-imagen   0/1     ErrImagePull   0          10s   10.244.2.3   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r01-positiva" deleted
+[exit 0 · 10.13 s]

@@ -1,0 +1,58 @@
+# Reto 03 negativa: sin nindent el YAML renderizado queda inválido y la instalación falla
+# REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido
+
+$ kubectl create ns kcqa-bdd-s06-r03-negativa
+namespace/kcqa-bdd-s06-r03-negativa created
+[exit 0 · 0.03 s]
+$ yamllint -d '{extends: relaxed, rules: {line-length: disable}}' $TMP/rendered.yaml
+::group::$TMP/rendered.yaml
+::warning file=$TMP/rendered.yaml,line=5,col=3::5:3 [indentation] wrong indentation: expected 0 but found 2
+::error file=$TMP/rendered.yaml,line=7,col=1::7:1 syntax error: expected '<document start>', but found '<block mapping start>' (syntax)
+::endgroup::
+
+[exit 1 · 0.06 s]
+$ kubectl apply --dry-run=server -n default -f $TMP/rendered.yaml
+error: error validating "$TMP/rendered.yaml": error validating data: [apiVersion not set, kind not set]; if you choose to ignore these errors, turn validation off with --validate=false
+[exit 1 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s06-r03-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r03-negativa" deleted
+[exit 0 · 5.11 s]
+$ helm template x ~/work/kubecafe-qa/kubecafe-qa/fk/semana-06-helm/2.reto-roto/03-template-indentacion-nindent
+---
+# Source: reto-03-chart/templates/deployment.yaml
+# 💥 Reto 03: Falta nindent al inyectar resources con toYaml
+# Pista: Agrega '| nindent 12' dentro de limits:
+  cpu: 100m
+  memory: 64Mi
+requests:
+  cpu: 25m
+  memory: 32Mi para que quede bien indentado.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: x-reto-03
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-03
+  template:
+    metadata:
+      labels:
+        app: reto-03
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - containerPort: 80
+          resources:limits:
+  cpu: 100m
+  memory: 64Mi
+requests:
+  cpu: 25m
+  memory: 32Mi
+[exit 0 · 0.03 s]
+$ helm install -n kcqa-bdd-s06-r03-negativa kcqa-bdd-s06-r03-negativa ~/work/kubecafe-qa/kubecafe-qa/fk/semana-06-helm/2.reto-roto/03-template-indentacion-nindent
+Error: INSTALLATION FAILED: unable to build kubernetes objects from release manifest: error validating "": error validating data: [apiVersion not set, kind not set]
+[exit 1 · 0.04 s]

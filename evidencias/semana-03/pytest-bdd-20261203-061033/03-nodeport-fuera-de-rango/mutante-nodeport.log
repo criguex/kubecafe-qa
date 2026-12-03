@@ -1,0 +1,15 @@
+# Reto 03 mutante: revertir el nodePort lo vuelve a romper
+# REQ-03: el Service vitrina-svc debe crearse con un nodePort valido (30000-32767) y responder 200 por ese puerto en un worker
+
+$ kubectl create ns kcqa-bdd-s03-r03-positiva
+namespace/kcqa-bdd-s03-r03-positiva created
+[exit 0 · 0.05 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/03-nodeport-fuera-de-rango/03-nodeport-fuera-de-rango.yaml 'nodePort: 30090' '# MUTANTE QA (pytest-bdd): nodePort: 30090 ->       nodePort: 8080' '      nodePort: 8080'
+mutacion aplicada en $TMP/03-nodeport-fuera-de-rango/03-nodeport-fuera-de-rango.yaml: 'nodePort: 30090' -> '      nodePort: 8080'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s03-r03-positiva -f $TMP/03-nodeport-fuera-de-rango/03-nodeport-fuera-de-rango.yaml
+The Service "vitrina-svc" is invalid: spec.ports[0].nodePort: Invalid value: 8080: provided port is not in the valid range. The range of valid ports is 30000-32767
+[exit 1 · 0.11 s]
+$ kubectl delete ns kcqa-bdd-s03-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r03-positiva" deleted
+[exit 0 · 5.16 s]

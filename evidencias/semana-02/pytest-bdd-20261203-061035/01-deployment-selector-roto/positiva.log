@@ -1,0 +1,20 @@
+# Reto 01 positiva: con el selector corregido llega a 3/3 Ready
+# REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes
+
+$ kubectl create ns kcqa-bdd-s02-r01-positiva
+namespace/kcqa-bdd-s02-r01-positiva created
+[exit 0 · 0.06 s]
+$ kubectl apply -n kcqa-bdd-s02-r01-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/01-deployment-selector-roto.yaml
+deployment.apps/reto-01-selector created
+[exit 0 · 0.08 s]
+$ kubectl rollout status deployment/reto-01-selector -n kcqa-bdd-s02-r01-positiva --timeout=60s
+Waiting for deployment "reto-01-selector" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "reto-01-selector" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "reto-01-selector" rollout to finish: 2 of 3 updated replicas are available...
+deployment "reto-01-selector" successfully rolled out
+[exit 0 · 3.74 s]
+$ kubectl get deploy reto-01-selector -n kcqa-bdd-s02-r01-positiva -o 'jsonpath={.status.readyReplicas}'
+3[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s02-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r01-positiva" deleted
+[exit 0 · 10.29 s]

@@ -1,0 +1,15 @@
+# Reto 04 mutante: revertir el nombre del volumeMount lo vuelve a romper
+# REQ-04: el Pod pod-volumen-reto-04 debe ser aceptado por el API Server y llegar a Running con el volumen volumen-bodega montado en /datos
+
+$ kubectl create ns kcqa-bdd-s04-r04-positiva
+namespace/kcqa-bdd-s04-r04-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/04-volumen-mountpath-roto/04-volumen-mountpath-roto.yaml '- name: volumen-bodega' '# MUTANTE QA (pytest-bdd): - name: volumen-bodega ->         - name: datos-kubecafe' '        - name: datos-kubecafe'
+mutacion aplicada en $TMP/04-volumen-mountpath-roto/04-volumen-mountpath-roto.yaml: '- name: volumen-bodega' -> '        - name: datos-kubecafe'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s04-r04-positiva -f $TMP/04-volumen-mountpath-roto/04-volumen-mountpath-roto.yaml
+The Pod "pod-volumen-reto-04" is invalid: spec.containers[0].volumeMounts[0].name: Not found: "datos-kubecafe"
+[exit 1 · 0.07 s]
+$ kubectl delete ns kcqa-bdd-s04-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r04-positiva" deleted
+[exit 0 · 5.12 s]

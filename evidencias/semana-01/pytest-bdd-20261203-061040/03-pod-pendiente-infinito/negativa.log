@@ -1,0 +1,19 @@
+# Reto 03 negativa: pedir 500Gi de memoria y 64 CPU deja el Pod Pending para siempre
+# REQ-03: el Pod reto-03-exigente debe ser programado (Scheduled) y llegar a Running con recursos realistas para los 2 workers
+
+$ kubectl create ns kcqa-bdd-s01-r03-negativa
+namespace/kcqa-bdd-s01-r03-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s01-r03-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-01-arquitectura/2.reto-roto/03-pod-pendiente-infinito.yaml
+pod/reto-03-exigente created
+[exit 0 · 0.08 s]
+$ sleep 8
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-negativa -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-negativa -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+reto-03-exigente   0/1     Pending   0          8s    <none>   <none>   <none>           <none>
+[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s01-r03-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r03-negativa" deleted
+[exit 0 · 5.13 s]

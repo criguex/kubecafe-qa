@@ -1,0 +1,19 @@
+# Reto 01 mutante: revertir apiVersion a v1 lo vuelve a rechazar en helm lint
+# REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart
+
+$ kubectl create ns kcqa-bdd-s06-r01-positiva
+namespace/kcqa-bdd-s06-r01-positiva created
+[exit 0 · 0.03 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/01-chart-metadata-roto/01-chart-metadata-roto/Chart.yaml 'apiVersion: v2' '# MUTANTE QA (pytest-bdd): apiVersion: v2 -> apiVersion: v1' 'apiVersion: v1'
+mutacion aplicada en $TMP/01-chart-metadata-roto/01-chart-metadata-roto/Chart.yaml: 'apiVersion: v2' -> 'apiVersion: v1'
+[exit 0 · 0.01 s]
+$ kubectl delete ns kcqa-bdd-s06-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r01-positiva" deleted
+[exit 0 · 5.11 s]
+$ helm lint $TMP/01-chart-metadata-roto/01-chart-metadata-roto
+==> Linting $TMP/01-chart-metadata-roto/01-chart-metadata-roto
+[INFO] Chart.yaml: icon is recommended
+[ERROR] Chart.yaml: chart type is not valid in apiVersion 'v1'. It is valid in apiVersion 'v2'
+
+Error: 1 chart(s) linted, 1 chart(s) failed
+[exit 1 · 0.03 s]

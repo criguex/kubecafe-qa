@@ -1,0 +1,13 @@
+# Reto 04 negativa: apiVersion e identación inválidos rechazan el manifiesto
+# REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready
+
+$ kubectl create ns kcqa-bdd-s02-r04-negativa
+namespace/kcqa-bdd-s02-r04-negativa created
+[exit 0 · 0.06 s]
+$ kubectl apply -n kcqa-bdd-s02-r04-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-02-deployments/2.reto-roto/04-deployment-yaml-identacion.yaml
+error: resource mapping not found for name: "reto-04-estructura" namespace: "" from "~/work/kubecafe-qa/kubecafe-qa/fk/semana-02-deployments/2.reto-roto/04-deployment-yaml-identacion.yaml": no matches for kind "Deployment" in version "v1"
+ensure CRDs are installed first
+[exit 1 · 0.57 s]
+$ kubectl delete ns kcqa-bdd-s02-r04-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r04-negativa" deleted
+[exit 0 · 5.17 s]

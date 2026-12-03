@@ -1,0 +1,15 @@
+# Reto 03 mutante: revertir el valor de "type" lo vuelve a romper
+# REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real
+
+$ kubectl create ns kcqa-bdd-s02-r03-positiva
+namespace/kcqa-bdd-s02-r03-positiva created
+[exit 0 · 0.06 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/03-deployment-estrategia-invalida/03-deployment-estrategia-invalida.yaml 'type: RollingUpdate' '# MUTANTE QA (pytest-bdd): type: RollingUpdate ->     type: Rollingupdates' '    type: Rollingupdates'
+mutacion aplicada en $TMP/03-deployment-estrategia-invalida/03-deployment-estrategia-invalida.yaml: 'type: RollingUpdate' -> '    type: Rollingupdates'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s02-r03-positiva -f $TMP/03-deployment-estrategia-invalida/03-deployment-estrategia-invalida.yaml
+The Deployment "reto-03-estrategia" is invalid: spec.strategy: Unsupported value: {"Type":"Rollingupdates","RollingUpdate":{"MaxUnavailable":0,"MaxSurge":1}}: supported values: "Recreate", "RollingUpdate"
+[exit 1 · 0.08 s]
+$ kubectl delete ns kcqa-bdd-s02-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r03-positiva" deleted
+[exit 0 · 5.17 s]

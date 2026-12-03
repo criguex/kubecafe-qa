@@ -1,0 +1,132 @@
+[
+  {
+    "reto": "estaticos",
+    "caso": "dry-run+yamllint",
+    "req_id": "Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml",
+    "comando": "kubectl apply --dry-run=server -f <archivo>; yamllint -c .yamllint.yml <archivo> (x4)",
+    "esperado": "exit 0 en todos (4 archivos)",
+    "obtenido": "01-deployment-selector-roto.yaml(dry=0,yl=0) 02-deployment-imagen-caida-rollback.yaml(dry=0,yl=0) 03-deployment-estrategia-invalida.yaml(dry=0,yl=0) 04-deployment-yaml-identacion.yaml(dry=0,yl=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/estaticos/dry-run+yamllint.log"
+  },
+  {
+    "reto": "01-deployment-selector-roto",
+    "caso": "negativa",
+    "req_id": "REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r01-negativa -f 01-deployment-selector-roto.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/01-deployment-selector-roto/negativa.log"
+  },
+  {
+    "reto": "01-deployment-selector-roto",
+    "caso": "positiva",
+    "req_id": "REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r01-positiva -f 01-deployment-selector-roto.yaml; kubectl rollout status deployment/reto-01-selector -n kcqa-bdd-s02-r01-positiva --timeout=60s; kubectl get deploy reto-01-selector -n kcqa-bdd-s02-r01-positiva -o jsonpath='{.status.readyReplicas}'",
+    "esperado": "CUMPLE (rollout completo, 3/3 Ready)",
+    "obtenido": "rollout_rc=0 ready=3",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/01-deployment-selector-roto/positiva.log"
+  },
+  {
+    "reto": "01-deployment-selector-roto",
+    "caso": "mutante-selector",
+    "req_id": "REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes",
+    "comando": "mutate_line.py 01-deployment-selector-roto.yaml 'app: cafeteriamovil-api' -> 'app: etiqueta-equivocada-web'; kubectl apply -n kcqa-bdd-s02-r01-positiva -f 01-deployment-selector-roto.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/01-deployment-selector-roto/mutante-selector.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "negativa",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r02-negativa -f 02-deployment-imagen-caida-rollback.yaml; sleep 15; kubectl get deploy reto-02-imagen -n kcqa-bdd-s02-r02-negativa -o jsonpath='{.status.readyReplicas}'",
+    "esperado": "NO CUMPLE (ready != 3)",
+    "obtenido": "ready=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/02-deployment-imagen-caida-rollback/negativa.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "positiva",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r02-positiva -f 02-deployment-imagen-caida-rollback.yaml; kubectl rollout status deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva --timeout=60s; kubectl get deploy reto-02-imagen -n kcqa-bdd-s02-r02-positiva -o jsonpath='{.status.readyReplicas}'; kubectl set image deployment/reto-02-imagen app=nginx:version-fantasma-prod-999 -n kcqa-bdd-s02-r02-positiva; sleep 6; kubectl get pods -n kcqa-bdd-s02-r02-positiva -l app=tienda-online --field-selector=status.phase=Running -o name | wc -l; kubectl rollout status deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva --timeout=15s; kubectl rollout undo deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva; kubectl rollout status deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva --timeout=60s; kubectl get deploy reto-02-imagen -n kcqa-bdd-s02-r02-positiva -o jsonpath='{.status.readyReplicas}'",
+    "esperado": "CUMPLE (rollout completo, 3/3 Ready)",
+    "obtenido": "rollout_rc=0 ready=3",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/02-deployment-imagen-caida-rollback/positiva.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "mutante-imagen",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "mutate_line.py 02-deployment-imagen-caida-rollback.yaml 'image: nginx:alpine' -> 'image: nginx:version-fantasma-prod-999'; kubectl apply -n kcqa-bdd-s02-r02-positiva -f 02-deployment-imagen-caida-rollback.yaml; kubectl rollout status deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva --timeout=15s",
+    "esperado": "CUMPLE (el rollout NO completa: timeout, atascado por la imagen rota)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/02-deployment-imagen-caida-rollback/mutante-imagen.log"
+  },
+  {
+    "reto": "03-deployment-estrategia-invalida",
+    "caso": "negativa",
+    "req_id": "REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r03-negativa -f 03-deployment-estrategia-invalida.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/03-deployment-estrategia-invalida/negativa.log"
+  },
+  {
+    "reto": "03-deployment-estrategia-invalida",
+    "caso": "positiva",
+    "req_id": "REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r03-positiva -f 03-deployment-estrategia-invalida.yaml; kubectl rollout status deployment/reto-03-estrategia -n kcqa-bdd-s02-r03-positiva --timeout=60s; kubectl get deploy reto-03-estrategia -n kcqa-bdd-s02-r03-positiva -o jsonpath='{.spec.strategy}'; kubectl set image deployment/reto-03-estrategia catalogo-svc=nginx:1.27-alpine -n kcqa-bdd-s02-r03-positiva; kubectl rollout status deployment/reto-03-estrategia -n kcqa-bdd-s02-r03-positiva --timeout=60s",
+    "esperado": "CUMPLE (2/2 Ready, strategy=RollingUpdate maxSurge=1/maxUnavailable=0, y el rolling update posterior completa)",
+    "obtenido": "rollout1_rc=0 ready1=2 strategy_ok=True rollout2_rc=0 ready2=2",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/03-deployment-estrategia-invalida/positiva.log"
+  },
+  {
+    "reto": "03-deployment-estrategia-invalida",
+    "caso": "mutante-type",
+    "req_id": "REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real",
+    "comando": "mutate_line.py 03-deployment-estrategia-invalida.yaml 'type: RollingUpdate' -> 'type: Rollingupdates'; kubectl apply -n kcqa-bdd-s02-r03-positiva -f 03-deployment-estrategia-invalida.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/03-deployment-estrategia-invalida/mutante-type.log"
+  },
+  {
+    "reto": "04-deployment-yaml-identacion",
+    "caso": "negativa",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r04-negativa -f 04-deployment-yaml-identacion.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/04-deployment-yaml-identacion/negativa.log"
+  },
+  {
+    "reto": "04-deployment-yaml-identacion",
+    "caso": "positiva",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready",
+    "comando": "kubectl apply -n kcqa-bdd-s02-r04-positiva -f 04-deployment-yaml-identacion.yaml; kubectl rollout status deployment/reto-04-estructura -n kcqa-bdd-s02-r04-positiva --timeout=60s; kubectl get deploy reto-04-estructura -n kcqa-bdd-s02-r04-positiva -o jsonpath='{.status.readyReplicas}'",
+    "esperado": "CUMPLE (rollout completo, 2/2 Ready)",
+    "obtenido": "rollout_rc=0 ready=2",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/04-deployment-yaml-identacion/positiva.log"
+  },
+  {
+    "reto": "04-deployment-yaml-identacion",
+    "caso": "mutante-apiversion",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready",
+    "comando": "mutate_line.py 04-deployment-yaml-identacion.yaml 'apiVersion: apps/v1' -> 'apiVersion: v1'; kubectl apply -n kcqa-bdd-s02-r04-positiva -f 04-deployment-yaml-identacion.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/pytest-bdd-20261203-061035/04-deployment-yaml-identacion/mutante-apiversion.log"
+  }
+]

@@ -1,0 +1,19 @@
+# Reto 04 positiva: con el YAML corregido llega a 2/2 Ready
+# REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready
+
+$ kubectl create ns kcqa-bdd-s02-r04-positiva
+namespace/kcqa-bdd-s02-r04-positiva created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s02-r04-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/04-deployment-yaml-identacion.yaml
+deployment.apps/reto-04-estructura created
+[exit 0 · 0.08 s]
+$ kubectl rollout status deployment/reto-04-estructura -n kcqa-bdd-s02-r04-positiva --timeout=60s
+Waiting for deployment "reto-04-estructura" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "reto-04-estructura" rollout to finish: 1 of 2 updated replicas are available...
+deployment "reto-04-estructura" successfully rolled out
+[exit 0 · 0.61 s]
+$ kubectl get deploy reto-04-estructura -n kcqa-bdd-s02-r04-positiva -o 'jsonpath={.status.readyReplicas}'
+2[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s02-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r04-positiva" deleted
+[exit 0 · 10.24 s]

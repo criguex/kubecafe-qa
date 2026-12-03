@@ -1,0 +1,232 @@
+[
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "negativa",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart",
+    "comando": "helm lint 01-chart-metadata-roto",
+    "esperado": "NO CUMPLE (helm lint debe rechazar el chart)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/01-chart-metadata-roto/negativa.log"
+  },
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "positiva",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart",
+    "comando": "helm lint 01-chart-metadata-roto; helm install -n kcqa-bdd-s06-r01-positiva kcqa-bdd-s06-r01-positiva 01-chart-metadata-roto; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r01-positiva -l app=reto-01",
+    "esperado": "CUMPLE (Running, Ready, 0 restarts)",
+    "obtenido": "phase=Running ready=true restarts=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/01-chart-metadata-roto/positiva.log"
+  },
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "mutante",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart",
+    "comando": "mutate_line.py Chart.yaml 'apiVersion: v2' -> 'apiVersion: v1'; helm lint 01-chart-metadata-roto",
+    "esperado": "NO CUMPLE (helm lint debe rechazar el chart)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/01-chart-metadata-roto/mutante.log"
+  },
+  {
+    "reto": "01-chart-metadata-roto",
+    "caso": "estaticos",
+    "req_id": "REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart",
+    "comando": "helm lint 01-chart-metadata-roto; helm template kcqa-s06 01-chart-metadata-roto; yamllint -d {...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/01-chart-metadata-roto/estaticos.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "negativa",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template",
+    "comando": "helm lint 02-template-values-roto; helm install -n kcqa-bdd-s06-r02-negativa kcqa-bdd-s06-r02-negativa 02-template-values-roto",
+    "esperado": "NO CUMPLE (INSTALLATION FAILED)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/02-template-values-roto/negativa.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "positiva",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template",
+    "comando": "helm lint 02-template-values-roto; helm install -n kcqa-bdd-s06-r02-positiva kcqa-bdd-s06-r02-positiva 02-template-values-roto; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r02-positiva -l app=reto-02",
+    "esperado": "CUMPLE (Running/Ready, 0 restarts, imagen=nginx:alpine)",
+    "obtenido": "ready=true restarts=0 imagen='nginx:alpine'",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/02-template-values-roto/positiva.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "mutante",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template",
+    "comando": "mutate_line.py templates/deployment.yaml 'image: \"{{ .Values.image.repository }}:{{ .Values.image.tag }}\"' -> 'image: \"{{ .Values.image.repository }}:{{ .Values.imagen.tag }}\"'; helm lint 02-template-values-roto",
+    "esperado": "NO CUMPLE (helm lint debe rechazar el chart)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/02-template-values-roto/mutante.log"
+  },
+  {
+    "reto": "02-template-values-roto",
+    "caso": "estaticos",
+    "req_id": "REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template",
+    "comando": "helm lint 02-template-values-roto; helm template kcqa-s06 02-template-values-roto; yamllint -d {...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/02-template-values-roto/estaticos.log"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "negativa",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido",
+    "comando": "helm template x 03-template-indentacion-nindent; yamllint -d {extends: relaxed, ...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml; helm install -n kcqa-bdd-s06-r03-negativa kcqa-bdd-s06-r03-negativa 03-template-indentacion-nindent",
+    "esperado": "NO CUMPLE (INSTALLATION FAILED)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/03-template-indentacion-nindent/negativa.log"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "positiva",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido",
+    "comando": "helm template x 03-template-indentacion-nindent; yamllint -d {extends: relaxed, ...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml; helm install -n kcqa-bdd-s06-r03-positiva kcqa-bdd-s06-r03-positiva 03-template-indentacion-nindent; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r03-positiva -l app=reto-03",
+    "esperado": "CUMPLE (Ready, requests.cpu=25m)",
+    "obtenido": "ready=true restarts=0 cpu='25m'",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/03-template-indentacion-nindent/positiva.log"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "mutante",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido",
+    "comando": "mutate_raw (sin comentario) templates/deployment.yaml '{{- toYaml .Values.resources | nindent 12 }}' -> '{{- toYaml .Values.resources }}'; helm template x 03-template-indentacion-nindent; yamllint -d {extends: relaxed, ...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml",
+    "esperado": "CUMPLE (helm template, yamllint o dry-run=server detectan el YAML invalido)",
+    "obtenido": "template_rc=0 yamllint_rc=0 dryrun_rc=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/03-template-indentacion-nindent/mutante.log"
+  },
+  {
+    "reto": "03-template-indentacion-nindent",
+    "caso": "estaticos",
+    "req_id": "REQ-03: el bloque resources debe inyectarse con 'toYaml ... | nindent 12' para producir YAML valido",
+    "comando": "helm lint 03-template-indentacion-nindent; helm template kcqa-s06 03-template-indentacion-nindent; yamllint -d {...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/03-template-indentacion-nindent/estaticos.log"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "negativa",
+    "req_id": "REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)",
+    "comando": "helm install -n kcqa-bdd-s06-r04-negativa kcqa-bdd-s06-r04-negativa 04-service-port-mismatch; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r04-negativa -l app=reto-04-web; kubectl get endpoints kcqa-bdd-s06-r04-negativa-reto-04-svc -n kcqa-bdd-s06-r04-negativa -o jsonpath='{.subsets}'",
+    "esperado": "NO CUMPLE (Endpoints vacios)",
+    "obtenido": "subsets=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/04-service-port-mismatch/negativa.log"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "positiva",
+    "req_id": "REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)",
+    "comando": "helm install -n kcqa-bdd-s06-r04-positiva kcqa-bdd-s06-r04-positiva 04-service-port-mismatch; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web; sleep 3; kubectl get endpoints kcqa-bdd-s06-r04-positiva-reto-04-svc -n kcqa-bdd-s06-r04-positiva -o jsonpath='{.subsets}'; kubectl exec -n kcqa-bdd-s06-r04-positiva kcqa-client -- curl -sS -o /dev/null -w %{http_code} --max-time 5 http://kcqa-bdd-s06-r04-positiva-reto-04-svc:80",
+    "esperado": "CUMPLE (Endpoints no vacios, curl 200)",
+    "obtenido": "endpoints_no_vacio=True http=200",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/04-service-port-mismatch/positiva.log"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "mutante",
+    "req_id": "REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)",
+    "comando": "mutate_line.py templates/service.yaml 'app: reto-04-web' -> 'app: reto-04-equivocado'; helm install -n kcqa-bdd-s06-r04-positiva kcqa-bdd-s06-r04-positiva 04-service-port-mismatch; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web; kubectl get endpoints kcqa-bdd-s06-r04-positiva-reto-04-svc -n kcqa-bdd-s06-r04-positiva -o jsonpath='{.subsets}'",
+    "esperado": "NO CUMPLE (Endpoints vacios)",
+    "obtenido": "subsets=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/04-service-port-mismatch/mutante.log"
+  },
+  {
+    "reto": "04-service-port-mismatch",
+    "caso": "estaticos",
+    "req_id": "REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)",
+    "comando": "helm lint 04-service-port-mismatch; helm template kcqa-s06 04-service-port-mismatch; yamllint -d {...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/04-service-port-mismatch/estaticos.log"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "negativa",
+    "req_id": "REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release",
+    "comando": "helm install -n kcqa-bdd-s06-r05-negativa kcqa-bdd-s06-r05-negativa 05-helm-hook-test-roto; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r05-negativa -l app=reto-05-web; helm test -n kcqa-bdd-s06-r05-negativa kcqa-bdd-s06-r05-negativa --logs; kubectl get pod kcqa-bdd-s06-r05-negativa-test-connection -n kcqa-bdd-s06-r05-negativa -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (helm test falla, Phase: Failed)",
+    "obtenido": "exit=1 phase=Failed",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/05-helm-hook-test-roto/negativa.log"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "positiva",
+    "req_id": "REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release",
+    "comando": "helm install -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva 05-helm-hook-test-roto; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web; helm test -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva --logs; kubectl get pod kcqa-bdd-s06-r05-positiva-test-connection -n kcqa-bdd-s06-r05-positiva -o jsonpath='{.status.phase}'",
+    "esperado": "CUMPLE (helm test OK, Phase: Succeeded)",
+    "obtenido": "exit=0 phase=Succeeded",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/05-helm-hook-test-roto/positiva.log"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "mutante",
+    "req_id": "REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release",
+    "comando": "mutate_line.py templates/tests/test-connection.yaml 'args: [\"-qO-\", \"http://{{ .Release.Name }}-reto-05-svc:{{ .Values.service.port }}\"]' -> 'args: [\"-qO-\", \"http://{{ .Release.Name }}-reto-05-svc:9999\"]'; helm install -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva 05-helm-hook-test-roto; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web; helm test -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva --logs; kubectl get pod kcqa-bdd-s06-r05-positiva-test-connection -n kcqa-bdd-s06-r05-positiva -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (helm test falla, Phase: Failed)",
+    "obtenido": "exit=1 phase=Failed",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/05-helm-hook-test-roto/mutante.log"
+  },
+  {
+    "reto": "05-helm-hook-test-roto",
+    "caso": "estaticos",
+    "req_id": "REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release",
+    "comando": "helm lint 05-helm-hook-test-roto; helm template kcqa-s06 05-helm-hook-test-roto; yamllint -d {...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/05-helm-hook-test-roto/estaticos.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "positiva",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release",
+    "comando": "helm install -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva 06-helm-cli-upgrade-rollback; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web; helm upgrade -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva 06-helm-cli-upgrade-rollback; sleep 8; kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web -o jsonpath (waiting.reason de cualquier pod/contenedor); helm history -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva; helm rollback -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva 1; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web; helm upgrade -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva 06-helm-cli-upgrade-rollback; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web; kubectl get deploy kcqa-bdd-s06-r06-positiva-reto-06 -n kcqa-bdd-s06-r06-positiva -o jsonpath='{.status.readyReplicas}'",
+    "esperado": "CUMPLE (readyReplicas=2)",
+    "obtenido": "readyReplicas='2'",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/06-helm-cli-upgrade-rollback/positiva.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "mutante",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release",
+    "comando": "mutate_line.py values-prod.yaml 'tag: alpine' -> 'tag: version-fantasma-999'; helm install -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva 06-helm-cli-upgrade-rollback; wait_pod_state: reintentar (cada 3s, hasta 10 veces) kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web; helm upgrade -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva 06-helm-cli-upgrade-rollback; sleep 8; kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web -o jsonpath (waiting.reason de cualquier pod/contenedor)",
+    "esperado": "CUMPLE (ErrImagePull/ImagePullBackOff por el tag inexistente)",
+    "obtenido": "razon='ErrImagePull'",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/06-helm-cli-upgrade-rollback/mutante.log"
+  },
+  {
+    "reto": "06-helm-cli-upgrade-rollback",
+    "caso": "estaticos",
+    "req_id": "REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release",
+    "comando": "helm lint 06-helm-cli-upgrade-rollback; helm template kcqa-s06 06-helm-cli-upgrade-rollback; yamllint -d {...} rendered.yaml; kubectl apply --dry-run=server -n default -f rendered.yaml",
+    "esperado": "exit 0 en los 4",
+    "obtenido": "lint_rc=0 template_rc=0 yamllint_rc=0 dryrun_rc=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-06/pytest-bdd-20261203-061046/06-helm-cli-upgrade-rollback/estaticos.log"
+  }
+]

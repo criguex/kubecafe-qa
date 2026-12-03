@@ -1,0 +1,15 @@
+# Reto 01 mutante: revertir la etiqueta del template lo vuelve a romper
+# REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes
+
+$ kubectl create ns kcqa-bdd-s02-r01-positiva
+namespace/kcqa-bdd-s02-r01-positiva created
+[exit 0 · 0.06 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/01-deployment-selector-roto/01-deployment-selector-roto.yaml 'app: cafeteriamovil-api' '# MUTANTE QA (pytest-bdd): app: cafeteriamovil-api ->       app: etiqueta-equivocada-web' '      app: etiqueta-equivocada-web'
+mutacion aplicada en $TMP/01-deployment-selector-roto/01-deployment-selector-roto.yaml: 'app: cafeteriamovil-api' -> '      app: etiqueta-equivocada-web'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s02-r01-positiva -f $TMP/01-deployment-selector-roto/01-deployment-selector-roto.yaml
+The Deployment "reto-01-selector" is invalid: spec.template.metadata.labels: Invalid value: {"app":"cafeteriamovil-api","reto":"1"}: `selector` does not match template `labels`
+[exit 1 · 0.08 s]
+$ kubectl delete ns kcqa-bdd-s02-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r01-positiva" deleted
+[exit 0 · 5.17 s]

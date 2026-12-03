@@ -1,0 +1,15 @@
+# Reto 03 negativa: la imagen root bloqueada por runAsNonRoot nunca llega a Ready
+# REQ-03: el Pod debe quedar Running/Ready con runAsNonRoot:true y responder HTTP 200 en su containerPort
+
+$ kubectl create ns kcqa-bdd-s05-r03-negativa
+namespace/kcqa-bdd-s05-r03-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s05-r03-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-05-operacion-seguridad/2.reto-roto/03-security-context-root-bloqueado.yaml
+pod/reto-03-nonroot created
+[exit 0 · 0.07 s]
+$ sleep 15
+$ kubectl get pod reto-03-nonroot -n kcqa-bdd-s05-r03-negativa -o 'jsonpath={.status.containerStatuses[0].ready}'
+false[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s05-r03-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s05-r03-negativa" deleted
+[exit 0 · 10.13 s]

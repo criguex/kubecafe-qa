@@ -1,0 +1,20 @@
+# Reto 04 positiva: con el Role sobre pods el ServiceAccount puede get y list
+# REQ-04: el ServiceAccount auditor-reto-04 debe poder 'get' y 'list' pods en el namespace default
+
+$ kubectl apply -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-05/04-rbac-permisos-insuficientes.yaml
+serviceaccount/auditor-reto-04 unchanged
+role.rbac.authorization.k8s.io/auditor-pods-role configured
+rolebinding.rbac.authorization.k8s.io/auditor-pods-binding unchanged
+[exit 0 · 0.14 s]
+$ sleep 3
+$ kubectl auth can-i list pods --as=system:serviceaccount:default:auditor-reto-04 -n default
+yes
+[exit 0 · 0.04 s]
+$ kubectl auth can-i get pods --as=system:serviceaccount:default:auditor-reto-04 -n default
+yes
+[exit 0 · 0.04 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-05/04-rbac-permisos-insuficientes.yaml
+serviceaccount/auditor-reto-04 unchanged (server dry run)
+role.rbac.authorization.k8s.io/auditor-pods-role unchanged (server dry run)
+rolebinding.rbac.authorization.k8s.io/auditor-pods-binding unchanged (server dry run)
+[exit 0 · 0.14 s]

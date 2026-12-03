@@ -1,0 +1,20 @@
+# Reto 05 negativa: la clave inexistente del volumen deja el Pod sin arrancar
+# REQ-05: el Pod web-reto-05 debe llegar a Running y servir por HTTP el archivo montado desde el ConfigMap (curl 200 con el contenido de pagina.html)
+
+$ kubectl create ns kcqa-bdd-s04-r05-negativa
+namespace/kcqa-bdd-s04-r05-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s04-r05-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-04-configuracion-almacenamiento/2.reto-roto/05-configmap-volumen-roto.yaml
+configmap/menu-html-reto-05 created
+pod/web-reto-05 created
+[exit 0 · 0.10 s]
+$ sleep 10
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-negativa -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-negativa -o wide
+NAME          READY   STATUS              RESTARTS   AGE   IP       NODE               NOMINATED NODE   READINESS GATES
+web-reto-05   0/1     ContainerCreating   0          10s   <none>   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r05-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r05-negativa" deleted
+[exit 0 · 10.13 s]

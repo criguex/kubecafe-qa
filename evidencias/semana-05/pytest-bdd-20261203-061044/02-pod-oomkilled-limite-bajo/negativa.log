@@ -1,0 +1,19 @@
+# Reto 02 negativa: el límite de memoria bajo termina en OOMKilled
+# REQ-02: el Pod debe quedar Running y SIN OOMKilled; limits.memory debe ser suficiente (>=32Mi) para el proceso (~24Mi)
+
+$ kubectl create ns kcqa-bdd-s05-r02-negativa
+namespace/kcqa-bdd-s05-r02-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s05-r02-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-05-operacion-seguridad/2.reto-roto/02-pod-oomkilled-limite-bajo.yaml
+pod/reto-02-oom created
+[exit 0 · 0.07 s]
+$ sleep 20
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-negativa -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+2[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-negativa -o 'jsonpath={.status.containerStatuses[0].ready}'
+false[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-negativa -o 'jsonpath={.status.containerStatuses[0].lastState.terminated.reason}'
+OOMKilled[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s05-r02-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s05-r02-negativa" deleted
+[exit 0 · 10.14 s]

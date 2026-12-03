@@ -1,0 +1,23 @@
+# Reto 01 mutante: revertir la clave a PRECIO_ESPRESSO lo vuelve a romper
+# REQ-01: el Pod barista-reto-01 debe llegar a Running (sin CreateContainerConfigError) con PRECIO_CAFE inyectado desde menu-precios-cfg
+
+$ kubectl create ns kcqa-bdd-s04-r01-positiva
+namespace/kcqa-bdd-s04-r01-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/01-configmap-clave-inexistente/01-configmap-clave-inexistente.yaml 'key: PRECIO_TINTO' '# MUTANTE QA (pytest-bdd): key: PRECIO_TINTO ->               key: PRECIO_ESPRESSO' '              key: PRECIO_ESPRESSO'
+mutacion aplicada en $TMP/01-configmap-clave-inexistente/01-configmap-clave-inexistente.yaml: 'key: PRECIO_TINTO' -> '              key: PRECIO_ESPRESSO'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s04-r01-positiva -f $TMP/01-configmap-clave-inexistente/01-configmap-clave-inexistente.yaml
+configmap/menu-precios-cfg created
+pod/barista-reto-01 created
+[exit 0 · 0.09 s]
+$ sleep 6
+$ kubectl get pod barista-reto-01 -n kcqa-bdd-s04-r01-positiva -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod barista-reto-01 -n kcqa-bdd-s04-r01-positiva -o wide
+NAME              READY   STATUS                       RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+barista-reto-01   0/1     CreateContainerConfigError   0          6s    10.244.2.4   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r01-positiva" deleted
+[exit 0 · 10.13 s]

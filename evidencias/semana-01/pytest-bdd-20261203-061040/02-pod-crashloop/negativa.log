@@ -1,0 +1,21 @@
+# Reto 02 negativa: el typo "echho" entra en CrashLoopBackOff
+# REQ-02: el Pod reto-02-crash debe llegar a Running y mantenerse estable (0 reinicios) por al menos 20s
+
+$ kubectl create ns kcqa-bdd-s01-r02-negativa
+namespace/kcqa-bdd-s01-r02-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s01-r02-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-01-arquitectura/2.reto-roto/02-pod-crashloop.yaml
+pod/reto-02-crash created
+[exit 0 · 0.08 s]
+$ sleep 10
+$ kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-negativa -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-negativa -o wide
+NAME            READY   STATUS             RESTARTS     AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-02-crash   0/1     CrashLoopBackOff   1 (8s ago)   10s   10.244.2.4   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-negativa -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+1[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r02-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r02-negativa" deleted
+[exit 0 · 10.12 s]

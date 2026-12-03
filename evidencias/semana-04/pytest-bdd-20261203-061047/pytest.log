@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/_temp/kcqa-bdd/bin/python
+rootdir: /home/runner/work/kubecafe-qa/kubecafe-qa
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 111 items / 95 deselected / 16 selected
+
+tests/test_semana_04.py::test_chequeo_estático_los_5_yaml_corregidos_pasan_dryrun_server_y_yamllint PASSED [  6%]
+tests/test_semana_04.py::test_reto_01_negativa_la_clave_inexistente_del_configmap_deja_el_pod_sin_arrancar PASSED [ 12%]
+tests/test_semana_04.py::test_reto_01_positiva_con_la_clave_corregida_el_pod_queda_running_con_precio_cafe3500 PASSED [ 18%]
+tests/test_semana_04.py::test_reto_01_mutante_revertir_la_clave_a_precio_espresso_lo_vuelve_a_romper PASSED [ 25%]
+tests/test_semana_04.py::test_reto_02_negativa_el_secretclave_inexistentes_dejan_el_pod_sin_arrancar PASSED [ 31%]
+tests/test_semana_04.py::test_reto_02_positiva_con_el_secretclave_corregidos_el_pod_queda_running_con_el_token_real PASSED [ 37%]
+tests/test_semana_04.py::test_reto_02_mutante_revertir_la_clave_a_token_secreto_lo_vuelve_a_romper PASSED [ 43%]
+tests/test_semana_04.py::test_reto_03_negativa_storageclass_inexistente_y_tamaño_que_no_cabe_deja_el_pvc_pending PASSED [ 50%]
+tests/test_semana_04.py::test_reto_03_positiva_con_storageclass_y_tamaño_corregidos_el_pvc_llega_a_bound PASSED [ 56%]
+tests/test_semana_04.py::test_reto_03_mutante_revertir_la_storageclass_del_pvc_lo_vuelve_a_dejar_pending PASSED [ 62%]
+tests/test_semana_04.py::test_reto_04_negativa_el_nombre_del_volumemount_que_no_coincide_rechaza_el_pod PASSED [ 68%]
+tests/test_semana_04.py::test_reto_04_positiva_con_el_nombre_corregido_el_pod_es_aceptado_y_queda_running PASSED [ 75%]
+tests/test_semana_04.py::test_reto_04_mutante_revertir_el_nombre_del_volumemount_lo_vuelve_a_romper PASSED [ 81%]
+tests/test_semana_04.py::test_reto_05_negativa_la_clave_inexistente_del_volumen_deja_el_pod_sin_arrancar PASSED [ 87%]
+tests/test_semana_04.py::test_reto_05_positiva_con_la_clave_corregida_el_pod_sirve_paginahtml_por_http PASSED [ 93%]
+tests/test_semana_04.py::test_reto_05_mutante_revertir_la_clave_a_menuhtml_lo_vuelve_a_romper PASSED [100%]
+
+- generated xml file: /home/runner/work/kubecafe-qa/kubecafe-qa/evidencias/semana-04/pytest-bdd-20261203-061047/junit.xml -
+================ 16 passed, 95 deselected in 368.68s (0:06:08) =================

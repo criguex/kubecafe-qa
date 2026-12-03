@@ -1,0 +1,52 @@
+# Reto 05 mutante: revertir el hook al puerto fijo 9999 lo vuelve a hacer fallar
+# REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release
+
+$ kubectl create ns kcqa-bdd-s06-r05-positiva
+namespace/kcqa-bdd-s06-r05-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/05-helm-hook-test-roto/05-helm-hook-test-roto/templates/tests/test-connection.yaml 'args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:{{ .Values.service.port }}"]' '# MUTANTE QA (pytest-bdd): args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:{{ .Values.service.port }}"] ->       args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:9999"]' '      args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:9999"]'
+mutacion aplicada en $TMP/05-helm-hook-test-roto/05-helm-hook-test-roto/templates/tests/test-connection.yaml: 'args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:{{ .Values.service.port }}"]' -> '      args: ["-qO-", "http://{{ .Release.Name }}-reto-05-svc:9999"]'
+[exit 0 · 0.01 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web --no-headers
+kcqa-bdd-s06-r05-positiva-reto-05-554845fd8f-s9bvl   1/1   Running   0     4s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.03 s]
+$ kubectl get pod kcqa-bdd-s06-r05-positiva-test-connection -n kcqa-bdd-s06-r05-positiva -o 'jsonpath={.status.phase}'
+Failed[exit 0 · 0.04 s]
+$ kubectl get pod kcqa-bdd-s06-r05-positiva-test-connection -n kcqa-bdd-s06-r05-positiva -o wide
+NAME                                        READY   STATUS   RESTARTS   AGE     IP           NODE              NOMINATED NODE   READINESS GATES
+kcqa-bdd-s06-r05-positiva-test-connection   0/1     Error    0          2m18s   10.244.1.6   kubecafe-worker   <none>           <none>
+[exit 0 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s06-r05-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r05-positiva" deleted
+[exit 0 · 10.36 s]
+$ helm install -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva $TMP/05-helm-hook-test-roto/05-helm-hook-test-roto
+NAME: kcqa-bdd-s06-r05-positiva
+LAST DEPLOYED: Thu Dec  3 06:16:14 2026
+NAMESPACE: kcqa-bdd-s06-r05-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+[exit 0 · 0.10 s]
+$ helm test -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva --logs
+NAME: kcqa-bdd-s06-r05-positiva
+LAST DEPLOYED: Thu Dec  3 06:16:14 2026
+NAMESPACE: kcqa-bdd-s06-r05-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE:     kcqa-bdd-s06-r05-positiva-test-connection
+Last Started:   Thu Dec  3 06:16:18 2026
+Last Completed: Thu Dec  3 06:18:36 2026
+Phase:          Failed
+
+POD LOGS: kcqa-bdd-s06-r05-positiva-test-connection (wget)
+wget: can't connect to remote host (10.96.134.239): Connection timed out
+
+Error: resource Pod/kcqa-bdd-s06-r05-positiva/kcqa-bdd-s06-r05-positiva-test-connection not ready. status: Failed, message: pod kcqa-bdd-s06-r05-positiva-test-connection failed
+[exit 1 · 138.48 s]

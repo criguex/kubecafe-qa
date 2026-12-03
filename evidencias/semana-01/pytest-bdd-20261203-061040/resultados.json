@@ -1,0 +1,172 @@
+[
+  {
+    "reto": "estaticos",
+    "caso": "dry-run+yamllint",
+    "req_id": "Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml",
+    "comando": "kubectl apply --dry-run=server -f <archivo>; yamllint -c .yamllint.yml <archivo> (x4)",
+    "esperado": "exit 0 en todos (4 archivos)",
+    "obtenido": "01-pod-con-errores.yaml(dry=0,yl=0) 02-pod-crashloop.yaml(dry=0,yl=0) 03-pod-pendiente-infinito.yaml(dry=0,yl=0) 04-pod-yaml-molesto.yaml(dry=0,yl=0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/estaticos/dry-run+yamllint.log"
+  },
+  {
+    "reto": "01-pod-con-errores",
+    "caso": "negativa",
+    "req_id": "REQ-01: el Pod reto-01-imagen debe llegar a Running y mantenerse estable (sin reinicios) con imagen valida y puerto en rango 1-65535",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r01-negativa -f 01-pod-con-errores.yaml; sleep 3; kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-negativa -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (phase != Running)",
+    "obtenido": "phase=sin-pod",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/01-pod-con-errores/negativa.log"
+  },
+  {
+    "reto": "01-pod-con-errores",
+    "caso": "positiva",
+    "req_id": "REQ-01: el Pod reto-01-imagen debe llegar a Running y mantenerse estable (sin reinicios) con imagen valida y puerto en rango 1-65535",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r01-positiva -f 01-pod-con-errores.yaml; sleep 10; kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o jsonpath (phase+restartCount); sleep 20; kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o jsonpath (phase+restartCount)",
+    "esperado": "CUMPLE (Running, 0 reinicios, en ambas mediciones)",
+    "obtenido": "(Running/0) (Running/0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/01-pod-con-errores/positiva.log"
+  },
+  {
+    "reto": "01-pod-con-errores",
+    "caso": "mutante-imagen",
+    "req_id": "REQ-01: el Pod reto-01-imagen debe llegar a Running y mantenerse estable (sin reinicios) con imagen valida y puerto en rango 1-65535",
+    "comando": "mutate_line.py 01-pod-con-errores.yaml 'image: nginx:alpine' -> 'image: nginx:version-fantasma-999'; kubectl apply -n kcqa-bdd-s01-r01-positiva -f 01-pod-con-errores.yaml; sleep 10; kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (phase != Running)",
+    "obtenido": "phase=Pending",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/01-pod-con-errores/mutante-imagen.log"
+  },
+  {
+    "reto": "01-pod-con-errores",
+    "caso": "mutante-puerto",
+    "req_id": "REQ-01: el Pod reto-01-imagen debe llegar a Running y mantenerse estable (sin reinicios) con imagen valida y puerto en rango 1-65535",
+    "comando": "mutate_line.py 01-pod-con-errores.yaml '- containerPort: 80' -> '- containerPort: 80809'; kubectl apply -n kcqa-bdd-s01-r01-positiva -f 01-pod-con-errores.yaml; kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (phase != Running)",
+    "obtenido": "phase=sin-pod",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/01-pod-con-errores/mutante-puerto.log"
+  },
+  {
+    "reto": "02-pod-crashloop",
+    "caso": "negativa",
+    "req_id": "REQ-02: el Pod reto-02-crash debe llegar a Running y mantenerse estable (0 reinicios) por al menos 20s",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r02-negativa -f 02-pod-crashloop.yaml; sleep 10; kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-negativa -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (reinicios>0 o phase != Running)",
+    "obtenido": "phase=Running restarts=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/02-pod-crashloop/negativa.log"
+  },
+  {
+    "reto": "02-pod-crashloop",
+    "caso": "positiva",
+    "req_id": "REQ-02: el Pod reto-02-crash debe llegar a Running y mantenerse estable (0 reinicios) por al menos 20s",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r02-positiva -f 02-pod-crashloop.yaml; sleep 5; kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-positiva -o jsonpath (phase+restartCount); sleep 20; kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-positiva -o jsonpath (phase+restartCount)",
+    "esperado": "CUMPLE (Running, 0 reinicios, en ambas mediciones)",
+    "obtenido": "(Running/0) (Running/0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/02-pod-crashloop/positiva.log"
+  },
+  {
+    "reto": "02-pod-crashloop",
+    "caso": "mutante-echo",
+    "req_id": "REQ-02: el Pod reto-02-crash debe llegar a Running y mantenerse estable (0 reinicios) por al menos 20s",
+    "comando": "mutate_line.py 02-pod-crashloop.yaml 'command: [\"sh\", \"-c\", \"echo \\'¡Hola Cloud Native Medellín!\\' && sleep 3600\"]' -> 'command: [\"sh\", \"-c\", \"echho \\'¡Hola Cloud Native Medellín!\\' && sleep 3600\"]'; kubectl apply -n kcqa-bdd-s01-r02-positiva -f 02-pod-crashloop.yaml; sleep 10; kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-positiva -o jsonpath='{.status.containerStatuses[0].restartCount}'",
+    "esperado": "NO CUMPLE (reinicios>0)",
+    "obtenido": "restarts=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/02-pod-crashloop/mutante-echo.log"
+  },
+  {
+    "reto": "03-pod-pendiente-infinito",
+    "caso": "negativa",
+    "req_id": "REQ-03: el Pod reto-03-exigente debe ser programado (Scheduled) y llegar a Running con recursos realistas para los 2 workers",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r03-negativa -f 03-pod-pendiente-infinito.yaml; sleep 8; kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-negativa -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (phase != Running)",
+    "obtenido": "phase=Pending",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/03-pod-pendiente-infinito/negativa.log"
+  },
+  {
+    "reto": "03-pod-pendiente-infinito",
+    "caso": "positiva",
+    "req_id": "REQ-03: el Pod reto-03-exigente debe ser programado (Scheduled) y llegar a Running con recursos realistas para los 2 workers",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r03-positiva -f 03-pod-pendiente-infinito.yaml; sleep 10; kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o jsonpath (phase+restartCount); sleep 20; kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o jsonpath (phase+restartCount)",
+    "esperado": "CUMPLE (Running en ambas mediciones)",
+    "obtenido": "(Running/0) (Running/0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/03-pod-pendiente-infinito/positiva.log"
+  },
+  {
+    "reto": "03-pod-pendiente-infinito",
+    "caso": "mutante-memory",
+    "req_id": "REQ-03: el Pod reto-03-exigente debe ser programado (Scheduled) y llegar a Running con recursos realistas para los 2 workers",
+    "comando": "mutate_line.py 03-pod-pendiente-infinito.yaml 'memory: \"128Mi\"' -> 'memory: \"500Gi\"'; kubectl apply -n kcqa-bdd-s01-r03-positiva -f 03-pod-pendiente-infinito.yaml; sleep 8; kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (phase != Running)",
+    "obtenido": "phase=Pending",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/03-pod-pendiente-infinito/mutante-memory.log"
+  },
+  {
+    "reto": "03-pod-pendiente-infinito",
+    "caso": "mutante-cpu",
+    "req_id": "REQ-03: el Pod reto-03-exigente debe ser programado (Scheduled) y llegar a Running con recursos realistas para los 2 workers",
+    "comando": "mutate_line.py 03-pod-pendiente-infinito.yaml 'cpu: \"250m\"' -> 'cpu: \"64\"'; kubectl apply -n kcqa-bdd-s01-r03-positiva -f 03-pod-pendiente-infinito.yaml; sleep 8; kubectl get pod reto-03-exigente -n kcqa-bdd-s01-r03-positiva -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (phase != Running)",
+    "obtenido": "phase=Pending",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/03-pod-pendiente-infinito/mutante-cpu.log"
+  },
+  {
+    "reto": "04-pod-yaml-molesto",
+    "caso": "negativa",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Pod reto-04-sintaxis debe llegar a Running",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r04-negativa -f 04-pod-yaml-molesto.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/04-pod-yaml-molesto/negativa.log"
+  },
+  {
+    "reto": "04-pod-yaml-molesto",
+    "caso": "positiva",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Pod reto-04-sintaxis debe llegar a Running",
+    "comando": "kubectl apply -n kcqa-bdd-s01-r04-positiva -f 04-pod-yaml-molesto.yaml; sleep 10; kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o jsonpath (phase+restartCount); sleep 20; kubectl get pod reto-04-sintaxis -n kcqa-bdd-s01-r04-positiva -o jsonpath (phase+restartCount)",
+    "esperado": "CUMPLE (Running en ambas mediciones)",
+    "obtenido": "(Running/0) (Running/0)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/04-pod-yaml-molesto/positiva.log"
+  },
+  {
+    "reto": "04-pod-yaml-molesto",
+    "caso": "mutante-apiversion",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Pod reto-04-sintaxis debe llegar a Running",
+    "comando": "mutate_line.py 04-pod-yaml-molesto.yaml 'apiVersion: v1' -> 'apiVersion: v2'; kubectl apply -n kcqa-bdd-s01-r04-positiva -f 04-pod-yaml-molesto.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/04-pod-yaml-molesto/mutante-apiversion.log"
+  },
+  {
+    "reto": "04-pod-yaml-molesto",
+    "caso": "mutante-imaeg",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Pod reto-04-sintaxis debe llegar a Running",
+    "comando": "mutate_line.py 04-pod-yaml-molesto.yaml 'image: nginx:alpine' -> 'imaeg: nginx:alpine'; kubectl apply -n kcqa-bdd-s01-r04-positiva -f 04-pod-yaml-molesto.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/04-pod-yaml-molesto/mutante-imaeg.log"
+  },
+  {
+    "reto": "04-pod-yaml-molesto",
+    "caso": "mutante-port",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Pod reto-04-sintaxis debe llegar a Running",
+    "comando": "mutate_line.py 04-pod-yaml-molesto.yaml '- containerPort: 80' -> '- port: 80'; kubectl apply -n kcqa-bdd-s01-r04-positiva -f 04-pod-yaml-molesto.yaml",
+    "esperado": "NO CUMPLE (exit != 0)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-01/pytest-bdd-20261203-061040/04-pod-yaml-molesto/mutante-port.log"
+  }
+]

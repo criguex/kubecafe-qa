@@ -1,0 +1,20 @@
+# Chequeo estático (retos 01-03): los YAML corregidos pasan dry-run server y yamllint
+# Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml
+
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-03/01-service-selector-roto.yaml
+deployment.apps/kubecafe-barra created (server dry run)
+service/barra-svc created (server dry run)
+[exit 0 · 0.14 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-03/01-service-selector-roto.yaml
+[exit 0 · 0.10 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-03/02-service-targetport-incorrecto.yaml
+deployment.apps/kubecafe-caja created (server dry run)
+service/caja-svc created (server dry run)
+[exit 0 · 0.12 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-03/02-service-targetport-incorrecto.yaml
+[exit 0 · 0.10 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-03/03-nodeport-fuera-de-rango.yaml
+service/vitrina-svc created (server dry run)
+[exit 0 · 0.10 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-03/03-nodeport-fuera-de-rango.yaml
+[exit 0 · 0.09 s]

@@ -1,0 +1,24 @@
+# Reto 04 positiva: con el nombre corregido el Pod es aceptado y queda Running
+# REQ-04: el Pod pod-volumen-reto-04 debe ser aceptado por el API Server y llegar a Running con el volumen volumen-bodega montado en /datos
+
+$ kubectl create ns kcqa-bdd-s04-r04-positiva
+namespace/kcqa-bdd-s04-r04-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s04-r04-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/04-volumen-mountpath-roto.yaml
+pod/pod-volumen-reto-04 created
+[exit 0 · 0.07 s]
+$ kubectl wait --for=condition=Ready pod/pod-volumen-reto-04 -n kcqa-bdd-s04-r04-positiva --timeout=60s
+pod/pod-volumen-reto-04 condition met
+[exit 0 · 0.43 s]
+$ sleep 5
+$ kubectl get pod pod-volumen-reto-04 -n kcqa-bdd-s04-r04-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod pod-volumen-reto-04 -n kcqa-bdd-s04-r04-positiva -o wide
+NAME                  READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+pod-volumen-reto-04   1/1     Running   0          5s    10.244.2.8   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod pod-volumen-reto-04 -n kcqa-bdd-s04-r04-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r04-positiva" deleted
+[exit 0 · 42.15 s]

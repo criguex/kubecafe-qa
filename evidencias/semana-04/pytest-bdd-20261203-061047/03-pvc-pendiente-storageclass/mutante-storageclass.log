@@ -1,0 +1,22 @@
+# Reto 03 mutante: revertir la StorageClass del PVC lo vuelve a dejar Pending
+# REQ-03: el PersistentVolumeClaim bodega-reto-03-pvc debe llegar a status.phase=Bound contra el PV estatico bodega-reto-03-pv
+
+$ kubectl delete pv bodega-reto-03-pv --ignore-not-found=true --wait=true --timeout=60s
+persistentvolume "bodega-reto-03-pv" deleted
+[exit 0 · 0.14 s]
+$ kubectl create ns kcqa-bdd-s04-r03-positiva
+namespace/kcqa-bdd-s04-r03-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_service_selector.py $TMP/03-pvc-pendiente-storageclass/03-pvc-pendiente-storageclass.yaml 'name: bodega-reto-03-pvc' 'storageClassName: manual' '# MUTANTE QA (pytest-bdd): storageClassName: manual ->   storageClassName: ssd-ultra-inexistente' '  storageClassName: ssd-ultra-inexistente'
+mutacion aplicada en $TMP/03-pvc-pendiente-storageclass/03-pvc-pendiente-storageclass.yaml: tras 'name: bodega-reto-03-pvc' -> 'storageClassName: manual' => '  storageClassName: ssd-ultra-inexistente'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s04-r03-positiva -f $TMP/03-pvc-pendiente-storageclass/03-pvc-pendiente-storageclass.yaml
+persistentvolume/bodega-reto-03-pv created
+persistentvolumeclaim/bodega-reto-03-pvc created
+[exit 0 · 0.09 s]
+$ sleep 8
+$ kubectl get pvc bodega-reto-03-pvc -n kcqa-bdd-s04-r03-positiva -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r03-positiva" deleted
+[exit 0 · 10.29 s]

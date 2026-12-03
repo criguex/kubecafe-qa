@@ -1,0 +1,19 @@
+# Reto 03 positiva: con StorageClass y tamaño corregidos el PVC llega a Bound
+# REQ-03: el PersistentVolumeClaim bodega-reto-03-pvc debe llegar a status.phase=Bound contra el PV estatico bodega-reto-03-pv
+
+$ kubectl delete pv bodega-reto-03-pv --ignore-not-found=true --wait=true --timeout=60s
+persistentvolume "bodega-reto-03-pv" deleted
+[exit 0 · 0.14 s]
+$ kubectl create ns kcqa-bdd-s04-r03-positiva
+namespace/kcqa-bdd-s04-r03-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s04-r03-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/03-pvc-pendiente-storageclass.yaml
+persistentvolume/bodega-reto-03-pv created
+persistentvolumeclaim/bodega-reto-03-pvc created
+[exit 0 · 0.09 s]
+$ sleep 8
+$ kubectl get pvc bodega-reto-03-pvc -n kcqa-bdd-s04-r03-positiva -o 'jsonpath={.status.phase}'
+Bound[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r03-positiva" deleted
+[exit 0 · 10.19 s]

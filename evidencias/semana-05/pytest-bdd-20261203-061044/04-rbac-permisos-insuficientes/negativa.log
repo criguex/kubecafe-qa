@@ -1,0 +1,18 @@
+# Reto 04 negativa: el Role sobre configmaps no deja listar pods
+# REQ-04: el ServiceAccount auditor-reto-04 debe poder 'get' y 'list' pods en el namespace default
+
+$ kubectl delete role auditor-pods-role -n default --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.04 s]
+$ kubectl delete rolebinding auditor-pods-binding -n default --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.04 s]
+$ kubectl delete serviceaccount auditor-reto-04 -n default --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.04 s]
+$ kubectl apply -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-05-operacion-seguridad/2.reto-roto/04-rbac-permisos-insuficientes.yaml
+serviceaccount/auditor-reto-04 created
+role.rbac.authorization.k8s.io/auditor-pods-role created
+rolebinding.rbac.authorization.k8s.io/auditor-pods-binding created
+[exit 0 · 0.08 s]
+$ sleep 3
+$ kubectl auth can-i list pods --as=system:serviceaccount:default:auditor-reto-04 -n default
+no
+[exit 1 · 0.04 s]

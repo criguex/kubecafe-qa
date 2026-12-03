@@ -17,9 +17,7 @@ REQUISITOS = {
 REQ_ESTATICOS = "Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml"
 CLIENTE = "kcqa-client"
 
-# El reto 03 pide un Service NodePort "responda 200"; el archivo del reto solo trae el
-# Service, asi que el arnés agrega este Deployment propio (prefijo kcqa-, igual al backend
-# de 1.ejemplos/02) solo como respaldo para medir una respuesta real, sin tocar el reto.
+# El reto solo trae el Service: este backend kcqa- (como el del arnés) da algo real que medir con el NodePort.
 MENU_BACKEND_YAML = """apiVersion: apps/v1
 kind: Deployment
 metadata:

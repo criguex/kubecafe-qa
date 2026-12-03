@@ -1,0 +1,28 @@
+# Reto 02 positiva: con el Secret/clave corregidos el Pod queda Running con el TOKEN real
+# REQ-02: el Pod caja-reto-02 debe llegar a Running (sin CreateContainerConfigError) con TOKEN inyectado desde el Secret credenciales-kubecafe (clave API_TOKEN)
+
+$ kubectl create ns kcqa-bdd-s04-r02-positiva
+namespace/kcqa-bdd-s04-r02-positiva created
+[exit 0 · 0.03 s]
+$ kubectl apply -n kcqa-bdd-s04-r02-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-04/02-secret-base64-roto.yaml
+secret/credenciales-kubecafe created
+pod/caja-reto-02 created
+[exit 0 · 0.09 s]
+$ kubectl wait --for=condition=Ready pod/caja-reto-02 -n kcqa-bdd-s04-r02-positiva --timeout=60s
+pod/caja-reto-02 condition met
+[exit 0 · 0.43 s]
+$ sleep 5
+$ kubectl get pod caja-reto-02 -n kcqa-bdd-s04-r02-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod caja-reto-02 -n kcqa-bdd-s04-r02-positiva -o wide
+NAME           READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+caja-reto-02   1/1     Running   0          5s    10.244.2.6   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.03 s]
+$ kubectl get pod caja-reto-02 -n kcqa-bdd-s04-r02-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl exec -n kcqa-bdd-s04-r02-positiva caja-reto-02 -- sh -c 'echo $TOKEN'
+kubecafe-super-token-2026
+[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s04-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r02-positiva" deleted
+[exit 0 · 42.17 s]

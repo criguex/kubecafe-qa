@@ -1,0 +1,24 @@
+# Reto 02 positiva: con 32Mi el Pod queda estable sin OOMKilled
+# REQ-02: el Pod debe quedar Running y SIN OOMKilled; limits.memory debe ser suficiente (>=32Mi) para el proceso (~24Mi)
+
+$ kubectl create ns kcqa-bdd-s05-r02-positiva
+namespace/kcqa-bdd-s05-r02-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s05-r02-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-05/02-pod-oomkilled-limite-bajo.yaml
+pod/reto-02-oom created
+[exit 0 · 0.07 s]
+$ sleep 35
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o 'jsonpath={.status.containerStatuses[0].ready}'
+true[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o 'jsonpath={.status.containerStatuses[0].lastState.terminated.reason}'
+[exit 0 · 0.03 s]
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o 'jsonpath={.status.containerStatuses[0].state.terminated.reason}'
+[exit 0 · 0.03 s]
+$ kubectl apply --dry-run=server -n kcqa-bdd-s05-r02-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-05/02-pod-oomkilled-limite-bajo.yaml
+pod/reto-02-oom unchanged (server dry run)
+[exit 0 · 0.11 s]
+$ kubectl delete ns kcqa-bdd-s05-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s05-r02-positiva" deleted
+[exit 0 · 42.16 s]

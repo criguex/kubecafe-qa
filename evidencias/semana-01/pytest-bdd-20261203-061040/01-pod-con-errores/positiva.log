@@ -1,0 +1,30 @@
+# Reto 01 positiva: con la imagen y el puerto corregidos queda Running estable
+# REQ-01: el Pod reto-01-imagen debe llegar a Running y mantenerse estable (sin reinicios) con imagen valida y puerto en rango 1-65535
+
+$ kubectl create ns kcqa-bdd-s01-r01-positiva
+namespace/kcqa-bdd-s01-r01-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s01-r01-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/01-pod-con-errores.yaml
+pod/reto-01-imagen created
+[exit 0 · 0.08 s]
+$ sleep 10
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o wide
+NAME             READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-01-imagen   1/1     Running   0          10s   10.244.2.2   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ sleep 20
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o 'jsonpath={.status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o wide
+NAME             READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+reto-01-imagen   1/1     Running   0          31s   10.244.2.2   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl get pod reto-01-imagen -n kcqa-bdd-s01-r01-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r01-positiva" deleted
+[exit 0 · 10.13 s]

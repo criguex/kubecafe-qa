@@ -1,0 +1,12 @@
+# Reto 03 negativa: la estrategia mal anidada rechaza el Deployment
+# REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real
+
+$ kubectl create ns kcqa-bdd-s02-r03-negativa
+namespace/kcqa-bdd-s02-r03-negativa created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s02-r03-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-02-deployments/2.reto-roto/03-deployment-estrategia-invalida.yaml
+Error from server (BadRequest): error when creating "~/work/kubecafe-qa/kubecafe-qa/fk/semana-02-deployments/2.reto-roto/03-deployment-estrategia-invalida.yaml": Deployment in version "v1" cannot be handled as a Deployment: strict decoding error: unknown field "spec.strategy.maxSurge", unknown field "spec.strategy.maxUnavailable"
+[exit 1 · 0.08 s]
+$ kubectl delete ns kcqa-bdd-s02-r03-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r03-negativa" deleted
+[exit 0 · 5.19 s]

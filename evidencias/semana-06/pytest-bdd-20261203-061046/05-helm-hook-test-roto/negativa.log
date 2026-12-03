@@ -1,0 +1,49 @@
+# Reto 05 negativa: el puerto fijo 9999 del hook de prueba hace fallar helm test
+# REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release
+
+$ kubectl create ns kcqa-bdd-s06-r05-negativa
+namespace/kcqa-bdd-s06-r05-negativa created
+[exit 0 · 0.03 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-negativa -l app=reto-05-web --no-headers
+kcqa-bdd-s06-r05-negativa-reto-05-554845fd8f-qf4bn   1/1   Running   0     3s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-negativa -l app=reto-05-web -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.05 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-negativa -l app=reto-05-web -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-negativa -l app=reto-05-web -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.03 s]
+$ kubectl get pod kcqa-bdd-s06-r05-negativa-test-connection -n kcqa-bdd-s06-r05-negativa -o 'jsonpath={.status.phase}'
+Failed[exit 0 · 0.04 s]
+$ kubectl get pod kcqa-bdd-s06-r05-negativa-test-connection -n kcqa-bdd-s06-r05-negativa -o wide
+NAME                                        READY   STATUS   RESTARTS   AGE     IP           NODE              NOMINATED NODE   READINESS GATES
+kcqa-bdd-s06-r05-negativa-test-connection   0/1     Error    0          2m18s   10.244.1.4   kubecafe-worker   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s06-r05-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r05-negativa" deleted
+[exit 0 · 10.43 s]
+$ helm install -n kcqa-bdd-s06-r05-negativa kcqa-bdd-s06-r05-negativa ~/work/kubecafe-qa/kubecafe-qa/fk/semana-06-helm/2.reto-roto/05-helm-hook-test-roto
+NAME: kcqa-bdd-s06-r05-negativa
+LAST DEPLOYED: Thu Dec  3 06:13:26 2026
+NAMESPACE: kcqa-bdd-s06-r05-negativa
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+[exit 0 · 0.09 s]
+$ helm test -n kcqa-bdd-s06-r05-negativa kcqa-bdd-s06-r05-negativa --logs
+NAME: kcqa-bdd-s06-r05-negativa
+LAST DEPLOYED: Thu Dec  3 06:13:26 2026
+NAMESPACE: kcqa-bdd-s06-r05-negativa
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE:     kcqa-bdd-s06-r05-negativa-test-connection
+Last Started:   Thu Dec  3 06:13:30 2026
+Last Completed: Thu Dec  3 06:15:48 2026
+Phase:          Failed
+
+POD LOGS: kcqa-bdd-s06-r05-negativa-test-connection (wget)
+wget: can't connect to remote host (10.96.177.40): Connection timed out
+
+Error: resource Pod/kcqa-bdd-s06-r05-negativa/kcqa-bdd-s06-r05-negativa-test-connection not ready. status: Failed, message: pod kcqa-bdd-s06-r05-negativa-test-connection failed
+[exit 1 · 138.39 s]

@@ -1,0 +1,35 @@
+# Reto 03 positiva: con la estrategia corregida llega a 2/2 Ready y un rolling update real también completa
+# REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real
+
+$ kubectl create ns kcqa-bdd-s02-r03-positiva
+namespace/kcqa-bdd-s02-r03-positiva created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s02-r03-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/03-deployment-estrategia-invalida.yaml
+deployment.apps/reto-03-estrategia created
+[exit 0 · 0.08 s]
+$ kubectl rollout status deployment/reto-03-estrategia -n kcqa-bdd-s02-r03-positiva --timeout=60s
+Waiting for deployment "reto-03-estrategia" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 of 2 updated replicas are available...
+deployment "reto-03-estrategia" successfully rolled out
+[exit 0 · 0.61 s]
+$ kubectl get deploy reto-03-estrategia -n kcqa-bdd-s02-r03-positiva -o 'jsonpath={.status.readyReplicas}'
+2[exit 0 · 0.06 s]
+$ kubectl get deploy reto-03-estrategia -n kcqa-bdd-s02-r03-positiva -o 'jsonpath={.spec.strategy}'
+{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"}[exit 0 · 0.05 s]
+$ kubectl set image deployment/reto-03-estrategia catalogo-svc=nginx:1.27-alpine -n kcqa-bdd-s02-r03-positiva
+deployment.apps/reto-03-estrategia image updated
+[exit 0 · 0.06 s]
+$ kubectl rollout status deployment/reto-03-estrategia -n kcqa-bdd-s02-r03-positiva --timeout=60s
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 old replicas are pending termination...
+deployment "reto-03-estrategia" successfully rolled out
+[exit 0 · 5.28 s]
+$ kubectl get deploy reto-03-estrategia -n kcqa-bdd-s02-r03-positiva -o 'jsonpath={.status.readyReplicas}'
+2[exit 0 · 0.07 s]
+$ kubectl delete ns kcqa-bdd-s02-r03-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r03-positiva" deleted
+[exit 0 · 10.29 s]

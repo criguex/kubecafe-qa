@@ -1,0 +1,12 @@
+# Reto 03 negativa: el nodePort fuera de rango rechaza el Service
+# REQ-03: el Service vitrina-svc debe crearse con un nodePort valido (30000-32767) y responder 200 por ese puerto en un worker
+
+$ kubectl create ns kcqa-bdd-s03-r03-negativa
+namespace/kcqa-bdd-s03-r03-negativa created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s03-r03-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-03-services-gateway/2.reto-roto/03-nodeport-fuera-de-rango.yaml
+The Service "vitrina-svc" is invalid: spec.ports[0].nodePort: Invalid value: 8080: provided port is not in the valid range. The range of valid ports is 30000-32767
+[exit 1 · 0.10 s]
+$ kubectl delete ns kcqa-bdd-s03-r03-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r03-negativa" deleted
+[exit 0 · 5.16 s]

@@ -1,0 +1,33 @@
+# Reto 04 mutante: revertir el selector del Service lo vuelve a vaciar los Endpoints
+# REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)
+
+$ kubectl create ns kcqa-bdd-s06-r04-positiva
+namespace/kcqa-bdd-s06-r04-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/04-service-port-mismatch/04-service-port-mismatch/templates/service.yaml 'app: reto-04-web' '# MUTANTE QA (pytest-bdd): app: reto-04-web ->     app: reto-04-equivocado' '    app: reto-04-equivocado'
+mutacion aplicada en $TMP/04-service-port-mismatch/04-service-port-mismatch/templates/service.yaml: 'app: reto-04-web' -> '    app: reto-04-equivocado'
+[exit 0 · 0.01 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web --no-headers
+kcqa-bdd-s06-r04-positiva-reto-04-67ff96d5d4-vdxsh   1/1   Running   0     3s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.04 s]
+$ kubectl get endpoints kcqa-bdd-s06-r04-positiva-reto-04-svc -n kcqa-bdd-s06-r04-positiva -o 'jsonpath={.subsets}'
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+[exit 0 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s06-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r04-positiva" deleted
+[exit 0 · 10.24 s]
+$ helm install -n kcqa-bdd-s06-r04-positiva kcqa-bdd-s06-r04-positiva $TMP/04-service-port-mismatch/04-service-port-mismatch
+NAME: kcqa-bdd-s06-r04-positiva
+LAST DEPLOYED: Thu Dec  3 06:13:13 2026
+NAMESPACE: kcqa-bdd-s06-r04-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+[exit 0 · 0.09 s]

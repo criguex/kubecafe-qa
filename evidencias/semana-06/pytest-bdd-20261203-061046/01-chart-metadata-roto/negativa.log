@@ -1,0 +1,17 @@
+# Reto 01 negativa: apiVersion v1 con type application rechaza el chart en helm lint
+# REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart
+
+$ kubectl create ns kcqa-bdd-s06-r01-negativa
+namespace/kcqa-bdd-s06-r01-negativa created
+[exit 0 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s06-r01-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r01-negativa" deleted
+[exit 0 · 5.11 s]
+$ helm lint ~/work/kubecafe-qa/kubecafe-qa/fk/semana-06-helm/2.reto-roto/01-chart-metadata-roto
+==> Linting ~/work/kubecafe-qa/kubecafe-qa/fk/semana-06-helm/2.reto-roto/01-chart-metadata-roto
+[INFO] Chart.yaml: icon is recommended
+[ERROR] Chart.yaml: chart type is not valid in apiVersion 'v1'. It is valid in apiVersion 'v2'
+[WARNING] Chart.yaml: version '1.0' is not a valid SemVerV2
+
+Error: 1 chart(s) linted, 1 chart(s) failed
+[exit 1 · 0.03 s]

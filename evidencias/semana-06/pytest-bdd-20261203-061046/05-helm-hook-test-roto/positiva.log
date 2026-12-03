@@ -1,0 +1,74 @@
+# Reto 05 positiva: con el puerto real del Service helm test termina en Phase: Succeeded
+# REQ-05: 'helm test' debe terminar en Phase: Succeeded contra el Service real del Release
+
+$ kubectl create ns kcqa-bdd-s06-r05-positiva
+namespace/kcqa-bdd-s06-r05-positiva created
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web --no-headers
+kcqa-bdd-s06-r05-positiva-reto-05-554845fd8f-jqxt8   1/1   Running   0     3s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r05-positiva -l app=reto-05-web -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.03 s]
+$ kubectl get pod kcqa-bdd-s06-r05-positiva-test-connection -n kcqa-bdd-s06-r05-positiva -o 'jsonpath={.status.phase}'
+Succeeded[exit 0 · 0.04 s]
+$ kubectl get pod kcqa-bdd-s06-r05-positiva-test-connection -n kcqa-bdd-s06-r05-positiva -o wide
+NAME                                        READY   STATUS      RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+kcqa-bdd-s06-r05-positiva-test-connection   0/1     Completed   0          2s    10.244.1.5   kubecafe-worker   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s06-r05-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r05-positiva" deleted
+[exit 0 · 10.34 s]
+$ helm install -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/05-helm-hook-test-roto
+NAME: kcqa-bdd-s06-r05-positiva
+LAST DEPLOYED: Thu Dec  3 06:15:59 2026
+NAMESPACE: kcqa-bdd-s06-r05-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+[exit 0 · 0.10 s]
+$ helm test -n kcqa-bdd-s06-r05-positiva kcqa-bdd-s06-r05-positiva --logs
+NAME: kcqa-bdd-s06-r05-positiva
+LAST DEPLOYED: Thu Dec  3 06:15:59 2026
+NAMESPACE: kcqa-bdd-s06-r05-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE:     kcqa-bdd-s06-r05-positiva-test-connection
+Last Started:   Thu Dec  3 06:16:02 2026
+Last Completed: Thu Dec  3 06:16:04 2026
+Phase:          Succeeded
+
+POD LOGS: kcqa-bdd-s06-r05-positiva-test-connection (wget)
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+
+[exit 0 · 2.23 s]

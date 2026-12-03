@@ -1,0 +1,42 @@
+# Reto 02 positiva + flujo de rollback completo: aplica 3/3, actualiza a una imagen rota sin tumbar las sanas, el rollout queda atascado, y "rollout undo" recupera 3/3
+# REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad
+
+$ kubectl create ns kcqa-bdd-s02-r02-positiva
+namespace/kcqa-bdd-s02-r02-positiva created
+[exit 0 · 0.05 s]
+$ kubectl apply -n kcqa-bdd-s02-r02-positiva -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-02/02-deployment-imagen-caida-rollback.yaml
+deployment.apps/reto-02-imagen created
+[exit 0 · 0.08 s]
+$ kubectl rollout status deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva --timeout=60s
+Waiting for deployment "reto-02-imagen" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "reto-02-imagen" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "reto-02-imagen" rollout to finish: 2 of 3 updated replicas are available...
+deployment "reto-02-imagen" successfully rolled out
+[exit 0 · 0.72 s]
+$ kubectl get deploy reto-02-imagen -n kcqa-bdd-s02-r02-positiva -o 'jsonpath={.status.readyReplicas}'
+3[exit 0 · 0.06 s]
+$ kubectl set image deployment/reto-02-imagen app=nginx:version-fantasma-prod-999 -n kcqa-bdd-s02-r02-positiva
+deployment.apps/reto-02-imagen image updated
+[exit 0 · 0.07 s]
+$ sleep 6
+$ kubectl get pods -n kcqa-bdd-s02-r02-positiva -l app=tienda-online --field-selector=status.phase=Running -o name
+pod/reto-02-imagen-6d4dbc8546-m7ldn
+pod/reto-02-imagen-6d4dbc8546-w9fzd
+pod/reto-02-imagen-6d4dbc8546-x7f24
+[exit 0 · 0.06 s]
+$ kubectl rollout status deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva --timeout=15s
+Waiting for deployment "reto-02-imagen" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+[exit 1 · 15.06 s]
+$ kubectl rollout undo deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva
+deployment.apps/reto-02-imagen rolled back
+Warning: resource deployments/reto-02-imagen was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+[exit 0 · 0.07 s]
+$ kubectl rollout status deployment/reto-02-imagen -n kcqa-bdd-s02-r02-positiva --timeout=60s
+deployment "reto-02-imagen" successfully rolled out
+[exit 0 · 0.09 s]
+$ kubectl get deploy reto-02-imagen -n kcqa-bdd-s02-r02-positiva -o 'jsonpath={.status.readyReplicas}'
+3[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s02-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s02-r02-positiva" deleted
+[exit 0 · 10.38 s]

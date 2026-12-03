@@ -1,0 +1,18 @@
+# Reto 03 negativa: StorageClass inexistente y tamaño que no cabe deja el PVC Pending
+# REQ-03: el PersistentVolumeClaim bodega-reto-03-pvc debe llegar a status.phase=Bound contra el PV estatico bodega-reto-03-pv
+
+$ kubectl delete pv bodega-reto-03-pv --ignore-not-found=true --wait=true --timeout=60s
+[exit 0 · 0.04 s]
+$ kubectl create ns kcqa-bdd-s04-r03-negativa
+namespace/kcqa-bdd-s04-r03-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s04-r03-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-04-configuracion-almacenamiento/2.reto-roto/03-pvc-pendiente-storageclass.yaml
+persistentvolume/bodega-reto-03-pv created
+persistentvolumeclaim/bodega-reto-03-pvc created
+[exit 0 · 0.09 s]
+$ sleep 8
+$ kubectl get pvc bodega-reto-03-pvc -n kcqa-bdd-s04-r03-negativa -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r03-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r03-negativa" deleted
+[exit 0 · 10.19 s]

@@ -1,0 +1,41 @@
+# Reto 04 positiva: con selector y targetPort corregidos los Endpoints no están vacíos y el Service responde
+# REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)
+
+$ kubectl create ns kcqa-bdd-s06-r04-positiva
+namespace/kcqa-bdd-s06-r04-positiva created
+[exit 0 · 0.03 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web --no-headers
+kcqa-bdd-s06-r04-positiva-reto-04-67ff96d5d4-hdk6j   1/1   Running   0     3s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.03 s]
+$ kubectl get pods -n kcqa-bdd-s06-r04-positiva -l app=reto-04-web -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.03 s]
+$ sleep 3
+$ kubectl get endpoints kcqa-bdd-s06-r04-positiva-reto-04-svc -n kcqa-bdd-s06-r04-positiva -o 'jsonpath={.subsets}'
+[{"addresses":[{"ip":"10.244.2.5","nodeName":"kubecafe-worker2","targetRef":{"kind":"Pod","name":"kcqa-bdd-s06-r04-positiva-reto-04-67ff96d5d4-hdk6j","namespace":"kcqa-bdd-s06-r04-positiva","uid":"efee142d-74a5-4149-b63a-014ade559715"}}],"ports":[{"port":80,"protocol":"TCP"}]}]Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+[exit 0 · 0.04 s]
+$ kubectl delete pod kcqa-client -n kcqa-bdd-s06-r04-positiva --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.04 s]
+$ kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s06-r04-positiva --restart=Never --command -- sleep 120
+pod/kcqa-client created
+[exit 0 · 0.04 s]
+$ kubectl wait --for=condition=Ready pod/kcqa-client -n kcqa-bdd-s06-r04-positiva --timeout=60s
+pod/kcqa-client condition met
+[exit 0 · 1.87 s]
+$ kubectl exec -n kcqa-bdd-s06-r04-positiva kcqa-client -- curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://kcqa-bdd-s06-r04-positiva-reto-04-svc:80
+200[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s06-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r04-positiva" deleted
+[exit 0 · 42.28 s]
+$ helm install -n kcqa-bdd-s06-r04-positiva kcqa-bdd-s06-r04-positiva ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch
+NAME: kcqa-bdd-s06-r04-positiva
+LAST DEPLOYED: Thu Dec  3 06:12:22 2026
+NAMESPACE: kcqa-bdd-s06-r04-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+[exit 0 · 0.09 s]

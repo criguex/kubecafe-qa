@@ -1,0 +1,16 @@
+# Reto 04 mutante-apiversion: revertir apiVersion a v2 lo vuelve a romper
+# REQ-04: kubectl apply debe aceptar el manifiesto y el Pod reto-04-sintaxis debe llegar a Running
+
+$ kubectl create ns kcqa-bdd-s01-r04-positiva
+namespace/kcqa-bdd-s01-r04-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/04-pod-yaml-molesto/04-pod-yaml-molesto.yaml 'apiVersion: v1' '# MUTANTE QA (pytest-bdd): apiVersion: v1 -> apiVersion: v2' 'apiVersion: v2'
+mutacion aplicada en $TMP/04-pod-yaml-molesto/04-pod-yaml-molesto.yaml: 'apiVersion: v1' -> 'apiVersion: v2'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s01-r04-positiva -f $TMP/04-pod-yaml-molesto/04-pod-yaml-molesto.yaml
+error: resource mapping not found for name: "reto-04-sintaxis" namespace: "" from "$TMP/04-pod-yaml-molesto/04-pod-yaml-molesto.yaml": no matches for kind "Pod" in version "v2"
+ensure CRDs are installed first
+[exit 1 · 0.08 s]
+$ kubectl delete ns kcqa-bdd-s01-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r04-positiva" deleted
+[exit 0 · 5.12 s]

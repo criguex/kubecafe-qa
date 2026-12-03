@@ -1,0 +1,8 @@
+# Chequeo estático (reto 04, HTTPRoute): el YAML corregido pasa dry-run server y yamllint
+# Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml
+
+$ kubectl apply --dry-run=server -n default -f ~/k8s/fk-upstream/aportes-comunidad/soluciones-retos/criguex/semana-03/04-httproute-parentref-roto.yaml
+httproute.gateway.networking.k8s.io/kubecafe-api-route created (server dry run)
+[exit 0 · 0.26 s]
+$ yamllint -c ~/k8s/fk-upstream/.yamllint.yml ~/k8s/fk-upstream/aportes-comunidad/soluciones-retos/criguex/semana-03/04-httproute-parentref-roto.yaml
+[exit 0 · 0.07 s]

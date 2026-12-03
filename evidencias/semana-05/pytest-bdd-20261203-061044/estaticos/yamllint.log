@@ -1,0 +1,5 @@
+# Chequeo estático: las 4 soluciones corregidas pasan yamllint
+# yamllint -c .yamllint.yml no debe reportar errores en los 4 archivos de criguex/semana-05
+
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-05
+[exit 0 · 0.07 s]

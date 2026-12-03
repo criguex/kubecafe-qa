@@ -1,0 +1,19 @@
+# Reto 02 mutante: revertir el límite de memoria a 8Mi lo vuelve a OOMKillear
+# REQ-02: el Pod debe quedar Running y SIN OOMKilled; limits.memory debe ser suficiente (>=32Mi) para el proceso (~24Mi)
+
+$ kubectl create ns kcqa-bdd-s05-r02-positiva
+namespace/kcqa-bdd-s05-r02-positiva created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s05-r02-positiva -f $TMP/02-pod-oomkilled-limite-bajo/02-pod-oomkilled-limite-bajo.yaml
+pod/reto-02-oom created
+[exit 0 · 0.08 s]
+$ sleep 20
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+2[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o 'jsonpath={.status.containerStatuses[0].ready}'
+false[exit 0 · 0.04 s]
+$ kubectl get pod reto-02-oom -n kcqa-bdd-s05-r02-positiva -o 'jsonpath={.status.containerStatuses[0].lastState.terminated.reason}'
+OOMKilled[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s05-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s05-r02-positiva" deleted
+[exit 0 · 10.13 s]

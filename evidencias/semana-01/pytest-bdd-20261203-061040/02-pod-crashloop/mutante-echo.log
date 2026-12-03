@@ -1,0 +1,18 @@
+# Reto 02 mutante: revertir "echo" a "echho" lo vuelve a romper
+# REQ-02: el Pod reto-02-crash debe llegar a Running y mantenerse estable (0 reinicios) por al menos 20s
+
+$ kubectl create ns kcqa-bdd-s01-r02-positiva
+namespace/kcqa-bdd-s01-r02-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/02-pod-crashloop/02-pod-crashloop.yaml 'command: ["sh", "-c", "echo '"'"'¡Hola Cloud Native Medellín!'"'"' && sleep 3600"]' '# MUTANTE QA (pytest-bdd): command: ["sh", "-c", "echo '"'"'¡Hola Cloud Native Medellín!'"'"' && sleep 3600"] ->       command: ["sh", "-c", "echho '"'"'¡Hola Cloud Native Medellín!'"'"' && sleep 3600"]' '      command: ["sh", "-c", "echho '"'"'¡Hola Cloud Native Medellín!'"'"' && sleep 3600"]'
+mutacion aplicada en $TMP/02-pod-crashloop/02-pod-crashloop.yaml: 'command: ["sh", "-c", "echo \'¡Hola Cloud Native Medellín!\' && sleep 3600"]' -> '      command: ["sh", "-c", "echho \'¡Hola Cloud Native Medellín!\' && sleep 3600"]'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s01-r02-positiva -f $TMP/02-pod-crashloop/02-pod-crashloop.yaml
+pod/reto-02-crash created
+[exit 0 · 0.08 s]
+$ sleep 10
+$ kubectl get pod reto-02-crash -n kcqa-bdd-s01-r02-positiva -o 'jsonpath={.status.containerStatuses[0].restartCount}'
+1[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s01-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s01-r02-positiva" deleted
+[exit 0 · 10.14 s]

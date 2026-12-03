@@ -1,0 +1,20 @@
+# Reto 01 mutante: revertir el selector del Service lo vuelve a romper
+# REQ-01: el Service barra-svc debe tener Endpoints no vacios y un curl desde un Pod cliente debe devolver 200
+
+$ kubectl create ns kcqa-bdd-s03-r01-positiva
+namespace/kcqa-bdd-s03-r01-positiva created
+[exit 0 · 0.06 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_service_selector.py $TMP/01-service-selector-roto/01-service-selector-roto.yaml 'name: barra-svc' 'app: kubecafe-barra' '# MUTANTE QA (pytest-bdd): app: kubecafe-barra ->     app: barra-equivocada' '    app: barra-equivocada'
+mutacion aplicada en $TMP/01-service-selector-roto/01-service-selector-roto.yaml: tras 'name: barra-svc' -> 'app: kubecafe-barra' => '    app: barra-equivocada'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s03-r01-positiva -f $TMP/01-service-selector-roto/01-service-selector-roto.yaml
+deployment.apps/kubecafe-barra created
+service/barra-svc created
+[exit 0 · 0.13 s]
+$ sleep 5
+$ kubectl get endpoints barra-svc -n kcqa-bdd-s03-r01-positiva -o 'jsonpath={.subsets}'
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+[exit 0 · 0.05 s]
+$ kubectl delete ns kcqa-bdd-s03-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r01-positiva" deleted
+[exit 0 · 10.31 s]

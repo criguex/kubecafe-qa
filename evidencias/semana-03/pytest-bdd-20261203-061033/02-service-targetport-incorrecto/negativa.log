@@ -1,0 +1,30 @@
+# Reto 02 negativa: el targetPort equivocado deja el Service sin respuesta
+# REQ-02: el Service caja-svc debe tener Endpoints en el puerto 80 y un curl desde un Pod cliente debe devolver 200
+
+$ kubectl create ns kcqa-bdd-s03-r02-negativa
+namespace/kcqa-bdd-s03-r02-negativa created
+[exit 0 · 0.06 s]
+$ kubectl apply -n kcqa-bdd-s03-r02-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-03-services-gateway/2.reto-roto/02-service-targetport-incorrecto.yaml
+deployment.apps/kubecafe-caja created
+service/caja-svc created
+[exit 0 · 0.13 s]
+$ kubectl rollout status deployment/kubecafe-caja -n kcqa-bdd-s03-r02-negativa --timeout=60s
+Waiting for deployment "kubecafe-caja" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kubecafe-caja" successfully rolled out
+[exit 0 · 0.52 s]
+$ sleep 5
+$ kubectl delete pod kcqa-client -n kcqa-bdd-s03-r02-negativa --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.05 s]
+$ kubectl run kcqa-client --image=curlimages/curl:8.10.1 -n kcqa-bdd-s03-r02-negativa --restart=Never --command -- sleep 120
+pod/kcqa-client created
+[exit 0 · 0.06 s]
+$ kubectl wait --for=condition=Ready pod/kcqa-client -n kcqa-bdd-s03-r02-negativa --timeout=60s
+pod/kcqa-client condition met
+[exit 0 · 1.71 s]
+$ kubectl exec -n kcqa-bdd-s03-r02-negativa kcqa-client -- curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://caja-svc
+000curl: (7) Failed to connect to caja-svc port 80 after 0 ms: Could not connect to server
+command terminated with exit code 7
+[exit 7 · 0.10 s]
+$ kubectl delete ns kcqa-bdd-s03-r02-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r02-negativa" deleted
+[exit 0 · 42.33 s]

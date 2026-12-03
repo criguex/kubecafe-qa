@@ -1,0 +1,21 @@
+fecha_corrida: 2026-12-03T06:10:43+00:00
+kubectl_cliente: Client Version: v1.37.1
+Kustomize Version: v5.8.1
+kubectl_servidor: Client Version: v1.37.1
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+helm: version.BuildInfo{Version:"v4.3.2", GitCommit:"8346aaa55e7161f7c547212d0a87f01367976727", GitTreeState:"clean", GoVersion:"go1.27.4", KubeClientVersion:"v1.37"}
+kind_clusters: kubecafe
+nodos: kubecafe-control-plane   Ready   control-plane   31s   v1.37.0
+kubecafe-worker          Ready   <none>          16s   v1.37.0
+kubecafe-worker2         Ready   <none>          16s   v1.37.0
+python: 3.12.16
+pytest: 9.2.0
+pytest-bdd: 9.0.1
+sistema: Linux 7.0.0-1020-azure
+fork: ~/work/kubecafe-qa/kubecafe-qa/fk
+fork_rama: main
+fork_commit: 0cecacaf5b984c3fafcf9262c9c6e70bbebc8230
+prefijo_namespaces: kcqa-bdd-s02-* (solo se crean y se borran namespaces con este prefijo)
+duracion_total_s: 160
+corrida_ci: https://github.com/criguex/kubecafe-qa/actions/runs/47047909472 (artefacto evidencias-semana-02)

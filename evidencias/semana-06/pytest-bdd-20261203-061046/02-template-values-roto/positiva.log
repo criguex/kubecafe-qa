@@ -1,0 +1,35 @@
+# Reto 02 positiva: con .Values.image.tag el chart pasa helm lint y el Pod queda Ready con nginx:alpine
+# REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template
+
+$ kubectl create ns kcqa-bdd-s06-r02-positiva
+namespace/kcqa-bdd-s06-r02-positiva created
+[exit 0 · 0.03 s]
+$ kubectl get pods -n kcqa-bdd-s06-r02-positiva -l app=reto-02 --no-headers
+kcqa-bdd-s06-r02-positiva-reto-02-d98c8659f-sxlfv   1/1   Running   0     3s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r02-positiva -l app=reto-02 -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.03 s]
+$ kubectl get pods -n kcqa-bdd-s06-r02-positiva -l app=reto-02 -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.03 s]
+$ kubectl get pods -n kcqa-bdd-s06-r02-positiva -l app=reto-02 -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r02-positiva -l app=reto-02 -o 'jsonpath={.items[0].spec.containers[0].image}'
+nginx:alpine[exit 0 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s06-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r02-positiva" deleted
+[exit 0 · 10.14 s]
+$ helm lint ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/02-template-values-roto
+==> Linting ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/02-template-values-roto
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+[exit 0 · 0.03 s]
+$ helm install -n kcqa-bdd-s06-r02-positiva kcqa-bdd-s06-r02-positiva ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/02-template-values-roto
+NAME: kcqa-bdd-s06-r02-positiva
+LAST DEPLOYED: Thu Dec  3 06:11:25 2026
+NAMESPACE: kcqa-bdd-s06-r02-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+[exit 0 · 0.06 s]

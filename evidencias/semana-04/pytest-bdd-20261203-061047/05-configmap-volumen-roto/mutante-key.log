@@ -1,0 +1,23 @@
+# Reto 05 mutante: revertir la clave a menu.html lo vuelve a romper
+# REQ-05: el Pod web-reto-05 debe llegar a Running y servir por HTTP el archivo montado desde el ConfigMap (curl 200 con el contenido de pagina.html)
+
+$ kubectl create ns kcqa-bdd-s04-r05-positiva
+namespace/kcqa-bdd-s04-r05-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/05-configmap-volumen-roto/05-configmap-volumen-roto.yaml '- key: pagina.html' '# MUTANTE QA (pytest-bdd): - key: pagina.html ->           - key: menu.html' '          - key: menu.html'
+mutacion aplicada en $TMP/05-configmap-volumen-roto/05-configmap-volumen-roto.yaml: '- key: pagina.html' -> '          - key: menu.html'
+[exit 0 · 0.01 s]
+$ kubectl apply -n kcqa-bdd-s04-r05-positiva -f $TMP/05-configmap-volumen-roto/05-configmap-volumen-roto.yaml
+configmap/menu-html-reto-05 created
+pod/web-reto-05 created
+[exit 0 · 0.10 s]
+$ sleep 10
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-positiva -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod web-reto-05 -n kcqa-bdd-s04-r05-positiva -o wide
+NAME          READY   STATUS              RESTARTS   AGE   IP       NODE               NOMINATED NODE   READINESS GATES
+web-reto-05   0/1     ContainerCreating   0          10s   <none>   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r05-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r05-positiva" deleted
+[exit 0 · 10.13 s]

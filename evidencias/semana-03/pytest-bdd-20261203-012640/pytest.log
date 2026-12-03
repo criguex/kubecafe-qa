@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /root/.venvs/kcqa-gw/bin/python
+rootdir: /root/k8s/kcqa-bdd
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 111 items / 107 deselected / 4 selected
+
+tests/test_semana_03.py::test_chequeo_estático_reto_04_httproute_el_yaml_corregido_pasa_dryrun_server_y_yamllint PASSED [ 25%]
+tests/test_semana_03.py::test_reto_04_negativa_el_parentref_a_un_gateway_inexistente_nunca_enlaza_el_httproute PASSED [ 50%]
+tests/test_semana_03.py::test_reto_04_positiva_con_el_parentref_corregido_el_httproute_enlaza_accepted_y_resolvedrefs_en_true PASSED [ 75%]
+tests/test_semana_03.py::test_reto_04_mutante_revertir_el_parentref_al_gateway_inexistente_lo_vuelve_a_desenlazar PASSED [100%]
+
+- generated xml file: /root/k8s/kcqa-bdd/evidencias/semana-03/pytest-bdd-20261203-012640/junit.xml -
+================= 4 passed, 107 deselected in 85.16s (0:01:25) =================

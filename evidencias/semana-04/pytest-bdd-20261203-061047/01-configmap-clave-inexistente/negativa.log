@@ -1,0 +1,20 @@
+# Reto 01 negativa: la clave inexistente del ConfigMap deja el Pod sin arrancar
+# REQ-01: el Pod barista-reto-01 debe llegar a Running (sin CreateContainerConfigError) con PRECIO_CAFE inyectado desde menu-precios-cfg
+
+$ kubectl create ns kcqa-bdd-s04-r01-negativa
+namespace/kcqa-bdd-s04-r01-negativa created
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-s04-r01-negativa -f ~/work/kubecafe-qa/kubecafe-qa/fk/semana-04-configuracion-almacenamiento/2.reto-roto/01-configmap-clave-inexistente.yaml
+configmap/menu-precios-cfg created
+pod/barista-reto-01 created
+[exit 0 · 0.10 s]
+$ sleep 6
+$ kubectl get pod barista-reto-01 -n kcqa-bdd-s04-r01-negativa -o 'jsonpath={.status.phase}'
+Pending[exit 0 · 0.04 s]
+$ kubectl get pod barista-reto-01 -n kcqa-bdd-s04-r01-negativa -o wide
+NAME              READY   STATUS                       RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+barista-reto-01   0/1     CreateContainerConfigError   0          6s    10.244.2.2   kubecafe-worker2   <none>           <none>
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s04-r01-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s04-r01-negativa" deleted
+[exit 0 · 10.14 s]

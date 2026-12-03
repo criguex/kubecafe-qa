@@ -1,0 +1,23 @@
+# Chequeo estático: los 4 YAML corregidos pasan dry-run server y yamllint
+# Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml
+
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/01-pod-con-errores.yaml
+pod/reto-01-imagen created (server dry run)
+[exit 0 · 0.08 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/01-pod-con-errores.yaml
+[exit 0 · 0.06 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/02-pod-crashloop.yaml
+pod/reto-02-crash created (server dry run)
+[exit 0 · 0.07 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/02-pod-crashloop.yaml
+[exit 0 · 0.06 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/03-pod-pendiente-infinito.yaml
+pod/reto-03-exigente created (server dry run)
+[exit 0 · 0.07 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/03-pod-pendiente-infinito.yaml
+[exit 0 · 0.06 s]
+$ kubectl apply --dry-run=server -n default -f ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/04-pod-yaml-molesto.yaml
+pod/reto-04-sintaxis created (server dry run)
+[exit 0 · 0.07 s]
+$ yamllint -c ~/work/kubecafe-qa/kubecafe-qa/fk/.yamllint.yml ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-01/04-pod-yaml-molesto.yaml
+[exit 0 · 0.07 s]

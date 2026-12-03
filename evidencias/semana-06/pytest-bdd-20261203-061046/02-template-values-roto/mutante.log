@@ -1,0 +1,21 @@
+# Reto 02 mutante: revertir la clave a .Values.imagen.tag lo vuelve a romper
+# REQ-02: el Deployment debe leer la imagen desde .Values.image.tag (clave real de values.yaml); helm template/install deben completarse sin error de template
+
+$ kubectl create ns kcqa-bdd-s06-r02-positiva
+namespace/kcqa-bdd-s06-r02-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/02-template-values-roto/02-template-values-roto/templates/deployment.yaml 'image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"' '# MUTANTE QA (pytest-bdd): image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}" ->           image: "{{ .Values.image.repository }}:{{ .Values.imagen.tag }}"' '          image: "{{ .Values.image.repository }}:{{ .Values.imagen.tag }}"'
+mutacion aplicada en $TMP/02-template-values-roto/02-template-values-roto/templates/deployment.yaml: 'image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"' -> '          image: "{{ .Values.image.repository }}:{{ .Values.imagen.tag }}"'
+[exit 0 · 0.01 s]
+$ kubectl delete ns kcqa-bdd-s06-r02-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r02-positiva" deleted
+[exit 0 · 5.11 s]
+$ helm lint $TMP/02-template-values-roto/02-template-values-roto
+==> Linting $TMP/02-template-values-roto/02-template-values-roto
+[INFO] Chart.yaml: icon is recommended
+[ERROR] templates/: reto-02-chart/templates/deployment.yaml:34:153
+  executing "reto-02-chart/templates/deployment.yaml" at <.Values.imagen.tag>:
+    nil pointer evaluating interface {}.tag
+
+Error: 1 chart(s) linted, 1 chart(s) failed
+[exit 1 · 0.03 s]

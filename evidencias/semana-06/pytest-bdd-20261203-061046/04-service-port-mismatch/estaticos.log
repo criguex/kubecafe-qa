@@ -1,0 +1,65 @@
+# Chequeo estático reto 04: helm lint, helm template, yamllint y dry-run server
+# REQ-04: el Service debe tener Endpoints no vacios y responder 200 via curl interno (selector y targetPort alineados con el Deployment/Nginx)
+
+$ yamllint -d '{extends: relaxed, rules: {line-length: disable}}' '$TMP/rendered.yaml'
+[exit 0 · 0.07 s]
+$ kubectl apply --dry-run=server -n default -f '$TMP/rendered.yaml'
+service/kcqa-s06-reto-04-svc created (server dry run)
+deployment.apps/kcqa-s06-reto-04 created (server dry run)
+[exit 0 · 0.08 s]
+$ helm lint ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch
+==> Linting ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+[exit 0 · 0.03 s]
+$ helm template kcqa-s06 ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/04-service-port-mismatch
+---
+# Source: reto-04-chart/templates/service.yaml
+# 💥 Reto 04: Service con selector y targetPort desalineados
+# Pista: El Deployment tiene label 'app: reto-04-web' y Nginx escucha en el puerto 80 (revisa values.yaml).
+#
+# Fallo original: selector: {app: reto-04-equivocado} (el Deployment usa la label
+# "app: reto-04-web", ninguna label real coincide con "reto-04-equivocado") y
+# values.yaml tenia targetPort: 8080 (Nginx del contenedor escucha en el puerto 80,
+# containerPort: 80). Descubierto en vivo, namespace kcqa-s06-r04:
+#   kubectl get endpoints r4-reto-04-svc -> ENDPOINTS vacio (<none>)
+#   kubectl get pods --show-labels -> confirma label real "app=reto-04-web"
+#   curl desde un Pod cliente a http://r4-reto-04-svc -> timeout / connection refused
+# Ajuste aplicado: selector corregido a "app: reto-04-web" (coincide con el Deployment)
+# y targetPort corregido a 80 en values.yaml (coincide con containerPort/puerto real de
+# Nginx); el Service sigue siendo generico, sigue leyendo el puerto desde values.yaml
+# (service.targetPort) en vez de un numero fijo.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kcqa-s06-reto-04-svc
+spec:
+  selector:
+    app: reto-04-web
+  ports:
+    - port: 80
+      targetPort: 80
+
+---
+# Source: reto-04-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcqa-s06-reto-04
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reto-04-web
+  template:
+    metadata:
+      labels:
+        app: reto-04-web
+    spec:
+      containers:
+        - name: web
+          image: "nginx:alpine"
+          ports:
+            - containerPort: 80
+[exit 0 · 0.03 s]

@@ -1,0 +1,46 @@
+# Reto 06 mutante: revertir el tag de values-prod.yaml a la versión fantasma vuelve a romper el upgrade
+# REQ-06: flujo CLI install/upgrade/history/rollback; un 'upgrade' con tag inexistente debe fallar (ErrImagePull/ImagePullBackOff) y 'rollback' debe recuperar el Release
+
+$ kubectl create ns kcqa-bdd-s06-r06-positiva
+namespace/kcqa-bdd-s06-r06-positiva created
+[exit 0 · 0.04 s]
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/06-helm-cli-upgrade-rollback/06-helm-cli-upgrade-rollback/values-prod.yaml 'tag: alpine' '# MUTANTE QA (pytest-bdd): tag: alpine ->   tag: version-fantasma-999' '  tag: version-fantasma-999'
+mutacion aplicada en $TMP/06-helm-cli-upgrade-rollback/06-helm-cli-upgrade-rollback/values-prod.yaml: 'tag: alpine' -> '  tag: version-fantasma-999'
+[exit 0 · 0.01 s]
+$ kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web --no-headers
+kcqa-bdd-s06-r06-positiva-reto-06-5894db4d94-k2wcr   1/1   Running   0     3s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.03 s]
+$ sleep 8
+$ kubectl get pods -n kcqa-bdd-s06-r06-positiva -l app=reto-06-web -o 'jsonpath={range .items[*]}{range .status.containerStatuses[*]}{.state.waiting.reason}{"\n"}{end}{end}'
+ErrImagePull
+
+
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-s06-r06-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r06-positiva" deleted
+[exit 0 · 10.19 s]
+$ helm install -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva $TMP/06-helm-cli-upgrade-rollback/06-helm-cli-upgrade-rollback
+NAME: kcqa-bdd-s06-r06-positiva
+LAST DEPLOYED: Thu Dec  3 06:19:15 2026
+NAMESPACE: kcqa-bdd-s06-r06-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+[exit 0 · 0.07 s]
+$ helm upgrade -n kcqa-bdd-s06-r06-positiva kcqa-bdd-s06-r06-positiva $TMP/06-helm-cli-upgrade-rollback/06-helm-cli-upgrade-rollback -f $TMP/06-helm-cli-upgrade-rollback/06-helm-cli-upgrade-rollback/values-prod.yaml
+Release "kcqa-bdd-s06-r06-positiva" has been upgraded. Happy Helming!
+NAME: kcqa-bdd-s06-r06-positiva
+LAST DEPLOYED: Thu Dec  3 06:19:18 2026
+NAMESPACE: kcqa-bdd-s06-r06-positiva
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+[exit 0 · 0.08 s]

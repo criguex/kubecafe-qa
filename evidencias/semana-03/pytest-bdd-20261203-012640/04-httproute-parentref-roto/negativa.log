@@ -1,0 +1,30 @@
+# Reto 04 negativa: el parentRef a un Gateway inexistente nunca enlaza el HTTPRoute
+# REQ-04: el HTTPRoute kubecafe-api-route debe enlazarse al Gateway kubecafe-gateway (status.parents con Accepted=True y ResolvedRefs=True)
+
+$ kubectl create ns kcqa-bdd-s03-r04-negativa
+namespace/kcqa-bdd-s03-r04-negativa created
+[exit 0 · 0.14 s]
+$ kubectl apply -n kcqa-bdd-s03-r04-negativa -f $TMP/cocina.yaml
+deployment.apps/kubecafe-cocina created
+service/cocina-svc created
+[exit 0 · 0.24 s]
+$ kubectl rollout status deployment/kubecafe-cocina -n kcqa-bdd-s03-r04-negativa --timeout=60s
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "kubecafe-cocina" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "kubecafe-cocina" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kubecafe-cocina" successfully rolled out
+[exit 0 · 4.77 s]
+$ kubectl apply -n kcqa-bdd-s03-r04-negativa -f $TMP/gateway.yaml
+gateway.gateway.networking.k8s.io/kubecafe-gateway created
+[exit 0 · 0.12 s]
+$ sleep 8
+$ kubectl apply -n kcqa-bdd-s03-r04-negativa -f ~/k8s/fk-upstream/semana-03-services-gateway/2.reto-roto/04-httproute-parentref-roto.yaml
+httproute.gateway.networking.k8s.io/kubecafe-api-route created
+[exit 0 · 0.13 s]
+$ sleep 6
+$ kubectl get httproute kubecafe-api-route -n kcqa-bdd-s03-r04-negativa -o 'jsonpath={.status.parents}'
+[exit 0 · 0.10 s]
+$ kubectl delete ns kcqa-bdd-s03-r04-negativa --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r04-negativa" deleted
+[exit 0 · 10.49 s]

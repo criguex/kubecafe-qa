@@ -1,0 +1,33 @@
+# Reto 01 positiva: con apiVersion v2 helm lint aprueba el chart y el Pod queda Ready
+# REQ-01: Chart.yaml debe usar apiVersion v2 (requisito para 'type: application') y version en SemVer; helm lint debe aprobar el chart
+
+$ kubectl create ns kcqa-bdd-s06-r01-positiva
+namespace/kcqa-bdd-s06-r01-positiva created
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r01-positiva -l app=reto-01 --no-headers
+kcqa-bdd-s06-r01-positiva-reto-01-6dc656db96-xx5kx   1/1   Running   0     3s
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r01-positiva -l app=reto-01 -o 'jsonpath={.items[0].status.phase}'
+Running[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-s06-r01-positiva -l app=reto-01 -o 'jsonpath={.items[0].status.containerStatuses[0].restartCount}'
+0[exit 0 · 0.03 s]
+$ kubectl get pods -n kcqa-bdd-s06-r01-positiva -l app=reto-01 -o 'jsonpath={.items[0].status.containerStatuses[0].ready}'
+true[exit 0 · 0.03 s]
+$ kubectl delete ns kcqa-bdd-s06-r01-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s06-r01-positiva" deleted
+[exit 0 · 10.24 s]
+$ helm lint ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto
+==> Linting ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+[exit 0 · 0.03 s]
+$ helm install -n kcqa-bdd-s06-r01-positiva kcqa-bdd-s06-r01-positiva ~/work/kubecafe-qa/kubecafe-qa/fk/aportes-comunidad/soluciones-retos/criguex/semana-06/01-chart-metadata-roto
+NAME: kcqa-bdd-s06-r01-positiva
+LAST DEPLOYED: Thu Dec  3 06:11:01 2026
+NAMESPACE: kcqa-bdd-s06-r01-positiva
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+[exit 0 · 0.07 s]

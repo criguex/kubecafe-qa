@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/_temp/kcqa-bdd/bin/python
+rootdir: /home/runner/work/kubecafe-qa/kubecafe-qa
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 111 items / 94 deselected / 17 selected
+
+tests/test_semana_01.py::test_chequeo_estático_los_4_yaml_corregidos_pasan_dryrun_server_y_yamllint PASSED [  5%]
+tests/test_semana_01.py::test_reto_01_negativa_imagen_fantasma_y_puerto_fuera_de_rango_no_llegan_a_running PASSED [ 11%]
+tests/test_semana_01.py::test_reto_01_positiva_con_la_imagen_y_el_puerto_corregidos_queda_running_estable PASSED [ 17%]
+tests/test_semana_01.py::test_reto_01_mutanteimagen_revertir_a_la_imagen_fantasma_lo_vuelve_a_romper PASSED [ 23%]
+tests/test_semana_01.py::test_reto_01_mutantepuerto_revertir_el_containerport_fuera_de_rango_lo_vuelve_a_romper PASSED [ 29%]
+tests/test_semana_01.py::test_reto_02_negativa_el_typo_echho_entra_en_crashloopbackoff PASSED [ 35%]
+tests/test_semana_01.py::test_reto_02_positiva_con_echo_corregido_el_pod_queda_running_estable PASSED [ 41%]
+tests/test_semana_01.py::test_reto_02_mutante_revertir_echo_a_echho_lo_vuelve_a_romper PASSED [ 47%]
+tests/test_semana_01.py::test_reto_03_negativa_pedir_500gi_de_memoria_y_64_cpu_deja_el_pod_pending_para_siempre PASSED [ 52%]
+tests/test_semana_01.py::test_reto_03_positiva_con_recursos_realistas_el_pod_queda_running_estable PASSED [ 58%]
+tests/test_semana_01.py::test_reto_03_mutantememory_revertir_memory_a_500gi_lo_vuelve_a_romper PASSED [ 64%]
+tests/test_semana_01.py::test_reto_03_mutantecpu_revertir_cpu_a_64_lo_vuelve_a_romper PASSED [ 70%]
+tests/test_semana_01.py::test_reto_04_negativa_apiversion_imaeg_y_port_rotos_hacen_que_el_api_server_rechace_el_manifiesto PASSED [ 76%]
+tests/test_semana_01.py::test_reto_04_positiva_con_el_yaml_corregido_el_api_server_acepta_el_manifiesto_y_el_pod_queda_running PASSED [ 82%]
+tests/test_semana_01.py::test_reto_04_mutanteapiversion_revertir_apiversion_a_v2_lo_vuelve_a_romper PASSED [ 88%]
+tests/test_semana_01.py::test_reto_04_mutanteimaeg_revertir_image_a_imaeg_lo_vuelve_a_romper PASSED [ 94%]
+tests/test_semana_01.py::test_reto_04_mutanteport_revertir_containerport_a_port_lo_vuelve_a_romper PASSED [100%]
+
+- generated xml file: /home/runner/work/kubecafe-qa/kubecafe-qa/evidencias/semana-01/pytest-bdd-20261203-061040/junit.xml -
+================ 17 passed, 94 deselected in 325.67s (0:05:25) =================
