@@ -1,0 +1,32 @@
+# Reto 04 mutante: revertir el parentRef al Gateway inexistente lo vuelve a desenlazar
+# REQ-04: el HTTPRoute kubecafe-api-route debe enlazarse al Gateway kubecafe-gateway (status.parents con Accepted=True y ResolvedRefs=True)
+
+$ kubectl create ns kcqa-bdd-s03-r04-positiva
+namespace/kcqa-bdd-s03-r04-positiva created
+[exit 0 · 0.06 s]
+$ kubectl apply -n kcqa-bdd-s03-r04-positiva -f $TMP/cocina.yaml
+deployment.apps/kubecafe-cocina created
+service/cocina-svc created
+[exit 0 · 0.16 s]
+$ kubectl rollout status deployment/kubecafe-cocina -n kcqa-bdd-s03-r04-positiva --timeout=60s
+Waiting for deployment "kubecafe-cocina" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kubecafe-cocina" successfully rolled out
+[exit 0 · 0.78 s]
+$ kubectl apply -n kcqa-bdd-s03-r04-positiva -f $TMP/gateway.yaml
+gateway.gateway.networking.k8s.io/kubecafe-gateway created
+[exit 0 · 0.09 s]
+$ sleep 8
+$ ~/work/_temp/kcqa-bdd/bin/python ~/work/kubecafe-qa/kubecafe-qa/bin/mutate_line.py $TMP/04-httproute-parentref-roto/04-httproute-parentref-roto.yaml '- name: kubecafe-gateway' '# MUTANTE QA (pytest-bdd): - name: kubecafe-gateway ->     - name: gateway-fantasma' '    - name: gateway-fantasma'
+mutacion aplicada en $TMP/04-httproute-parentref-roto/04-httproute-parentref-roto.yaml: '- name: kubecafe-gateway' -> '    - name: gateway-fantasma'
+[exit 0 · 0.01 s]
+$ kubectl delete httproute kubecafe-api-route -n kcqa-bdd-s03-r04-positiva --ignore-not-found=true --wait=true --timeout=30s
+[exit 0 · 0.06 s]
+$ kubectl apply -n kcqa-bdd-s03-r04-positiva -f $TMP/04-httproute-parentref-roto/04-httproute-parentref-roto.yaml
+httproute.gateway.networking.k8s.io/kubecafe-api-route created
+[exit 0 · 0.08 s]
+$ sleep 6
+$ kubectl get httproute kubecafe-api-route -n kcqa-bdd-s03-r04-positiva -o 'jsonpath={.status.parents}'
+[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-s03-r04-positiva --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-s03-r04-positiva" deleted
+[exit 0 · 10.45 s]

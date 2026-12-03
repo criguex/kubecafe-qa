@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/_temp/kcqa-bdd/bin/python
+rootdir: /home/runner/work/kubecafe-qa/kubecafe-qa
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 159 items / 130 deselected / 29 selected
+
+tests/test_mutacion.py::test_mutacion_semana_00[01-dockerfile-roto:Dockerfile:21:docker_borrar_instruccion] PASSED [  3%]
+tests/test_mutacion.py::test_mutacion_semana_00[01-dockerfile-roto:Dockerfile:23:docker_borrar_instruccion] PASSED [  6%]
+tests/test_mutacion.py::test_mutacion_semana_00[01-dockerfile-roto:Dockerfile:23:docker_cambiar_puerto_expose] PASSED [ 10%]
+tests/test_mutacion.py::test_mutacion_semana_00[01-dockerfile-roto:Dockerfile:27:docker_alterar_cmd_entrypoint] PASSED [ 13%]
+tests/test_mutacion.py::test_mutacion_semana_00[02-variable-entorno-faltante:Dockerfile:28:docker_borrar_instruccion] PASSED [ 17%]
+tests/test_mutacion.py::test_mutacion_semana_00[02-variable-entorno-faltante:Dockerfile:33:docker_borrar_instruccion] PASSED [ 20%]
+tests/test_mutacion.py::test_mutacion_semana_00[02-variable-entorno-faltante:Dockerfile:37:docker_borrar_instruccion] PASSED [ 24%]
+tests/test_mutacion.py::test_mutacion_semana_00[02-variable-entorno-faltante:Dockerfile:39:docker_quitar_user] PASSED [ 27%]
+tests/test_mutacion.py::test_mutacion_semana_00[02-variable-entorno-faltante:Dockerfile:41:docker_borrar_instruccion] PASSED [ 31%]
+tests/test_mutacion.py::test_mutacion_semana_00[02-variable-entorno-faltante:Dockerfile:41:docker_cambiar_puerto_expose] PASSED [ 34%]
+tests/test_mutacion.py::test_mutacion_semana_00[02-variable-entorno-faltante:Dockerfile:43:docker_alterar_cmd_entrypoint] PASSED [ 37%]
+tests/test_mutacion.py::test_mutacion_semana_00[03-contenedor-como-root:Dockerfile:29:docker_borrar_instruccion] PASSED [ 41%]
+tests/test_mutacion.py::test_mutacion_semana_00[03-contenedor-como-root:Dockerfile:36:docker_borrar_instruccion] PASSED [ 44%]
+tests/test_mutacion.py::test_mutacion_semana_00[03-contenedor-como-root:Dockerfile:40:docker_quitar_user] PASSED [ 48%]
+tests/test_mutacion.py::test_mutacion_semana_00[03-contenedor-como-root:Dockerfile:42:docker_borrar_instruccion] PASSED [ 51%]
+tests/test_mutacion.py::test_mutacion_semana_00[03-contenedor-como-root:Dockerfile:42:docker_cambiar_puerto_expose] PASSED [ 55%]
+tests/test_mutacion.py::test_mutacion_semana_00[03-contenedor-como-root:Dockerfile:44:docker_alterar_cmd_entrypoint] PASSED [ 58%]
+tests/test_mutacion.py::test_mutacion_semana_00[04-dockerignore-y-archivos-secretos:Dockerfile:29:docker_borrar_instruccion] PASSED [ 62%]
+tests/test_mutacion.py::test_mutacion_semana_00[04-dockerignore-y-archivos-secretos:Dockerfile:36:docker_borrar_instruccion] PASSED [ 65%]
+tests/test_mutacion.py::test_mutacion_semana_00[04-dockerignore-y-archivos-secretos:Dockerfile:38:docker_quitar_user] PASSED [ 68%]
+tests/test_mutacion.py::test_mutacion_semana_00[04-dockerignore-y-archivos-secretos:Dockerfile:40:docker_borrar_instruccion] PASSED [ 72%]
+tests/test_mutacion.py::test_mutacion_semana_00[04-dockerignore-y-archivos-secretos:Dockerfile:40:docker_cambiar_puerto_expose] PASSED [ 75%]
+tests/test_mutacion.py::test_mutacion_semana_00[04-dockerignore-y-archivos-secretos:Dockerfile:42:docker_alterar_cmd_entrypoint] PASSED [ 79%]
+tests/test_mutacion.py::test_mutacion_semana_00[05-puerto-y-host-desalineado:Dockerfile:19:docker_borrar_instruccion] PASSED [ 82%]
+tests/test_mutacion.py::test_mutacion_semana_00[05-puerto-y-host-desalineado:Dockerfile:24:docker_borrar_instruccion] PASSED [ 86%]
+tests/test_mutacion.py::test_mutacion_semana_00[05-puerto-y-host-desalineado:Dockerfile:26:docker_quitar_user] PASSED [ 89%]
+tests/test_mutacion.py::test_mutacion_semana_00[05-puerto-y-host-desalineado:Dockerfile:29:docker_borrar_instruccion] PASSED [ 93%]
+tests/test_mutacion.py::test_mutacion_semana_00[05-puerto-y-host-desalineado:Dockerfile:29:docker_cambiar_puerto_expose] PASSED [ 96%]
+tests/test_mutacion.py::test_mutacion_semana_00[05-puerto-y-host-desalineado:Dockerfile:31:docker_alterar_cmd_entrypoint] PASSED [100%]
+
+- generated xml file: /home/runner/work/kubecafe-qa/kubecafe-qa/evidencias/mutacion/00/20261203-152115/junit.xml -
+================ 29 passed, 130 deselected in 69.52s (0:01:09) =================

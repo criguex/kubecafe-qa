@@ -1,0 +1,6 @@
+mutante: 01-dockerfile-roto:Dockerfile:27:docker_alterar_cmd_entrypoint
+operador: docker_alterar_cmd_entrypoint
+archivo: Dockerfile linea 27
+antes: 'CMD ["nginx", "-g", "daemon off;"]'
+despues: 'CMD ["nginx"]'
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

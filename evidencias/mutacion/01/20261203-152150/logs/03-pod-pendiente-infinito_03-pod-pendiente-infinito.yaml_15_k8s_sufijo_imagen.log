@@ -1,0 +1,6 @@
+mutante: 03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:15:k8s_sufijo_imagen
+operador: k8s_sufijo_imagen
+archivo: 03-pod-pendiente-infinito.yaml linea 15
+antes: 'image: nginx:alpine'
+despues: 'image: nginx:alpine-mut'
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

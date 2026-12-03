@@ -1,0 +1,6 @@
+mutante: 02-variable-entorno-faltante:Dockerfile:37:docker_borrar_instruccion
+operador: docker_borrar_instruccion
+archivo: Dockerfile linea 37
+antes: 'ENV APP_SECRET_TOKEN="token-local-dev-12345"'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

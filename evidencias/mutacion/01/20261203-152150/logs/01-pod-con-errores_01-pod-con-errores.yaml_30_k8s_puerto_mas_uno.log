@@ -1,0 +1,6 @@
+mutante: 01-pod-con-errores:01-pod-con-errores.yaml:30:k8s_puerto_mas_uno
+operador: k8s_puerto_mas_uno
+archivo: 01-pod-con-errores.yaml linea 30
+antes: '- containerPort: 80'
+despues: '- containerPort: 81'
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

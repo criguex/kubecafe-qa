@@ -1,0 +1,6 @@
+mutante: 02-pod-crashloop:02-pod-crashloop.yaml:11:k8s_cambiar_valor_label
+operador: k8s_cambiar_valor_label
+archivo: 02-pod-crashloop.yaml linea 11
+antes: 'reto: "2"'
+despues: 'reto: "2"-mut'
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

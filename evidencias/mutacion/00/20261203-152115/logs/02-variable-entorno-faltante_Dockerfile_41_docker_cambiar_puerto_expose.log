@@ -1,0 +1,6 @@
+mutante: 02-variable-entorno-faltante:Dockerfile:41:docker_cambiar_puerto_expose
+operador: docker_cambiar_puerto_expose
+archivo: Dockerfile linea 41
+antes: 'EXPOSE 8080'
+despues: 'EXPOSE 8081'
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

@@ -40,6 +40,20 @@ class HttpStatus:
 
 
 @dataclass
+class HttpBody:
+    """¿Qué cuerpo devuelve la URL? Cadena vacía cuando no hay respuesta."""
+
+    url: str
+
+    def answered_by(self, actor) -> str:
+        return actor.ability_to(UseDocker).run("curl", "-sS", "--max-time", "3", self.url).stdout
+
+    @property
+    def command(self) -> str:
+        return f"curl -sS --max-time 3 {self.url}"
+
+
+@dataclass
 class UserId:
     """¿Con qué uid corre el proceso dentro de la imagen? Lo dice id -u."""
 

@@ -1,0 +1,6 @@
+mutante: 02-pod-crashloop:02-pod-crashloop.yaml:15:k8s_sufijo_imagen
+operador: k8s_sufijo_imagen
+archivo: 02-pod-crashloop.yaml linea 15
+antes: 'image: busybox:latest'
+despues: 'image: busybox:latest-mut'
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

@@ -1,0 +1,211 @@
+[
+  {
+    "semana": "01",
+    "reto": "01-pod-con-errores",
+    "mutante": "01-pod-con-errores:01-pod-con-errores.yaml:8:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "01-pod-con-errores.yaml",
+    "linea": 8,
+    "antes": "name: reto-01-imagen",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "01-pod-con-errores",
+    "mutante": "01-pod-con-errores:01-pod-con-errores.yaml:10:k8s_cambiar_valor_label",
+    "operador": "k8s_cambiar_valor_label",
+    "archivo": "01-pod-con-errores.yaml",
+    "linea": 10,
+    "antes": "reto: \"1\"",
+    "despues": "reto: \"1\"-mut",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "01-pod-con-errores",
+    "mutante": "01-pod-con-errores:01-pod-con-errores.yaml:13:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "01-pod-con-errores.yaml",
+    "linea": 13,
+    "antes": "- name: servidor-web",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "01-pod-con-errores",
+    "mutante": "01-pod-con-errores:01-pod-con-errores.yaml:19:k8s_sufijo_imagen",
+    "operador": "k8s_sufijo_imagen",
+    "archivo": "01-pod-con-errores.yaml",
+    "linea": 19,
+    "antes": "image: nginx:alpine",
+    "despues": "image: nginx:alpine-mut",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "01-pod-con-errores",
+    "mutante": "01-pod-con-errores:01-pod-con-errores.yaml:30:k8s_puerto_mas_uno",
+    "operador": "k8s_puerto_mas_uno",
+    "archivo": "01-pod-con-errores.yaml",
+    "linea": 30,
+    "antes": "- containerPort: 80",
+    "despues": "- containerPort: 81",
+    "veredicto": "sobrevive"
+  },
+  {
+    "semana": "01",
+    "reto": "02-pod-crashloop",
+    "mutante": "02-pod-crashloop:02-pod-crashloop.yaml:9:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "02-pod-crashloop.yaml",
+    "linea": 9,
+    "antes": "name: reto-02-crash",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "02-pod-crashloop",
+    "mutante": "02-pod-crashloop:02-pod-crashloop.yaml:11:k8s_cambiar_valor_label",
+    "operador": "k8s_cambiar_valor_label",
+    "archivo": "02-pod-crashloop.yaml",
+    "linea": 11,
+    "antes": "reto: \"2\"",
+    "despues": "reto: \"2\"-mut",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "02-pod-crashloop",
+    "mutante": "02-pod-crashloop:02-pod-crashloop.yaml:14:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "02-pod-crashloop.yaml",
+    "linea": 14,
+    "antes": "- name: trabajador-confundido",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "02-pod-crashloop",
+    "mutante": "02-pod-crashloop:02-pod-crashloop.yaml:15:k8s_sufijo_imagen",
+    "operador": "k8s_sufijo_imagen",
+    "archivo": "02-pod-crashloop.yaml",
+    "linea": 15,
+    "antes": "image: busybox:latest",
+    "despues": "image: busybox:latest-mut",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "03-pod-pendiente-infinito",
+    "mutante": "03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:9:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "03-pod-pendiente-infinito.yaml",
+    "linea": 9,
+    "antes": "name: reto-03-exigente",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "03-pod-pendiente-infinito",
+    "mutante": "03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:11:k8s_cambiar_valor_label",
+    "operador": "k8s_cambiar_valor_label",
+    "archivo": "03-pod-pendiente-infinito.yaml",
+    "linea": 11,
+    "antes": "reto: \"3\"",
+    "despues": "reto: \"3\"-mut",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "03-pod-pendiente-infinito",
+    "mutante": "03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:14:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "03-pod-pendiente-infinito.yaml",
+    "linea": 14,
+    "antes": "- name: app-glotona",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "03-pod-pendiente-infinito",
+    "mutante": "03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:15:k8s_sufijo_imagen",
+    "operador": "k8s_sufijo_imagen",
+    "archivo": "03-pod-pendiente-infinito.yaml",
+    "linea": 15,
+    "antes": "image: nginx:alpine",
+    "despues": "image: nginx:alpine-mut",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "03-pod-pendiente-infinito",
+    "mutante": "03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:28:k8s_recurso_x100",
+    "operador": "k8s_recurso_x100",
+    "archivo": "03-pod-pendiente-infinito.yaml",
+    "linea": 28,
+    "antes": "memory: \"128Mi\"",
+    "despues": "memory: \"12800Mi\"",
+    "veredicto": "sobrevive"
+  },
+  {
+    "semana": "01",
+    "reto": "03-pod-pendiente-infinito",
+    "mutante": "03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:29:k8s_recurso_x100",
+    "operador": "k8s_recurso_x100",
+    "archivo": "03-pod-pendiente-infinito.yaml",
+    "linea": 29,
+    "antes": "cpu: \"250m\"",
+    "despues": "cpu: \"25000m\"",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "04-pod-yaml-molesto",
+    "mutante": "04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:11:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "04-pod-yaml-molesto.yaml",
+    "linea": 11,
+    "antes": "name: reto-04-sintaxis",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "04-pod-yaml-molesto",
+    "mutante": "04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:14:k8s_borrar_clave",
+    "operador": "k8s_borrar_clave",
+    "archivo": "04-pod-yaml-molesto.yaml",
+    "linea": 14,
+    "antes": "- name: mi-nginx",
+    "despues": "",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "04-pod-yaml-molesto",
+    "mutante": "04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:18:k8s_sufijo_imagen",
+    "operador": "k8s_sufijo_imagen",
+    "archivo": "04-pod-yaml-molesto.yaml",
+    "linea": 18,
+    "antes": "image: nginx:alpine",
+    "despues": "image: nginx:alpine-mut",
+    "veredicto": "muerto"
+  },
+  {
+    "semana": "01",
+    "reto": "04-pod-yaml-molesto",
+    "mutante": "04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:23:k8s_puerto_mas_uno",
+    "operador": "k8s_puerto_mas_uno",
+    "archivo": "04-pod-yaml-molesto.yaml",
+    "linea": 23,
+    "antes": "- containerPort: 80",
+    "despues": "- containerPort: 81",
+    "veredicto": "sobrevive"
+  }
+]

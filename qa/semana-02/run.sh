@@ -80,7 +80,8 @@ warmup_images() {
   fresh_ns "$ns"
   for node in kubecafe-worker kubecafe-worker2; do
     for img in nginx:alpine nginx:1.27-alpine; do
-      local pname="warmup-$(echo "$node-$img" | tr -c 'a-z0-9' '-')"
+      local pname
+      pname="warmup-$(echo "$node-$img" | tr -c 'a-z0-9' '-')"
       pname="${pname:0:63}"
       kubectl run "$pname" -n "$ns" --image="$img" --restart=Never --overrides="{\"spec\":{\"nodeName\":\"$node\"}}" --command -- sh -c "exit 0" >/dev/null 2>&1 || true
     done

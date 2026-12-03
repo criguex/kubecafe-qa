@@ -1,0 +1,6 @@
+mutante: 01-dockerfile-roto:Dockerfile:23:docker_cambiar_puerto_expose
+operador: docker_cambiar_puerto_expose
+archivo: Dockerfile linea 23
+antes: 'EXPOSE 80'
+despues: 'EXPOSE 81'
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

@@ -5,7 +5,7 @@ Característica: Semana 03, Services, CoreDNS y Gateway API: cada reto se prueba
   pregunta: el manifiesto roto del curso tiene que fallar (negativa), mi solución tiene que
   pasar (positiva) y una copia de mi solución con el defecto puesto de nuevo tiene que volver
   a fallar (mutante). Si el mutante pasa, la prueba está ciega. El reto 04 necesita Cilium +
-  Gateway API, que el Kind de CI no tiene: sus escenarios llevan @requiere_gateway.
+  Gateway API: sus escenarios llevan @requiere_gateway y corren en el job gateway de CI (setup-lab.sh del curso).
 
   Antecedentes:
     Dado el fork del curso con los retos de la semana 03
@@ -111,7 +111,7 @@ Característica: Semana 03, Services, CoreDNS y Gateway API: cada reto se prueba
     Entonces el API server rechaza el manifiesto
 
   # Reto 04: el HTTPRoute apunta a un Gateway inexistente ('gateway-fantasma'). Necesita
-  # Cilium + Gateway API (no disponible en el Kind por defecto de CI).
+  # Cilium + Gateway API: en CI los corre el job gateway, que arma el clúster con setup-lab.sh del curso.
 
   @negativa @requiere_gateway
   Escenario: Reto 04 negativa: el parentRef a un Gateway inexistente nunca enlaza el HTTPRoute

@@ -1,0 +1,6 @@
+mutante: 04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:23:k8s_puerto_mas_uno
+operador: k8s_puerto_mas_uno
+archivo: 04-pod-yaml-molesto.yaml linea 23
+antes: '- containerPort: 80'
+despues: '- containerPort: 81'
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

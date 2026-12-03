@@ -1,0 +1,6 @@
+mutante: 04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:18:k8s_sufijo_imagen
+operador: k8s_sufijo_imagen
+archivo: 04-pod-yaml-molesto.yaml linea 18
+antes: 'image: nginx:alpine'
+despues: 'image: nginx:alpine-mut'
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

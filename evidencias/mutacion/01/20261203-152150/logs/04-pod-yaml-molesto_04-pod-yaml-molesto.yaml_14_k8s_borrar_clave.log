@@ -1,0 +1,6 @@
+mutante: 04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:14:k8s_borrar_clave
+operador: k8s_borrar_clave
+archivo: 04-pod-yaml-molesto.yaml linea 14
+antes: '- name: mi-nginx'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

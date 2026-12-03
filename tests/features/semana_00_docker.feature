@@ -26,6 +26,8 @@ Característica: Semana 00, Docker: cada reto se prueba tres veces
     Y arranco el contenedor con el puerto 18101 hacia el 80
     Y espero 3 segundos
     Entonces el contenedor sigue corriendo
+    Y la app responde con el código HTTP 200
+    Y la página contiene "lograste mantener con vida el contenedor"
 
   @mutante
   Escenario: Reto 01 mutante: sin daemon off se vuelve a apagar
@@ -77,11 +79,14 @@ Característica: Semana 00, Docker: cada reto se prueba tres veces
     Entonces el usuario es root
 
   @positiva
-  Escenario: Reto 03 positiva: con USER appuser no es root
+  Escenario: Reto 03 positiva: con USER appuser no es root y la app lo confirma
     Dado el reto "03-contenedor-como-root" con mi solución
     Cuando construyo la imagen
     Y pregunto con qué usuario corre el contenedor
+    Y arranco el contenedor con el puerto 18103 hacia el 8080
+    Y espero 2 segundos
     Entonces el usuario no es root
+    Y la página contiene "EXCELENTE: El contenedor corre con un usuario sin privilegios"
 
   @mutante
   Escenario: Reto 03 mutante: sin USER vuelve a ser root
@@ -104,11 +109,12 @@ Característica: Semana 00, Docker: cada reto se prueba tres veces
     Entonces el archivo se puede leer
 
   @positiva
-  Escenario: Reto 04 positiva: la imagen corregida no trae el .env
+  Escenario: Reto 04 positiva: la imagen corregida no trae el .env pero sí app.py
     Dado el reto "04-dockerignore-y-archivos-secretos" con mi solución
     Cuando construyo la imagen
     Y intento leer ".env" dentro del contenedor
     Entonces el archivo no existe dentro de la imagen
+    Y el archivo "app.py" sí está dentro de la imagen
 
   @mutante
   Escenario: Reto 04 mutante: sin .dockerignore vuelve la fuga

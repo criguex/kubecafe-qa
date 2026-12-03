@@ -1,0 +1,6 @@
+mutante: 01-pod-con-errores:01-pod-con-errores.yaml:10:k8s_cambiar_valor_label
+operador: k8s_cambiar_valor_label
+archivo: 01-pod-con-errores.yaml linea 10
+antes: 'reto: "1"'
+despues: 'reto: "1"-mut'
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

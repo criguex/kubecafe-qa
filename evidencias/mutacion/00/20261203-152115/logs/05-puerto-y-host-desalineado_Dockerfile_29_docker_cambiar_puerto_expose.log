@@ -1,0 +1,6 @@
+mutante: 05-puerto-y-host-desalineado:Dockerfile:29:docker_cambiar_puerto_expose
+operador: docker_cambiar_puerto_expose
+archivo: Dockerfile linea 29
+antes: 'EXPOSE 8080'
+despues: 'EXPOSE 8081'
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

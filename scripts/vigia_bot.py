@@ -64,7 +64,7 @@ def main():
     faltan_criticas = sorted(n for n in criticas if n not in existen)
     faltan_otras = sorted(n for n in pedidas if n not in existen and n not in criticas)
 
-    lineas = [f"## Vigía del bot del curso",
+    lineas = ["## Vigía del bot del curso",
               f"Mutantes del validador: **{bien} de {len(actual)}** bien calificados (línea base: "
               f"{sum(c['veredicto'] == 'bot correcto' for c in base.values())} de {len(base)}).", ""]
     if cambios:

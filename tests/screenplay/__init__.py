@@ -9,7 +9,7 @@ from .k8s_questions import (CanI, DeploymentImage, DeploymentReadyReplicas, Endp
 from .k8s_tasks import (ApplyManifest, CreateNamespace, DeleteNamespace, DeletePod, HelmInstall, HelmLint,
                         HelmRollback, HelmTemplate, HelmTest, HelmUpgrade, MutateManifest,
                         MutateManifestAfterMarker, RunClientPod, ServerDryRun, WaitSeconds)
-from .questions import ContainerRunning, FileReadable, HttpStatus, UserId
+from .questions import ContainerRunning, FileReadable, HttpBody, HttpStatus, UserId
 from .tasks import BuildImage, Mutate, RemoveFile, RunContainer, TaskFailed, Wait
 
 __all__ = [
@@ -35,6 +35,7 @@ __all__ = [
     "HelmUpgrade",
     "HttpRouteConditionStatus",
     "HttpRouteParents",
+    "HttpBody",
     "HttpStatus",
     "HttpStatusFromPod",
     "JsonPath",

@@ -1,0 +1,89 @@
+{
+  "nota": "Clasificación humana de los mutantes que sobreviven. equivalente = no cambia lo que el reto pide; fuera_de_alcance = cambia algo que el README del reto no pide; entorno = sobrevive por la capacidad del clúster de CI. Lo que no esté aquí cuenta como brecha sin clasificar y hace fallar scripts/reporte.py --check.",
+  "mutantes": {
+    "01-dockerfile-roto:Dockerfile:23:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "01-dockerfile-roto:Dockerfile:23:docker_cambiar_puerto_expose": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "02-variable-entorno-faltante:Dockerfile:28:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "Sin WORKDIR, COPY app.py . deja el archivo en / y CMD python app.py lo encuentra desde /; la app responde igual."
+    },
+    "02-variable-entorno-faltante:Dockerfile:39:docker_quitar_user": {
+      "clase": "fuera_de_alcance",
+      "motivo": "El README del reto 02 no pide correr sin root (eso es el reto 03); la positiva no lo mide."
+    },
+    "02-variable-entorno-faltante:Dockerfile:41:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "02-variable-entorno-faltante:Dockerfile:41:docker_cambiar_puerto_expose": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "03-contenedor-como-root:Dockerfile:29:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "Sin WORKDIR, COPY app.py . deja el archivo en / y CMD python app.py lo encuentra desde /; la app responde igual."
+    },
+    "03-contenedor-como-root:Dockerfile:42:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "03-contenedor-como-root:Dockerfile:42:docker_cambiar_puerto_expose": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "04-dockerignore-y-archivos-secretos:Dockerfile:29:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "Sin WORKDIR, COPY app.py . deja el archivo en / y CMD python app.py lo encuentra desde /; la app responde igual."
+    },
+    "04-dockerignore-y-archivos-secretos:Dockerfile:38:docker_quitar_user": {
+      "clase": "fuera_de_alcance",
+      "motivo": "El README del reto 04 no pide correr sin root (eso es el reto 03); la positiva no lo mide."
+    },
+    "04-dockerignore-y-archivos-secretos:Dockerfile:40:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "04-dockerignore-y-archivos-secretos:Dockerfile:40:docker_cambiar_puerto_expose": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "04-dockerignore-y-archivos-secretos:Dockerfile:42:docker_alterar_cmd_entrypoint": {
+      "clase": "fuera_de_alcance",
+      "motivo": "La misión del reto 04 es que .env no quede en la imagen y que app.py se copie explícito; no pide correr la app."
+    },
+    "05-puerto-y-host-desalineado:Dockerfile:19:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "Sin WORKDIR, COPY app.py . deja el archivo en / y CMD python app.py lo encuentra desde /; la app responde igual."
+    },
+    "05-puerto-y-host-desalineado:Dockerfile:26:docker_quitar_user": {
+      "clase": "fuera_de_alcance",
+      "motivo": "El README del reto 05 no pide correr sin root (eso es el reto 03); la positiva no lo mide."
+    },
+    "05-puerto-y-host-desalineado:Dockerfile:29:docker_borrar_instruccion": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "05-puerto-y-host-desalineado:Dockerfile:29:docker_cambiar_puerto_expose": {
+      "clase": "equivalente",
+      "motivo": "EXPOSE solo documenta el puerto; el oráculo publica el puerto con -p y la app escucha igual."
+    },
+    "01-pod-con-errores:01-pod-con-errores.yaml:30:k8s_puerto_mas_uno": {
+      "clase": "equivalente",
+      "motivo": "containerPort es informativo; Kubernetes no lo usa para arrancar el contenedor ni para el oráculo (fase y reinicios)."
+    },
+    "03-pod-pendiente-infinito:03-pod-pendiente-infinito.yaml:28:k8s_recurso_x100": {
+      "clase": "entorno",
+      "motivo": "12800Mi de request caben en el nodo de Kind del runner de GitHub (16 GB); en un nodo más chico el Pod quedaría Pending."
+    },
+    "04-pod-yaml-molesto:04-pod-yaml-molesto.yaml:23:k8s_puerto_mas_uno": {
+      "clase": "equivalente",
+      "motivo": "containerPort es informativo; Kubernetes no lo usa para arrancar el contenedor ni para el oráculo (fase y reinicios)."
+    }
+  }
+}

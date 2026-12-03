@@ -1,0 +1,6 @@
+mutante: 05-puerto-y-host-desalineado:Dockerfile:24:docker_borrar_instruccion
+operador: docker_borrar_instruccion
+archivo: Dockerfile linea 24
+antes: 'COPY --chown=appuser:appgroup app.py .'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)

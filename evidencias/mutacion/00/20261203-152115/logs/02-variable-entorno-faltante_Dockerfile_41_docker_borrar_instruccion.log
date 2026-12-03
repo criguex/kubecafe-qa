@@ -1,0 +1,6 @@
+mutante: 02-variable-entorno-faltante:Dockerfile:41:docker_borrar_instruccion
+operador: docker_borrar_instruccion
+archivo: Dockerfile linea 41
+antes: 'EXPOSE 8080'
+despues: ''
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

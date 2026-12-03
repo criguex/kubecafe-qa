@@ -82,7 +82,7 @@ Cada escenario corre en su propio namespace `kcqa-bdd-s0X-…`, que se borra al 
 1. **Escenarios.** Agregar negativa, positiva y mutantes al `.feature` de la semana. La etiqueta `@semana_0X` va en la Característica y cada escenario lleva la de su caso (`@negativa`, `@positiva`, `@mutante`). Los valores esperados salen de reproducir el fallo de verdad, no de leer el archivo.
 2. **Pasos.** Reutilizar los pasos que ya existen en `tests/steps/semana_0X.py`; si hace falta uno nuevo, escribirlo con las tareas y preguntas de arriba. Si falta una pregunta, crearla en `k8s_extra_semana_0X.py`.
 3. **Cableado.** `tests/test_semana_0X.py` ya enlaza el `.feature` con `scenarios()`; una semana nueva necesita su propio archivo y su marca en `pytest.ini`.
-4. **Correr.** `FORK=<clon del curso> bash tests/run.sh semana-0X` en una máquina con Docker y Kind, o hacer push y dejar que lo corra el workflow [BDD K8s](../.github/workflows/bdd-k8s.yml). Lo que necesite Cilium o Gateway API se marca `@requiere_gateway` y se corre en un clúster que los tenga.
+4. **Correr.** `FORK=<clon del curso> bash tests/run.sh semana-0X` en una máquina con Docker y Kind, o hacer push y dejar que lo corra el workflow [BDD K8s](../.github/workflows/bdd-k8s.yml). Lo que necesite Cilium o Gateway API se marca `@requiere_gateway`: el job `gateway` de BDD K8s lo corre en un clúster armado con el `setup-lab.sh` del curso.
 5. **Evidencia.** Guardar la carpeta de la corrida en `evidencias/` y regenerar el reporte con `python3 scripts/reporte.py`; el CI falla si la tabla del README no coincide.
 
 ## Reglas

@@ -1,0 +1,6 @@
+mutante: 03-contenedor-como-root:Dockerfile:42:docker_cambiar_puerto_expose
+operador: docker_cambiar_puerto_expose
+archivo: Dockerfile linea 42
+antes: 'EXPOSE 8080'
+despues: 'EXPOSE 8081'
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)
