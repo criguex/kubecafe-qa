@@ -1,0 +1,11 @@
+--- describe de un pod roto ---
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  15s               default-scheduler  Successfully assigned kcqa-s02-r02-deploy-rollback/reto-02-imagen-65bf466bf5-gndht to kubecafe-worker2
+  Normal   BackOff    10s               kubelet            spec.containers{app}: Back-off pulling image "nginx:version-fantasma-prod-999"
+  Warning  Failed     10s               kubelet            spec.containers{app}: Error: ImagePullBackOff
+  Warning  Failed     0s (x2 over 10s)  kubelet            spec.containers{app}: Failed to pull image "nginx:version-fantasma-prod-999": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/nginx:version-fantasma-prod-999": failed to resolve reference "docker.io/library/nginx:version-fantasma-prod-999": docker.io/library/nginx:version-fantasma-prod-999: not found
+  Warning  Failed     0s (x2 over 10s)  kubelet            spec.containers{app}: Error: ErrImagePull
+  Normal   Pulling    0s (x2 over 11s)  kubelet            spec.containers{app}: Pulling image "nginx:version-fantasma-prod-999"

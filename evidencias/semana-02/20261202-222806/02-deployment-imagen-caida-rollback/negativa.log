@@ -1,0 +1,9 @@
+deployment.apps/reto-02-imagen created
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                            SELECTOR
+deployment.apps/reto-02-imagen   0/3     3            0           14s   app          nginx:version-fantasma-prod-999   app=tienda-online
+
+NAME                                  READY   STATUS         RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/reto-02-imagen-65bf466bf5-h8pr6   0/1     ErrImagePull   0          14s   10.244.1.52    kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-65bf466bf5-httfp   0/1     ErrImagePull   0          14s   10.244.1.236   kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-65bf466bf5-xjsqt   0/1     ErrImagePull   0          14s   10.244.2.254   kubecafe-worker2   <none>           <none>
+readyReplicas original tras 15s: ''

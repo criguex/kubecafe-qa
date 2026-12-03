@@ -1,0 +1,3 @@
+The Deployment "reto-01-selector" is invalid: spec.template.metadata.labels: Invalid value: {"app":"etiqueta-equivocada-web","reto":"1"}: `selector` does not match template `labels`
+exit apply: 1
+No resources found in kcqa-s02-r01-deploy-selector namespace.

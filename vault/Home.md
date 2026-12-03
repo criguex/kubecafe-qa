@@ -41,7 +41,7 @@ Mapa de este vault:
 |---|---|---|---|---|
 | [[semana-00]] | Docker | 5/5 | resuelto, 16 PASA / 0 FALLA | [PR #178](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/178) |
 | [[semana-01]] | Arquitectura y Pods | 4/4 | resuelto, 18 PASA / 0 FALLA | [PR #179](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/179) |
-| [[semana-02]] | Deployments | 4/4 | resuelto, verificado en vivo (incidente de clúster documentado) | [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180) |
+| [[semana-02]] | Deployments | 4/4 | resuelto; corrida completa 17 PASA tras corregir un caso invertido del arnés | [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180) |
 | [[semana-03]] | Services y Gateway API | 4/4 | resuelto, 14 PASA / 0 FALLA | [PR #183](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/183) |
 | [[semana-04]] | Configuración y almacenamiento | 5/5 | resuelto, 17 PASA / 0 FALLA | [PR #184](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/184) |
 | [[semana-05]] | Salud, recursos y RBAC | 4/4 | resuelto, 19 PASA / 0 FALLA | [PR #185](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/185) |

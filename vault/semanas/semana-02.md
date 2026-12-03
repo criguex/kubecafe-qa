@@ -1,4 +1,4 @@
-**Estado:** resuelto — 4/4 retos, verificado en vivo tras un incidente de infraestructura — [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180)
+**Estado:** resuelto — 4/4 retos; corrida completa `evidencias/semana-02/20261202-222806/` con 17 PASA y 0 FALLA, después de corregir un caso invertido del propio arnés (ver `docs/semana-02/NOTA.md`) — [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180)
 
 # Semana 02 — Deployments
 

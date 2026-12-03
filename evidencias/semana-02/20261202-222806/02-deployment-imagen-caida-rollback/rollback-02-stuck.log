@@ -1,0 +1,6 @@
+Waiting for deployment "reto-02-imagen" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+exit rollout status: 1 (se espera != 0, atascado)
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                            SELECTOR
+reto-02-imagen   3/3     1            3           28s   app          nginx:version-fantasma-prod-999   app=tienda-online
+availableReplicas mientras esta atascado: 3

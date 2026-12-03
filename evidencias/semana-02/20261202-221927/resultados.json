@@ -1,0 +1,182 @@
+[
+  {
+    "reto": "validador-oficial",
+    "caso": "oficial",
+    "req_id": "Validador del bot (generar-asistentes.js) debe reportar 4/4 en semana-02",
+    "comando": "bash scripts/verificar-reto.sh criguex semana-02 && node evaluateUserProgress + test-validadores.js",
+    "esperado": "exit 0 en los 3 (4/4)",
+    "obtenido": "verif=0 eval=0 smoke=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/{validador-oficial.log,evaluateUserProgress.log,test-validadores.log}"
+  },
+  {
+    "reto": "estaticos",
+    "caso": "dry-run+yamllint",
+    "req_id": "Los 4 YAML corregidos deben pasar kubectl apply --dry-run=server y yamllint -c .yamllint.yml",
+    "comando": "kubectl apply --dry-run=server -f <archivo>; yamllint -c .yamllint.yml <archivo>",
+    "esperado": "exit 0 en todos",
+    "obtenido": "ver logs (ok=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/00-estaticos/{dry-run-server.log,yamllint.log}"
+  },
+  {
+    "reto": "01-deployment-selector-roto",
+    "caso": "negativa",
+    "req_id": "REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes",
+    "comando": "kubectl apply -f 01-deployment-selector-roto.yaml (original) -n kcqa-s02-r01-deploy-selector",
+    "esperado": "NO CUMPLE (el API server rechaza el Deployment: selector no coincide con template.labels)",
+    "obtenido": "NO CUMPLE (exit=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/01-deployment-selector-roto/negativa.log"
+  },
+  {
+    "reto": "01-deployment-selector-roto",
+    "caso": "positiva",
+    "req_id": "REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes",
+    "comando": "kubectl apply -f 01-deployment-selector-roto.yaml (criguex) -n kcqa-s02-r01-deploy-selector; kubectl rollout status --timeout=60s",
+    "esperado": "CUMPLE (rollout completo, 3/3 Ready)",
+    "obtenido": "CUMPLE (rollout_rc=0 ready=3)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/01-deployment-selector-roto/positiva.log"
+  },
+  {
+    "reto": "01-deployment-selector-roto",
+    "caso": "mutante",
+    "req_id": "REQ-01: el Deployment reto-01-selector debe aplicarse y llegar a 3/3 Ready con selector y template.labels coincidentes",
+    "comando": "revertir template.metadata.labels.app a 'etiqueta-equivocada-web' en copia temporal; kubectl apply",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado: rechazo del API server por selector)",
+    "obtenido": "NO CUMPLE (exit=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/01-deployment-selector-roto/mutante.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "negativa",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl apply -f 02-deployment-imagen-caida-rollback.yaml (original) -n kcqa-s02-r02-deploy-rollback; sleep 15; readyReplicas",
+    "esperado": "NO CUMPLE (0/3 Ready, Pods en ImagePullBackOff)",
+    "obtenido": "NO CUMPLE (ready=)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/negativa.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "positiva",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl apply -f 02-deployment-imagen-caida-rollback.yaml (criguex) -n kcqa-s02-r02-deploy-rollback; kubectl rollout status --timeout=60s",
+    "esperado": "CUMPLE (rollout completo, 3/3 Ready)",
+    "obtenido": "CUMPLE (rollout_rc=0 ready=3)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/positiva.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "rollback-update-no-tumba-sanas",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl set image deployment/reto-02-imagen app=nginx:version-fantasma-prod-999 -n kcqa-s02-r02-deploy-rollback; sleep 6; contar Pods Running",
+    "esperado": "CUMPLE (las 3 replicas sanas de la revision 1 siguen Running mientras entra la revision 2 rota)",
+    "obtenido": "CUMPLE (running=3)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/rollback-01-set-image.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "rollback-stuck",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl rollout status deployment/reto-02-imagen -n kcqa-s02-r02-deploy-rollback --timeout=15s",
+    "esperado": "CUMPLE (el rollout NO completa: timeout, el Deployment queda atascado por la imagen rota)",
+    "obtenido": "CUMPLE (exit=1, availableReplicas=3)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/rollback-02-stuck.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "rollback-history",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl rollout history deployment/reto-02-imagen -n kcqa-s02-r02-deploy-rollback",
+    "esperado": "2 revisiones (1=buena, 2=rota)",
+    "obtenido": "ver evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/rollback-03-history.log",
+    "estado": "INFO",
+    "evidencia": "evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/rollback-03-history.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "rollback-undo",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "kubectl rollout undo deployment/reto-02-imagen -n kcqa-s02-r02-deploy-rollback; kubectl rollout status --timeout=60s",
+    "esperado": "CUMPLE (tras el rollback vuelve a 3/3 Ready con la imagen buena)",
+    "obtenido": "CUMPLE (rollout_rc=0 ready=3)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/rollback-04-undo.log"
+  },
+  {
+    "reto": "02-deployment-imagen-caida-rollback",
+    "caso": "mutante",
+    "req_id": "REQ-02: el Deployment reto-02-imagen debe llegar a 3/3 Ready con una imagen valida, y un rollback debe poder recuperar esa version buena sin perder disponibilidad",
+    "comando": "revertir image a nginx:version-fantasma-prod-999 en copia temporal; kubectl apply; kubectl rollout status --timeout=15s",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado: el rollout no completa)",
+    "obtenido": "CUMPLE (rollout_rc=1)",
+    "estado": "FALLA",
+    "evidencia": "evidencias/semana-02/20261202-221927/02-deployment-imagen-caida-rollback/mutante.log"
+  },
+  {
+    "reto": "03-deployment-estrategia-invalida",
+    "caso": "negativa",
+    "req_id": "REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real",
+    "comando": "kubectl apply -f 03-deployment-estrategia-invalida.yaml (original) -n kcqa-s02-r03-deploy-estrategia",
+    "esperado": "NO CUMPLE (el API server rechaza el Deployment: campos de estrategia mal anidados)",
+    "obtenido": "NO CUMPLE (exit=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/03-deployment-estrategia-invalida/negativa.log"
+  },
+  {
+    "reto": "03-deployment-estrategia-invalida",
+    "caso": "positiva",
+    "req_id": "REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real",
+    "comando": "kubectl apply -f 03-...yaml (criguex) -n kcqa-s02-r03-deploy-estrategia; rollout status; kubectl set image (tag valido); rollout status de nuevo",
+    "esperado": "CUMPLE (2/2 Ready, strategy=RollingUpdate maxSurge=1/maxUnavailable=0, y el rolling update posterior completa)",
+    "obtenido": "CUMPLE (rollout1_rc=0 ready1=2 strategy_ok=SI rollout2_rc=0 ready2=2)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/03-deployment-estrategia-invalida/positiva.log"
+  },
+  {
+    "reto": "03-deployment-estrategia-invalida",
+    "caso": "mutante",
+    "req_id": "REQ-03: el Deployment reto-03-estrategia debe aplicarse con una estrategia RollingUpdate valida (type + rollingUpdate.maxSurge/maxUnavailable) y completar un rolling update real",
+    "comando": "revertir strategy.type a 'Rollingupdates' en copia temporal; kubectl apply",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado: valor de enum invalido)",
+    "obtenido": "NO CUMPLE (exit=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/03-deployment-estrategia-invalida/mutante.log"
+  },
+  {
+    "reto": "04-deployment-yaml-identacion",
+    "caso": "negativa",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready",
+    "comando": "kubectl apply -f 04-deployment-yaml-identacion.yaml (original) -n kcqa-s02-r04-deploy-yaml",
+    "esperado": "NO CUMPLE (el API server rechaza el manifiesto: apiVersion/indentacion invalidos)",
+    "obtenido": "NO CUMPLE (exit=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/04-deployment-yaml-identacion/negativa.log"
+  },
+  {
+    "reto": "04-deployment-yaml-identacion",
+    "caso": "positiva",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready",
+    "comando": "kubectl apply -f 04-deployment-yaml-identacion.yaml (criguex) -n kcqa-s02-r04-deploy-yaml; kubectl rollout status --timeout=60s",
+    "esperado": "CUMPLE (rollout completo, 2/2 Ready)",
+    "obtenido": "CUMPLE (rollout_rc=0 ready=2)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/04-deployment-yaml-identacion/positiva.log"
+  },
+  {
+    "reto": "04-deployment-yaml-identacion",
+    "caso": "mutante",
+    "req_id": "REQ-04: kubectl apply debe aceptar el manifiesto y el Deployment reto-04-estructura debe llegar a 2/2 Ready",
+    "comando": "revertir apiVersion a v1 en copia temporal; kubectl apply",
+    "esperado": "NO CUMPLE (mutante debe quedar MUERTO/detectado: rechazo del API server)",
+    "obtenido": "NO CUMPLE (exit=1)",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-02/20261202-221927/04-deployment-yaml-identacion/mutante.log"
+  }
+]

@@ -1,0 +1,11 @@
+Warning: resource deployments/reto-02-imagen was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/reto-02-imagen rolled back
+deployment "reto-02-imagen" successfully rolled out
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/reto-02-imagen   3/3     3            3           30s   app          nginx:alpine   app=tienda-online
+
+NAME                                  READY   STATUS    RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/reto-02-imagen-7f468bf5dd-29jr6   1/1     Running   0          30s   10.244.1.252   kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-7f468bf5dd-6sdh6   1/1     Running   0          30s   10.244.1.57    kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-7f468bf5dd-lm2gb   1/1     Running   0          30s   10.244.2.221   kubecafe-worker2   <none>           <none>
+rollout rc=0 ready=3 tras 'rollout undo'

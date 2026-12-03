@@ -1,0 +1,19 @@
+deployment.apps/reto-03-estrategia created
+Waiting for deployment "reto-03-estrategia" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 of 2 updated replicas are available...
+deployment "reto-03-estrategia" successfully rolled out
+rollout inicial rc=0 ready=2 strategy={"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"}
+deployment.apps/reto-03-estrategia image updated
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "reto-03-estrategia" rollout to finish: 1 old replicas are pending termination...
+deployment "reto-03-estrategia" successfully rolled out
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS     IMAGES              SELECTOR
+deployment.apps/reto-03-estrategia   2/2     2            2           16s   catalogo-svc   nginx:1.27-alpine   app=catalogo
+
+NAME                                      READY   STATUS      RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/reto-03-estrategia-5469848f85-bzsnf   0/1     Completed   0          15s   10.244.2.241   kubecafe-worker2   <none>           <none>
+pod/reto-03-estrategia-5f7688695d-p9bkh   1/1     Running     0          9s    10.244.1.254   kubecafe-worker    <none>           <none>
+pod/reto-03-estrategia-5f7688695d-xp2w9   1/1     Running     0          5s    10.244.2.99    kubecafe-worker2   <none>           <none>
+rolling update con la estrategia corregida: rc=0 ready=2

@@ -1,0 +1,11 @@
+mutacion aplicada en /root/k8s/kubecafe-qa/mutantes-tmp/semana-02/02-deployment-imagen-caida-rollback/deploy.yaml: 'image: nginx:alpine' -> '          image: nginx:version-fantasma-prod-999'
+deployment.apps/reto-02-imagen created
+Waiting for deployment "reto-02-imagen" rollout to finish: 0 of 3 updated replicas are available...
+error: timed out waiting for the condition
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                            SELECTOR
+deployment.apps/reto-02-imagen   0/3     3            0           14s   app          nginx:version-fantasma-prod-999   app=tienda-online
+
+NAME                                  READY   STATUS         RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/reto-02-imagen-65bf466bf5-6h957   0/1     ErrImagePull   0          14s   10.244.1.204   kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-65bf466bf5-bxfj4   0/1     ErrImagePull   0          14s   10.244.1.207   kubecafe-worker    <none>           <none>
+pod/reto-02-imagen-65bf466bf5-ql55c   0/1     ErrImagePull   0          14s   10.244.2.8     kubecafe-worker2   <none>           <none>

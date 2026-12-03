@@ -1,0 +1,13 @@
+deployment.apps/reto-01-selector created
+Waiting for deployment "reto-01-selector" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "reto-01-selector" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "reto-01-selector" rollout to finish: 2 of 3 updated replicas are available...
+deployment "reto-01-selector" successfully rolled out
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/reto-01-selector   3/3     3            3           5s    web          nginx:alpine   app=cafeteriamovil-api
+
+NAME                                    READY   STATUS    RESTARTS   AGE   IP             NODE               NOMINATED NODE   READINESS GATES
+pod/reto-01-selector-7895865c75-4mht6   1/1     Running   0          5s    10.244.1.36    kubecafe-worker    <none>           <none>
+pod/reto-01-selector-7895865c75-69vlg   1/1     Running   0          5s    10.244.1.173   kubecafe-worker    <none>           <none>
+pod/reto-01-selector-7895865c75-vgzjv   1/1     Running   0          5s    10.244.2.193   kubecafe-worker2   <none>           <none>
+rollout rc=0 ready=3

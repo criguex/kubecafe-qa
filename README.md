@@ -84,13 +84,13 @@ Fuente: [`asserts.txt` del reto 03](evidencias/semana-00/20261202-105738/03-cont
 |---|---|---|---|---|---|
 | 00 | Docker | 5 | [`20261202-105738`](evidencias/semana-00/20261202-105738) | 16 PASA · 0 FALLA | [PR #178](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/178) |
 | 01 | Arquitectura y Pods | 4 | [`20261202-121020`](evidencias/semana-01/20261202-121020) | 18 PASA · 0 FALLA | [PR #179](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/179) |
-| 02 | Deployments | 4 | sin corrida completa: verificada en vivo, ver [nota](docs/semana-02/NOTA.md) | — | [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180) |
+| 02 | Deployments | 4 | [`20261202-222806`](evidencias/semana-02/20261202-222806) | 17 PASA · 0 FALLA | [PR #180](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/180) |
 | 03 | Services y Gateway API | 4 | [`20261202-141345`](evidencias/semana-03/20261202-141345) | 14 PASA · 0 FALLA | [PR #183](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/183) |
 | 04 | Configuración y almacenamiento | 5 | [`20261202-151010`](evidencias/semana-04/20261202-151010) | 17 PASA · 0 FALLA | [PR #184](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/184) |
 | 05 | Salud, recursos y RBAC | 4 | [`20261202-151729`](evidencias/semana-05/20261202-151729) | 19 PASA · 0 FALLA | [PR #185](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/185) |
 | 06 | Helm | 6 | [`20261202-160852`](evidencias/semana-06/20261202-160852) | 33 PASA · 0 FALLA | [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186) |
 
-**32 retos**, 117 casos PASA y 0 FALLA en la última corrida de cada semana. Tabla generada por `scripts/reporte.py` desde `evidencias/`; el CI falla si deja de coincidir.
+**32 retos**, 134 casos PASA y 0 FALLA en la última corrida de cada semana. Tabla generada por `scripts/reporte.py` desde `evidencias/`; el CI falla si deja de coincidir.
 <!-- avance:fin -->
 
 El detalle caso por caso, con el log de cada fila, está en el **[reporte de evidencia](https://criguex.github.io/kubecafe-qa/docs/reporte/)**, publicado en GitHub Pages (fuente: [`docs/reporte/index.html`](docs/reporte/index.html)).
@@ -137,6 +137,11 @@ Los valores medidos coinciden con los del arnés bash: `Running` false/true/fals
 - **Validador del bot: 26 defectos de 37 mutantes** (22 falsos positivos, 4 falsos negativos), cada uno confirmado en Docker o en Kind antes de reportarlo. Informe: [docs/validador/informe.md](docs/validador/informe.md). Reportado en el [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181); el arreglo, que suma 23 casos de regresión al smoke test del curso y califica bien los 37 mutantes, entró en el [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
 - **16 hallazgos adicionales** en [docs/validador/hallazgos-adicionales.md](docs/validador/hallazgos-adicionales.md): 11 por análisis estático contra la especificación (marcados así, sin oráculo en clúster), 3 en funciones de `generar-asistentes.js` reproducidos en Node y 2 ejecutados contra el validador y el script reales.
 - **Automatización de CI del curso:** una auditoría de los workflows se reportó en privado al mantenedor. No se publica el detalle mientras no esté corregido.
+- **El bot dejó de procesar bitácoras y registros** desde el endurecimiento de sus workflows: exige las etiquetas `bitacora-semanal` y `registro-asistente`, que no existen en el repo, y un formulario solo puede poner etiquetas que ya existen. Reportado con evidencia en el [issue #188](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/188) ([KCQA-EXT-017](docs/validador/hallazgos-adicionales.md#kcqa-ext-017--desde-el-commit-8719f4c-el-bot-ignora-las-bitácoras-y-los-registros-nuevos-exige-etiquetas-que-no-existen-en-el-repo)).
+
+### Vigía del bot del curso
+
+El workflow [vigía del bot](.github/workflows/vigia-bot.yml) corre cada lunes los 37 mutantes contra el validador vigente del curso y revisa que existan las etiquetas que exigen sus workflows. Si algo cambia, abre o actualiza un issue en este repo, y lo cierra cuando se resuelve. Antes de confiar en él se probó como cualquier otra prueba: contra el validador de antes del PR #182 marca los 26 defectos ([salida](evidencias/validador/vigia/20261203-validador-antes-del-arreglo.md)), y contra el actual da 37 de 37 y encuentra por su cuenta el problema de las etiquetas ([salida](evidencias/validador/vigia/20261203-validador-actual.md)).
 
 ## Figuras 3D
 
@@ -153,7 +158,7 @@ Las fuentes de cada dato están en los `datos.js` de cada figura; lo ilustrativo
 
 ## Límites honestos
 
-- **Semana 02 no tiene corrida completa del arnés.** Coincidió con un incidente del clúster (Cilium caído por carga concurrente) y esa corrida no se publica como veredicto. Los cuatro retos se reverificaron en vivo uno por uno ([nota](docs/semana-02/NOTA.md)).
+- **Una de nuestras pruebas estaba mal.** Al correr completa la semana 02, el mutante del reto 02 salió en FALLA aunque el log mostraba que el mutante sí había muerto (0/3 disponibles, `ErrImagePull`): la lógica de ese caso estaba invertida en el arnés. Se corrigió y se repitió la corrida; las dos quedan en `evidencias/semana-02/` ([nota](docs/semana-02/NOTA.md)).
 - **Las semanas 01 a 06 no corren en el CI.** Necesitan un Kind de un solo host (`setup-lab.sh` del curso) y corren siempre en secuencia: en paralelo tumban el CNI. La semana 00 sí corre en GitHub Actions: el workflow [QA](.github/workflows/qa.yml) ejecuta el arnés y los 15 escenarios de pytest-bdd contra el repo del curso en cada push y cada lunes, y guarda la evidencia como artefacto. El workflow [verificar](.github/workflows/verificar.yml) revisa que el reporte coincida con la evidencia.
 - **Los 11 hallazgos adicionales por análisis estático** no pasaron por el oráculo en clúster; el documento lo dice en cada uno.
 - **Una versión anterior de este README** (2 de diciembre) tenía cifras escritas a mano que no coincidían con la evidencia y animaciones que no salían de corridas reales. Se retiraron; desde entonces las cifras las genera el script y el CI las revisa.
@@ -191,6 +196,7 @@ qa/validador/         mutantes y oráculos contra el validador del bot
 tests/                pytest-bdd + Screenplay (semana 00)
 evidencias/           una carpeta por corrida: logs, entorno, resultados.json
 scripts/reporte.py    genera el reporte, el banner y la tabla de avance; --check para el CI
+scripts/vigia_bot.py  vigía semanal del bot del curso (mutantes del validador y etiquetas)
 docs/                 reporte, hallazgos y matriz por semana, guías, figuras 3D, escenas y GIF
 fork-snapshot/        copia de las soluciones entregadas, para trazabilidad
 bin/                  utilidades del arnés (mutación línea a línea)

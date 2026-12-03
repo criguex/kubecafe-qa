@@ -1,0 +1,3 @@
+error: resource mapping not found for name: "reto-04-estructura" namespace: "" from "/root/k8s/Fundamentos-Kubernetes/semana-02-deployments/2.reto-roto/04-deployment-yaml-identacion.yaml": no matches for kind "Deployment" in version "v1"
+ensure CRDs are installed first
+exit apply: 1
