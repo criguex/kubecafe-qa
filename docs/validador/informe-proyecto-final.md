@@ -51,9 +51,9 @@ Con el validador actual, una entrega podría llegar a "🏆 ¡Validación comple
 
 El arreglo del validador vive en la rama `criguex/fix-validador-proyecto-final` del fork. Se corrieron las dos suites, [`casos.sh`](../../qa/validador/proyecto-final/casos.sh) (12 casos) y [`mutantes.sh`](../../qa/validador/proyecto-final/mutantes.sh) (M1 a M8), contra tres versiones del script. La corrida del Mac mini está en [`evidencias/validador/proyecto-final-corrida-mini.txt`](../../evidencias/validador/proyecto-final-corrida-mini.txt) (con `helm` sustituido por un no-op, que no interviene en estos casos); el job `validador` de BDD K8s repite lo mismo con `helm` real.
 
-| Validador | casos.sh (12) | Mutantes malos que acepta (M1 a M7) | Control positivo M8 |
+| Validador | casos.sh (12) | Mutantes rotos que acepta (M1 a M7) | Control positivo M8 |
 |---|---|---|---|
-| upstream/main (`c78e82f`) | 4 OK · 8 MAL | **7 de 7** (M1, M2, M3, M4, M6, M7 aceptados; M5 se rechaza porque ya era un control negativo) | pasa |
+| upstream/main (`c78e82f`) | 4 OK · 8 MAL | **6 de 7** (acepta M1, M2, M3, M4, M6 y M7; solo rechaza M5, el control negativo) | pasa |
 | `5c45ae2` | 9 OK · 3 MAL | 1 (M7) | **falla (falso negativo)**: rechaza una respuesta escrita en la línea siguiente |
 | `83dcb12` | **12 OK · 0 MAL** | 0 | pasa |
 

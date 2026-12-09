@@ -50,14 +50,14 @@ def proyecto_restringido(actor_k8s, caso_k8s, rutas_k8s, request, reto):
     marcas = {m.name for m in request.node.iter_markers()}
     tipo = next((t for t in ("negativa", "positiva", "mutante") if t in marcas), "positiva")
     caso_k8s.slug = re.sub(r"[^a-z0-9]+", "-", request.node.name.removeprefix("test_").split("_", 3)[-1].lower())[:20].strip("-")
-    caso_k8s.preparar(reto, f"{tipo}-{caso_k8s.slug}" if tipo != "mutante" else f"positiva-{caso_k8s.slug}", chart,
-                      REQUISITOS[reto[:2]])
+    caso_k8s.preparar(reto, f"{tipo}-{caso_k8s.slug}", chart, REQUISITOS[reto[:2]])
     actor_k8s.attempts_to(CreateRestrictedNamespace(caso_k8s.namespace))
     caso_k8s.namespace_creado = True
 
 
 @given(parsers.parse('le reintroduzco al chart el defecto "{defecto}"'))
 def reintroducir_defecto(actor_k8s, caso_k8s, defecto):
+    caso_k8s.caso = "positiva"
     caso_k8s.volver_mutante(f"{defecto}-{caso_k8s.slug}")
     actor_k8s.attempts_to(ReintroducirDefecto(caso_k8s.contexto, defecto))
     caso_k8s.comandos.append(f"defecto {defecto} sobre una copia del chart")

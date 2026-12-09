@@ -105,15 +105,18 @@ class HelmInstallWait:
     chart: Path
     namespace: str
     timeout_s: int = 300
+    sets: tuple = ()
     result: Command | None = field(default=None, init=False)
 
     def perform_as(self, actor) -> None:
+        valores = [arg for v in self.sets for arg in ("--set", v)]
         self.result = actor.ability_to(UseHelm).run("install", RELEASE, str(self.chart), "-n", self.namespace,
-                                                     "--wait", "--timeout", f"{self.timeout_s}s")
+                                                     "--wait", "--timeout", f"{self.timeout_s}s", *valores)
 
     @property
     def command(self) -> str:
-        return f"helm install {RELEASE} {self.chart.name} -n {self.namespace} --wait --timeout {self.timeout_s}s"
+        valores = "".join(f" --set {v}" for v in self.sets)
+        return f"helm install {RELEASE} {self.chart.name} -n {self.namespace} --wait --timeout {self.timeout_s}s{valores}"
 
 
 @dataclass
@@ -312,3 +315,124 @@ class WaitListening:
             if self.listening:
                 return
             time.sleep(2)
+
+
+GATEWAY_YAML = """apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {nombre}
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+"""
+PROMETHEUS_TARGETS = ("/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web"
+                      "/proxy/api/v1/targets?state=active")
+
+
+@dataclass
+class CreateGateway:
+    """Gateway de Cilium en el namespace del Release (el chart solo enlaza su HTTPRoute a él)."""
+
+    namespace: str
+    name: str
+    tmp: Path
+
+    def perform_as(self, actor) -> None:
+        archivo = self.tmp / "gateway.yaml"
+        archivo.write_text(GATEWAY_YAML.format(nombre=self.name), encoding="utf-8")
+        cmd = actor.ability_to(UseKubectl).run("apply", "-n", self.namespace, "-f", str(archivo))
+        if cmd.returncode != 0:
+            raise TaskFailed(f"no se pudo crear el Gateway {self.name}")
+
+
+@dataclass
+class BurnCpu:
+    """Carga sintética de CPU dentro del Barista (bucle de Python acotado por timeout) para que el HPA la mida."""
+
+    namespace: str
+    segundos: int = 400
+
+    def perform_as(self, actor) -> None:
+        actor.ability_to(UseKubectl).run(
+            "exec", "-n", self.namespace, "deploy/kubecafe-barista", "--", "sh", "-c",
+            f"timeout {self.segundos} python -c 'while True: pass' >/dev/null 2>&1 &")
+
+
+@dataclass
+class WaitBaristaScaled:
+    """Espera (hasta timeout) a que el Deployment del Barista pida más de una réplica; guarda la última lectura."""
+
+    namespace: str
+    timeout: int = 240
+    replicas: int = field(default=1, init=False)
+
+    def perform_as(self, actor) -> None:
+        kubectl = actor.ability_to(UseKubectl)
+        limite = time.monotonic() + self.timeout
+        while time.monotonic() < limite:
+            salida = kubectl.run("get", "deploy", "kubecafe-barista", "-n", self.namespace, "-o",
+                                 "jsonpath={.spec.replicas}").stdout.strip()
+            self.replicas = int(salida or 1)
+            if self.replicas > 1:
+                return
+            time.sleep(10)
+
+
+@dataclass
+class HpaExists:
+    namespace: str
+
+    def answered_by(self, actor) -> bool:
+        return actor.ability_to(UseKubectl).run("get", "hpa", "kubecafe-barista-hpa", "-n",
+                                                 self.namespace).returncode == 0
+
+
+@dataclass
+class PrometheusTarget:
+    """Salud ('up', 'down' o '' si no existe) del target serviceMonitor/<ns>/kubecafe-caja-monitor/0 en Prometheus."""
+
+    namespace: str
+    espera: int = 0
+
+    def answered_by(self, actor) -> str:
+        limite = time.monotonic() + self.espera
+        salud = ""
+        while True:
+            cmd = actor.ability_to(UseKubectl).run("get", "--raw", PROMETHEUS_TARGETS, hide_stdout=True)
+            if cmd.returncode == 0:
+                activos = json.loads(cmd.stdout)["data"]["activeTargets"]
+                pool = f"serviceMonitor/{self.namespace}/{RELEASE}-caja-monitor/0"
+                salud = next((t["health"] for t in activos if t.get("scrapePool") == pool), "")
+            if salud == "up" or time.monotonic() >= limite:
+                return salud
+            time.sleep(10)
+
+
+@dataclass
+class GatewayHttp:
+    """GET por la dirección del Gateway desde un Pod externo, reintentando hasta que responda 200 o venza el plazo."""
+
+    namespace: str
+    gateway: str
+    pod_namespace: str
+    pod: str
+    espera: int = 150
+    codigo: str = field(default="000", init=False)
+
+    def answered_by(self, actor) -> str:
+        kubectl = actor.ability_to(UseKubectl)
+        limite = time.monotonic() + self.espera
+        while True:
+            direccion = kubectl.run("get", "gateway", self.gateway, "-n", self.namespace, "-o",
+                                    "jsonpath={.status.addresses[0].value}").stdout.strip()
+            if direccion:
+                self.codigo, _ = HttpFromPod(self.pod_namespace, self.pod, f"http://{direccion}/", timeout=5).answered_by(actor)
+            if self.codigo == "200" or time.monotonic() >= limite:
+                return self.codigo
+            time.sleep(8)
