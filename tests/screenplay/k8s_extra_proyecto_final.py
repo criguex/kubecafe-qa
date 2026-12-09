@@ -169,6 +169,9 @@ class ScaleDeployment:
         kubectl = actor.ability_to(UseKubectl)
         kubectl.run("scale", f"deployment/{self.name}", f"--replicas={self.replicas}", "-n", self.namespace)
         kubectl.run("rollout", "status", f"deployment/{self.name}", "-n", self.namespace, "--timeout=120s")
+        if self.replicas == 0:
+            kubectl.run("wait", "--for=delete", "pod", "-l", f"app={self.name}", "-n", self.namespace,
+                        "--timeout=90s")
 
 
 @dataclass
