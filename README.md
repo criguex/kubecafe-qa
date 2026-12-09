@@ -89,6 +89,7 @@ Fuente: [`asserts.txt` del reto 03](evidencias/semana-00/20261202-105738/03-cont
 | 04 | Configuración y almacenamiento | 5 | [`20261202-151010`](evidencias/semana-04/20261202-151010) | 17 PASA · 0 FALLA | [PR #184](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/184) |
 | 05 | Salud, recursos y RBAC | 4 | [`20261202-151729`](evidencias/semana-05/20261202-151729) | 19 PASA · 0 FALLA | [PR #185](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/185) |
 | 06 | Helm | 6 | [`20261202-160852`](evidencias/semana-06/20261202-160852) | 33 PASA · 0 FALLA | [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186) |
+| PF | Proyecto Final: KubeCafé Express | 6 | [`pytest-bdd-20261209-184447`](evidencias/semana-pf/pytest-bdd-20261209-184447/pytest.log) (pytest-bdd) | 16 PASA · 0 FALLA | [PR #222](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/222) |
 
 **32 retos**, 134 casos PASA y 0 FALLA en la última corrida de cada semana. Tabla generada por `scripts/reporte.py` desde `evidencias/`; el CI falla si deja de coincidir.
 <!-- avance:fin -->
@@ -142,6 +143,7 @@ La animación reproduce línea por línea el [`pytest.log`](evidencias/semana-00
 | [`semana-04/pytest-bdd-20261203-061047`](evidencias/semana-04/pytest-bdd-20261203-061047/pytest.log) | GitHub Actions | 16 passed, 95 deselected | 368.68 s | 16 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-05/pytest-bdd-20261203-061044`](evidencias/semana-05/pytest-bdd-20261203-061044/pytest.log) | GitHub Actions | 13 passed, 98 deselected | 349.77 s | 13 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-06/pytest-bdd-20261203-061046`](evidencias/semana-06/pytest-bdd-20261203-061046/pytest.log) | GitHub Actions | 23 passed, 88 deselected | 521.30 s | 23 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-pf/pytest-bdd-20261209-184447`](evidencias/semana-pf/pytest-bdd-20261209-184447/pytest.log) | GitHub Actions | 16 passed, 159 deselected | 1252.73 s | 16 PASA · 0 FALLA | Kubernetes v1.37.0, Helm v4.3.3, pytest 9.2.0, pytest-bdd 9.0.1 |
 <!-- bdd:fin -->
 
 Los valores medidos coinciden con los del arnés bash. Al migrar aparecieron dos errores en las pruebas nuevas, no en las soluciones: `helm history` sin `-n`, que siempre leía 0 revisiones, y el mutante sin `nindent` de la semana 06, que la primera versión solo revisaba con yamllint; ese YAML queda válido en sintaxis pero no en esquema, así que se agregó `kubectl apply --dry-run=server`, como ya hacía el arnés bash.

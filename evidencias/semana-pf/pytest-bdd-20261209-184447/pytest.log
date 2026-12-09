@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/_temp/kcqa-bdd/bin/python
+rootdir: /home/runner/work/kubecafe-qa/kubecafe-qa
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 175 items / 159 deselected / 16 selected
+
+tests/test_proyecto_final.py::test_reto_01_positiva_helm_test_pasa_sobre_el_release_recién_instalado PASSED [  6%]
+tests/test_proyecto_final.py::test_reto_01_negativa_sin_la_caja_helm_test_falla PASSED [ 12%]
+tests/test_proyecto_final.py::test_reto_01_mutante_sin_allowcajatodb_la_caja_no_llega_a_la_base_y_el_release_no_queda_ready PASSED [ 18%]
+tests/test_proyecto_final.py::test_reto_02_positiva_en_hora_pico_con_baristas_de_1_a_3_ningún_pedido_se_duplica PASSED [ 25%]
+tests/test_proyecto_final.py::test_reto_03_positiva_borrar_bodegadb0_no_pierde_el_pedido_y_el_pvc_sigue_bound PASSED [ 31%]
+tests/test_proyecto_final.py::test_reto_03_mutante_sin_pvc_emptydir_borrar_bodegadb0_pierde_el_pedido PASSED [ 37%]
+tests/test_proyecto_final.py::test_reto_04_positiva_un_pod_con_las_etiquetas_de_la_caja_sí_llega_a_postgresql_control_del_oráculo PASSED [ 43%]
+tests/test_proyecto_final.py::test_reto_04_negativa_un_pod_intruso_a_5432_expira_por_timeout PASSED [ 50%]
+tests/test_proyecto_final.py::test_reto_04_negativa_desde_otro_namespace_no_se_alcanza_un_pod_sin_política_propia PASSED [ 56%]
+tests/test_proyecto_final.py::test_reto_04_mutante_sin_defaultdeny_desde_otro_namespace_sí_se_alcanza_el_pod_sin_política_propia PASSED [ 62%]
+tests/test_proyecto_final.py::test_reto_04_sobreviviente_sin_defaultdeny_el_oráculo_de_5432_no_lo_detecta_allowcajatodbonly_sigue_protegiendo_la_base PASSED [ 68%]
+tests/test_proyecto_final.py::test_reto_05_negativa_post_a_apiinternalclaim_por_el_mostrador_responde_403 PASSED [ 75%]
+tests/test_proyecto_final.py::test_reto_05_positiva_el_resto_de_api_sigue_pasando_por_el_mostrador_post_apirush_responde_201 PASSED [ 81%]
+tests/test_proyecto_final.py::test_reto_06_negativa_pss_restricted_rechaza_un_pod_privilegiado_y_root PASSED [ 87%]
+tests/test_proyecto_final.py::test_reto_06_positiva_bajo_restricted_el_release_se_instala_completo_y_ningún_pod_corre_como_root PASSED [ 93%]
+tests/test_proyecto_final.py::test_reto_06_mutante_con_la_caja_como_uid_0_pss_restricted_la_rechaza_y_el_release_no_queda_ready PASSED [100%]
+
+- generated xml file: /home/runner/work/kubecafe-qa/kubecafe-qa/evidencias/semana-pf/pytest-bdd-20261209-184447/junit.xml -
+=============== 16 passed, 159 deselected in 1252.73s (0:20:52) ================

@@ -1,0 +1,103 @@
+# Reto 02 positiva: en hora pico con Baristas de 1 a 3 ningún pedido se duplica
+# REQ-02: en hora pico, con los Baristas escalados de 1 a 3, cada pedido lo prepara un solo Barista (FOR UPDATE SKIP LOCKED) y ninguno se duplica
+
+$ kubectl create ns kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar
+namespace/kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar created
+[exit 0 · 0.04 s]
+$ kubectl label ns kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar labeled
+[exit 0 · 0.04 s]
+$ kubectl run cliente --image=curlimages/curl:8.10.1 -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar --restart=Never --labels=app=kubecafe-test,release=kubecafe '--overrides={"spec": {"securityContext": {"runAsNonRoot": true, "runAsUser": 10001, "runAsGroup": 10001, "seccompProfile": {"type": "RuntimeDefault"}}, "containers": [{"name": "cliente", "image": "curlimages/curl:8.10.1", "command": ["sleep", "900"], "securityContext": {"allowPrivilegeEscalation": false, "capabilities": {"drop": ["ALL"]}}}]}}'
+pod/cliente created
+[exit 0 · 0.06 s]
+$ kubectl wait --for=condition=Ready pod/cliente -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar --timeout=90s
+pod/cliente condition met
+[exit 0 · 2.13 s]
+$ kubectl exec -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar cliente -- curl -sS --max-time 10 -X POST -H 'Content-Type: application/json' -d '{}' -w '
+%{http_code}' http://kubecafe-mostrador/api/rush
+{"created": 5}
+201[exit 0 · 0.11 s]
+$ kubectl exec -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar cliente -- curl -sS --max-time 10 -X POST -H 'Content-Type: application/json' -d '{}' -w '
+%{http_code}' http://kubecafe-mostrador/api/rush
+{"created": 5}
+201[exit 0 · 0.18 s]
+$ kubectl scale deployment/kubecafe-barista --replicas=3 -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar
+deployment.apps/kubecafe-barista scaled
+[exit 0 · 0.04 s]
+$ kubectl rollout status deployment/kubecafe-barista -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar --timeout=120s
+Waiting for deployment "kubecafe-barista" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "kubecafe-barista" rollout to finish: 2 of 3 updated replicas are available...
+deployment "kubecafe-barista" successfully rolled out
+[exit 0 · 0.85 s]
+$ kubectl exec -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"profile": {"owner_github": "edwinbermudez91", "owner_name": "Edwin Berm\u00fadez", "owner_role": "Senior DevOps & SRE", "owner_rank": "\u2693 Capit\u00e1n K8s", "owner_xp": 300, "owner_motivation": "Compartir conocimiento y fortalecer la comunidad Cloud Native en Medell\u00edn.", "completed_weeks": ["semana-00", "semana-01", "semana-02", "semana-03", "semana-04", "semana-05", "semana-06"], "cafe_name": "KubeCaf\u00e9 Express", "city": "Medell\u00edn", "signature_drink": "Tinto Especial", "pod_name": "kubecafe-caja-7c64b9b89d-fwq4d", "namespace": "kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar", "release_name": "kubecafe"}, "orders": [{"id": 10, "drink": "Espresso", "customer": "Edwin", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 9, "drink": "Latte", "customer": "Santi", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 8, "drink": "Cappuccino", "customer": "Valen", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 7, "drink": "Tinto", "customer": "Carlos", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 6, "drink": "Tinto Especial", "customer": "Ana", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 5, "drink": "Espresso", "customer": "Edwin", "status": "en_cola", "barista_pod": "", "time": "18:50:37"}, {"id": 4, "drink": "Latte", "customer": "Santi", "status": "en_cola", "barista_pod": "", "time": "18:50:37"}, {"id": 3, "drink": "Cappuccino", "customer": "Valen", "status": "en_cola", "barista_pod": "", "time": "18:50:37"}, {"id": 2, "drink": "Tinto", "customer": "Carlos", "status": "en_cola", "barista_pod": "", "time": "18:50:37"}, {"id": 1, "drink": "Tinto Especial", "customer": "Ana", "status": "preparando", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:37"}]}
+200[exit 0 · 0.12 s]
+$ kubectl exec -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"profile": {"owner_github": "edwinbermudez91", "owner_name": "Edwin Berm\u00fadez", "owner_role": "Senior DevOps & SRE", "owner_rank": "\u2693 Capit\u00e1n K8s", "owner_xp": 300, "owner_motivation": "Compartir conocimiento y fortalecer la comunidad Cloud Native en Medell\u00edn.", "completed_weeks": ["semana-00", "semana-01", "semana-02", "semana-03", "semana-04", "semana-05", "semana-06"], "cafe_name": "KubeCaf\u00e9 Express", "city": "Medell\u00edn", "signature_drink": "Tinto Especial", "pod_name": "kubecafe-caja-7c64b9b89d-lp92b", "namespace": "kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar", "release_name": "kubecafe"}, "orders": [{"id": 10, "drink": "Espresso", "customer": "Edwin", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 9, "drink": "Latte", "customer": "Santi", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 8, "drink": "Cappuccino", "customer": "Valen", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 7, "drink": "Tinto", "customer": "Carlos", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 6, "drink": "Tinto Especial", "customer": "Ana", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 5, "drink": "Espresso", "customer": "Edwin", "status": "en_cola", "barista_pod": "", "time": "18:50:37"}, {"id": 4, "drink": "Latte", "customer": "Santi", "status": "preparando", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:37"}, {"id": 3, "drink": "Cappuccino", "customer": "Valen", "status": "preparando", "barista_pod": "kubecafe-barista-77568c68c-pz99p", "time": "18:50:37"}, {"id": 2, "drink": "Tinto", "customer": "Carlos", "status": "preparando", "barista_pod": "kubecafe-barista-77568c68c-lh2f5", "time": "18:50:37"}, {"id": 1, "drink": "Tinto Especial", "customer": "Ana", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:37"}]}
+200[exit 0 · 0.10 s]
+$ kubectl exec -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"profile": {"owner_github": "edwinbermudez91", "owner_name": "Edwin Berm\u00fadez", "owner_role": "Senior DevOps & SRE", "owner_rank": "\u2693 Capit\u00e1n K8s", "owner_xp": 300, "owner_motivation": "Compartir conocimiento y fortalecer la comunidad Cloud Native en Medell\u00edn.", "completed_weeks": ["semana-00", "semana-01", "semana-02", "semana-03", "semana-04", "semana-05", "semana-06"], "cafe_name": "KubeCaf\u00e9 Express", "city": "Medell\u00edn", "signature_drink": "Tinto Especial", "pod_name": "kubecafe-caja-7c64b9b89d-fwq4d", "namespace": "kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar", "release_name": "kubecafe"}, "orders": [{"id": 10, "drink": "Espresso", "customer": "Edwin", "status": "en_cola", "barista_pod": "", "time": "18:50:38"}, {"id": 9, "drink": "Latte", "customer": "Santi", "status": "preparando", "barista_pod": "kubecafe-barista-77568c68c-pz99p", "time": "18:50:38"}, {"id": 8, "drink": "Cappuccino", "customer": "Valen", "status": "preparando", "barista_pod": "kubecafe-barista-77568c68c-lh2f5", "time": "18:50:38"}, {"id": 7, "drink": "Tinto", "customer": "Carlos", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:38"}, {"id": 6, "drink": "Tinto Especial", "customer": "Ana", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-pz99p", "time": "18:50:38"}, {"id": 5, "drink": "Espresso", "customer": "Edwin", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-lh2f5", "time": "18:50:37"}, {"id": 4, "drink": "Latte", "customer": "Santi", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:37"}, {"id": 3, "drink": "Cappuccino", "customer": "Valen", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-pz99p", "time": "18:50:37"}, {"id": 2, "drink": "Tinto", "customer": "Carlos", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-lh2f5", "time": "18:50:37"}, {"id": 1, "drink": "Tinto Especial", "customer": "Ana", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:37"}]}
+200[exit 0 · 0.10 s]
+$ kubectl exec -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"profile": {"owner_github": "edwinbermudez91", "owner_name": "Edwin Berm\u00fadez", "owner_role": "Senior DevOps & SRE", "owner_rank": "\u2693 Capit\u00e1n K8s", "owner_xp": 300, "owner_motivation": "Compartir conocimiento y fortalecer la comunidad Cloud Native en Medell\u00edn.", "completed_weeks": ["semana-00", "semana-01", "semana-02", "semana-03", "semana-04", "semana-05", "semana-06"], "cafe_name": "KubeCaf\u00e9 Express", "city": "Medell\u00edn", "signature_drink": "Tinto Especial", "pod_name": "kubecafe-caja-7c64b9b89d-lp92b", "namespace": "kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar", "release_name": "kubecafe"}, "orders": [{"id": 10, "drink": "Espresso", "customer": "Edwin", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:38"}, {"id": 9, "drink": "Latte", "customer": "Santi", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-pz99p", "time": "18:50:38"}, {"id": 8, "drink": "Cappuccino", "customer": "Valen", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-lh2f5", "time": "18:50:38"}, {"id": 7, "drink": "Tinto", "customer": "Carlos", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:38"}, {"id": 6, "drink": "Tinto Especial", "customer": "Ana", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-pz99p", "time": "18:50:38"}, {"id": 5, "drink": "Espresso", "customer": "Edwin", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-lh2f5", "time": "18:50:37"}, {"id": 4, "drink": "Latte", "customer": "Santi", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:37"}, {"id": 3, "drink": "Cappuccino", "customer": "Valen", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-pz99p", "time": "18:50:37"}, {"id": 2, "drink": "Tinto", "customer": "Carlos", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-lh2f5", "time": "18:50:37"}, {"id": 1, "drink": "Tinto Especial", "customer": "Ana", "status": "listo", "barista_pod": "kubecafe-barista-77568c68c-j45s6", "time": "18:50:37"}]}
+200[exit 0 · 0.10 s]
+$ kubectl logs -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar -l app=kubecafe-barista --tail=-1 --prefix=false --max-log-requests=10
+[Barista kubecafe-barista-77568c68c-lh2f5] Listo para preparar café en http://kubecafe-caja:8000
+[Barista kubecafe-barista-77568c68c-lh2f5] Preparando pedido #2: Tinto para Carlos
+[Barista kubecafe-barista-77568c68c-lh2f5] Pedido #2 listo!
+[Barista kubecafe-barista-77568c68c-lh2f5] Preparando pedido #5: Espresso para Edwin
+[Barista kubecafe-barista-77568c68c-lh2f5] Pedido #5 listo!
+[Barista kubecafe-barista-77568c68c-lh2f5] Preparando pedido #8: Cappuccino para Valen
+[Barista kubecafe-barista-77568c68c-lh2f5] Pedido #8 listo!
+[Barista kubecafe-barista-77568c68c-pz99p] Listo para preparar café en http://kubecafe-caja:8000
+[Barista kubecafe-barista-77568c68c-pz99p] Preparando pedido #3: Cappuccino para Valen
+[Barista kubecafe-barista-77568c68c-pz99p] Pedido #3 listo!
+[Barista kubecafe-barista-77568c68c-pz99p] Preparando pedido #6: Tinto Especial para Ana
+[Barista kubecafe-barista-77568c68c-pz99p] Pedido #6 listo!
+[Barista kubecafe-barista-77568c68c-pz99p] Preparando pedido #9: Latte para Santi
+[Barista kubecafe-barista-77568c68c-pz99p] Pedido #9 listo!
+[Barista kubecafe-barista-77568c68c-j45s6] Listo para preparar café en http://kubecafe-caja:8000
+[Barista kubecafe-barista-77568c68c-j45s6] Esperando a Caja: <urlopen error [Errno 111] Connection refused>
+[Barista kubecafe-barista-77568c68c-j45s6] Esperando a Caja: <urlopen error [Errno 111] Connection refused>
+[Barista kubecafe-barista-77568c68c-j45s6] Esperando a Caja: <urlopen error [Errno 111] Connection refused>
+[Barista kubecafe-barista-77568c68c-j45s6] Esperando a Caja: <urlopen error [Errno 111] Connection refused>
+[Barista kubecafe-barista-77568c68c-j45s6] Esperando a Caja: <urlopen error [Errno 111] Connection refused>
+[Barista kubecafe-barista-77568c68c-j45s6] Esperando a Caja: <urlopen error [Errno 111] Connection refused>
+[Barista kubecafe-barista-77568c68c-j45s6] Esperando a Caja: <urlopen error [Errno 111] Connection refused>
+[Barista kubecafe-barista-77568c68c-j45s6] Preparando pedido #1: Tinto Especial para Ana
+[Barista kubecafe-barista-77568c68c-j45s6] Pedido #1 listo!
+[Barista kubecafe-barista-77568c68c-j45s6] Preparando pedido #4: Latte para Santi
+[Barista kubecafe-barista-77568c68c-j45s6] Pedido #4 listo!
+[Barista kubecafe-barista-77568c68c-j45s6] Preparando pedido #7: Tinto para Carlos
+[Barista kubecafe-barista-77568c68c-j45s6] Pedido #7 listo!
+[Barista kubecafe-barista-77568c68c-j45s6] Preparando pedido #10: Espresso para Edwin
+[Barista kubecafe-barista-77568c68c-j45s6] Pedido #10 listo!
+[exit 0 · 0.05 s]
+$ kubectl delete ns kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar" deleted
+[exit 0 · 47.80 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar --wait --timeout 300s
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 18:50:19 2026
+NAMESPACE: kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar
+[exit 0 · 16.33 s]

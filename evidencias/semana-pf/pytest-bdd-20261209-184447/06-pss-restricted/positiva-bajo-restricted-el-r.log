@@ -1,0 +1,41 @@
+# Reto 06 positiva: bajo restricted el Release se instala completo y ningún Pod corre como root
+# REQ-06: Pod Security Standards restricted rechaza un Pod privilegiado y ningún Pod del Release corre como UID 0
+
+$ kubectl create ns kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r
+namespace/kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r created
+[exit 0 · 0.04 s]
+$ kubectl label ns kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r labeled
+[exit 0 · 0.04 s]
+$ kubectl get pods -n kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r -l release=kubecafe -o 'jsonpath={range .items[*]}{.metadata.name}={.spec.securityContext.runAsUser}{"\n"}{end}'
+kubecafe-barista-77568c68c-dnftp=10001
+kubecafe-bodega-db-0=999
+kubecafe-caja-7c64b9b89d-8n92g=10001
+kubecafe-caja-7c64b9b89d-mvrql=10001
+kubecafe-mostrador-664949445b-5q5mk=10001
+kubecafe-mostrador-664949445b-bqfsx=10001
+[exit 0 · 0.10 s]
+$ kubectl delete ns kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r" deleted
+[exit 0 · 47.65 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r --wait --timeout 300s
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 19:02:28 2026
+NAMESPACE: kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r
+[exit 0 · 16.26 s]
