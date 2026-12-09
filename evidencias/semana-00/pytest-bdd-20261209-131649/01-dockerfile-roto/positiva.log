@@ -1,0 +1,80 @@
+# Reto 01 positiva: con daemon off sigue vivo
+# REQ-01: el proceso principal (PID 1) debe correr Nginx en primer plano ('daemon off'); si no, el contenedor se apaga solo
+
+$ docker build -t kcqa-bdd-01-fix ~/Projects/kubecafe-qa-wt/fk-b/aportes-comunidad/soluciones-retos/criguex/semana-00/01-dockerfile-roto
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.60kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/nginx:alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 206B done
+#5 DONE 0.0s
+
+#6 [2/2] COPY index.html /usr/share/nginx/html/index.html
+#6 CACHED
+
+#7 exporting to image
+#7 exporting layers done
+#7 writing image sha256:5bd201f0ab1d980964b26e172f704d277502de4106a780d2cdd04d1566f6a811 done
+#7 naming to docker.io/library/kcqa-bdd-01-fix done
+#7 DONE 0.0s
+[exit 0 · 0.67 s]
+$ docker rm -f kcqa-bdd-01-positiva-run
+[exit 0 · 0.04 s]
+$ docker run -d -p 18101:80 --name kcqa-bdd-01-positiva-run kcqa-bdd-01-fix
+0a72c417fa887ad95c0b0ba81ea0baafd73257ecc9f00c39fb544e8f47f552b9
+[exit 0 · 0.22 s]
+$ sleep 3
+$ docker inspect -f '{{.State.Running}}' kcqa-bdd-01-positiva-run
+true
+[exit 0 · 0.06 s]
+$ docker logs --tail 20 kcqa-bdd-01-positiva-run
+/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+/docker-entrypoint.sh: Configuration complete; ready for start up
+2026/12/09 18:16:55 [notice] 1#1: using the "epoll" event method
+2026/12/09 18:16:55 [notice] 1#1: nginx/1.31.10
+2026/12/09 18:16:55 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+2026/12/09 18:16:55 [notice] 1#1: OS: Linux 7.2.12-orbstack-00394-gbecdd6130068
+2026/12/09 18:16:55 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 20480:1048576
+2026/12/09 18:16:55 [notice] 1#1: start worker processes
+2026/12/09 18:16:55 [notice] 1#1: start worker process 29
+2026/12/09 18:16:55 [notice] 1#1: start worker process 30
+2026/12/09 18:16:55 [notice] 1#1: start worker process 31
+2026/12/09 18:16:55 [notice] 1#1: start worker process 32
+2026/12/09 18:16:55 [notice] 1#1: start worker process 33
+2026/12/09 18:16:55 [notice] 1#1: start worker process 34
+2026/12/09 18:16:55 [notice] 1#1: start worker process 35
+2026/12/09 18:16:55 [notice] 1#1: start worker process 36
+2026/12/09 18:16:55 [notice] 1#1: start worker process 37
+2026/12/09 18:16:55 [notice] 1#1: start worker process 38
+[exit 0 · 0.03 s]
+$ curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:18101
+200[exit 0 · 0.01 s]
+$ curl -sS --max-time 3 http://localhost:18101
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Reto Roto 1 - Docker</title>
+</head>
+<body>
+  <h1>¡Si ves esto, lograste mantener con vida el contenedor!</h1>
+</body>
+</html>
+[exit 0 · 0.01 s]
+$ docker rm -f kcqa-bdd-01-positiva-run
+kcqa-bdd-01-positiva-run
+[exit 0 · 0.25 s]

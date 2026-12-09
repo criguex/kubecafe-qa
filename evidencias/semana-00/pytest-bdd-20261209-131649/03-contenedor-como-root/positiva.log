@@ -1,0 +1,58 @@
+# Reto 03 positiva: con USER appuser no es root y la app lo confirma
+# REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)
+
+$ docker build -t kcqa-bdd-03-fix ~/Projects/kubecafe-qa-wt/fk-b/aportes-comunidad/soluciones-retos/criguex/semana-00/03-contenedor-como-root
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.04kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.22kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY --chown=appuser:appgroup app.py .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:6fa77e0d70f79728044693f2eb4980b7201a9970d696b18e8b07a84eb683cc9b done
+#9 naming to docker.io/library/kcqa-bdd-03-fix done
+#9 DONE 0.0s
+[exit 0 · 0.58 s]
+$ docker run --rm kcqa-bdd-03-fix id -u
+10001
+[exit 0 · 0.32 s]
+$ docker rm -f kcqa-bdd-03-positiva-run
+[exit 0 · 0.04 s]
+$ docker run -d -p 18103:8080 --name kcqa-bdd-03-positiva-run kcqa-bdd-03-fix
+dbfc330208073003f3cb31e292e4f6aa7beb6b4935dadf19d892e353c47a1ace
+[exit 0 · 0.13 s]
+$ sleep 2
+$ curl -sS --max-time 3 http://localhost:18103
+{
+  "estado": "seguro",
+  "uid_actual": 10001,
+  "es_root": false,
+  "mensaje": "✅ EXCELENTE: El contenedor corre con un usuario sin privilegios."
+}[exit 0 · 0.03 s]
+$ docker rm -f kcqa-bdd-03-positiva-run
+kcqa-bdd-03-positiva-run
+[exit 0 · 0.18 s]

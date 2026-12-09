@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "bdd-*"
+      - "proyecto-final-*"
   workflow_dispatch:
   schedule:
     - cron: "0 11 * * 1"
@@ -93,4 +94,55 @@ jobs:
         with:
           name: evidencias-semana-03-gateway
           path: evidencias/semana-03
+          retention-days: 30
+
+  proyecto-final:
+    name: Proyecto Final KubeCafé Express (Kind + Cilium, imágenes con kind load)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+
+      - name: kind (solo el binario; el clúster lo crea setup-lab.sh)
+        uses: helm/kind-action@v1.15.2
+        with:
+          install_only: true
+
+      - uses: azure/setup-helm@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Laboratorio del curso con todas las respuestas por defecto (Kind 1+2, Cilium, Gateway API, LB IPPool)
+        run: bash fk/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh < <(yes '')
+
+      - name: Construir las 3 imágenes de la app y cargarlas en Kind (sin Harbor)
+        run: |
+          for app in caja barista mostrador; do
+            docker build -t "kubecafe-$app:1.0.0" "fk/proyecto-final/app/$app"
+          done
+          kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name kubecafe
+
+      - name: pytest-bdd del Proyecto Final (positivos, negativos y mutantes del chart)
+        run: |
+          FORK="$GITHUB_WORKSPACE/fk" VENV="$RUNNER_TEMP/kcqa-bdd" \
+            bash tests/run.sh semana-pf
+
+      - name: Diagnóstico del clúster si algo falló
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide | tail -40
+          kubectl get ns
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-proyecto-final
+          path: evidencias/semana-pf
           retention-days: 30

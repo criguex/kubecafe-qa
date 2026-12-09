@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/cris/.venvs/kcqa-bdd/bin/python
+rootdir: /Users/cris/Projects/kubecafe-qa-wt/proyecto-final-bdd
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 175 items / 160 deselected / 15 selected
+
+tests/test_semana_00.py::test_reto_01_negativa_el_original_se_apaga_solo PASSED [  6%]
+tests/test_semana_00.py::test_reto_01_positiva_con_daemon_off_sigue_vivo PASSED [ 13%]
+tests/test_semana_00.py::test_reto_01_mutante_sin_daemon_off_se_vuelve_a_apagar PASSED [ 20%]
+tests/test_semana_00.py::test_reto_02_negativa_sin_el_token_la_app_no_responde PASSED [ 26%]
+tests/test_semana_00.py::test_reto_02_positiva_con_el_env_por_defecto_responde_200 PASSED [ 33%]
+tests/test_semana_00.py::test_reto_02_mutante_con_el_env_comentado_no_responde PASSED [ 40%]
+tests/test_semana_00.py::test_reto_03_negativa_el_original_corre_como_root PASSED [ 46%]
+tests/test_semana_00.py::test_reto_03_positiva_con_user_appuser_no_es_root_y_la_app_lo_confirma PASSED [ 53%]
+tests/test_semana_00.py::test_reto_03_mutante_sin_user_vuelve_a_ser_root PASSED [ 60%]
+tests/test_semana_00.py::test_reto_04_negativa_el_original_trae_el_env_adentro PASSED [ 66%]
+tests/test_semana_00.py::test_reto_04_positiva_la_imagen_corregida_no_trae_el_env_pero_sí_apppy PASSED [ 73%]
+tests/test_semana_00.py::test_reto_04_mutante_sin_dockerignore_vuelve_la_fuga PASSED [ 80%]
+tests/test_semana_00.py::test_reto_05_negativa_escucha_solo_por_dentro_y_no_contesta PASSED [ 86%]
+tests/test_semana_00.py::test_reto_05_positiva_escuchando_hacia_afuera_responde_200 PASSED [ 93%]
+tests/test_semana_00.py::test_reto_05_mutante_con_host_de_loopback_no_contesta PASSED [100%]
+
+- generated xml file: /Users/cris/Projects/kubecafe-qa-wt/proyecto-final-bdd/evidencias/semana-00/pytest-bdd-20261209-131649/junit.xml -
+===================== 15 passed, 160 deselected in 41.06s ======================

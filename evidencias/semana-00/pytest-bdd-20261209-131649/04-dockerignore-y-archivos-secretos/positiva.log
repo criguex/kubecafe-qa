@@ -1,0 +1,46 @@
+# Reto 04 positiva: la imagen corregida no trae el .env pero sí app.py
+# REQ-04: la imagen construida no debe contener el archivo .env con secretos
+
+$ docker build -t kcqa-bdd-04-fix ~/Projects/kubecafe-qa-wt/fk-b/aportes-comunidad/soluciones-retos/criguex/semana-00/04-dockerignore-y-archivos-secretos
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.96kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 345B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.12kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY --chown=appuser:appgroup app.py .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:cc3bc3b42395bbc3a2e5cb52b7e5e526e53452d9c3241a1d9df68e26a71f007d done
+#9 naming to docker.io/library/kcqa-bdd-04-fix done
+#9 DONE 0.0s
+[exit 0 · 0.60 s]
+$ docker run --rm kcqa-bdd-04-fix cat .env
+[salida omitida en la evidencia: 0 bytes]
+cat: can't open '.env': No such file or directory
+[exit 1 · 0.32 s]
+$ docker run --rm kcqa-bdd-04-fix cat app.py
+[salida omitida en la evidencia: 1089 bytes]
+[exit 0 · 0.28 s]

@@ -1,0 +1,11 @@
+fecha_corrida: 2026-12-09T13:16:49-05:00
+docker: Docker version 29.8.2, build 7fc2dff
+python: 3.12.13
+pytest: 9.2.0
+pytest-bdd: 9.0.1
+sistema: Darwin 25.2.0
+fork: ~/Projects/kubecafe-qa-wt/fk-b
+fork_rama: 
+fork_commit: ac2171ba41334385a0b8dc2a6996eef706dc9713
+prefijo_docker: kcqa-bdd-* (solo se crean y se borran recursos con este prefijo)
+duracion_total_s: 41

@@ -39,7 +39,7 @@ export PATH="$VENV/bin:$PATH"  # yamllint (y cualquier otra herramienta del requ
 mkdir -p "$KCQA_EVID"
 inicio=$(date +%s)
 "$VENV/bin/python" -m pytest -v -p no:cacheprovider --junitxml="$KCQA_EVID/junit.xml" -m "$MARCA" \
-  "${EXTRA[@]}" 2>&1 | tee "$KCQA_EVID/pytest.log"
+  ${EXTRA[@]+"${EXTRA[@]}"} 2>&1 | tee "$KCQA_EVID/pytest.log"
 rc=${PIPESTATUS[0]}
 if [[ $rc -eq 5 ]]; then
   echo "AVISO: semana-$SEMANA todavia no tiene escenarios pytest-bdd (marca '$MARCA' no seleccionó ningún test); exit 5 tratado como OK." | tee -a "$KCQA_EVID/pytest.log"

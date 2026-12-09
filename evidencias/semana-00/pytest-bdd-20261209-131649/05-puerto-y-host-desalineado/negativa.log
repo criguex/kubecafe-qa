@@ -1,0 +1,51 @@
+# Reto 05 negativa: escucha solo por dentro y no contesta
+# REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el tráfico reenviado por docker run -p (curl al host debe responder 200)
+
+$ docker build -t kcqa-bdd-05-orig ~/Projects/kubecafe-qa-wt/fk-b/semana-00-fundamentos-docker/2.reto-roto/05-puerto-y-host-desalineado
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.20kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.39kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY --chown=appuser:appgroup app.py .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:844022a5b77c69120c5a57cf006dcf82f18bf50f6ffa94b30cd883ab0e591a27 done
+#9 naming to docker.io/library/kcqa-bdd-05-orig done
+#9 DONE 0.0s
+[exit 0 · 0.57 s]
+$ docker rm -f kcqa-bdd-05-negativa-run
+[exit 0 · 0.03 s]
+$ docker run -d -p 18105:8080 --name kcqa-bdd-05-negativa-run kcqa-bdd-05-orig
+b514f2f8f6f1e748ebcff4ea29483fa951c6112d2b121147c9c6ba8e738e64a0
+[exit 0 · 0.15 s]
+$ sleep 2
+$ curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:18105
+000curl: (52) Empty reply from server
+[exit 52 · 0.03 s]
+$ docker rm -f kcqa-bdd-05-negativa-run
+kcqa-bdd-05-negativa-run
+[exit 0 · 0.22 s]

@@ -1,0 +1,42 @@
+# Reto 04 negativa: el original trae el .env adentro
+# REQ-04: la imagen construida no debe contener el archivo .env con secretos
+
+$ docker build -t kcqa-bdd-04-orig ~/Projects/kubecafe-qa-wt/fk-b/semana-00-fundamentos-docker/2.reto-roto/04-dockerignore-y-archivos-secretos
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.02kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 4.33kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY . .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:977daba412ab7c4b09b892cf2bf839ad7e34e07f861450913300e0db3b77ecbd 0.0s done
+#9 naming to docker.io/library/kcqa-bdd-04-orig done
+#9 DONE 0.0s
+[exit 0 · 0.63 s]
+$ docker run --rm kcqa-bdd-04-orig cat .env
+[salida omitida en la evidencia: 340 bytes]
+[exit 0 · 0.35 s]
