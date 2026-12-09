@@ -14,7 +14,7 @@ caso () {  # nombre, esperado (PASA|FALLA), dir, [--borrador]
   printf '%-4s %-62s esperado=%-5s exit=%s\n' "$r" "$n" "$e" "$c"
   [[ "$r" == MAL ]] && echo "$out" | tail -4 | sed 's/^/       /'
 }
-copia () { rm -rf "$T/$1"; cp -R "$REAL" "$T/$1"; echo "$T/$1"; }
+copia () { rm -rf "${T:?}/$1"; cp -R "$REAL" "$T/$1"; echo "$T/$1"; }
 
 caso "entrega real de criguex (modo entrega)" PASA "$REAL"
 
