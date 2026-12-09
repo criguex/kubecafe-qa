@@ -69,6 +69,15 @@ def datos():
     return semanas, original, corregido, bdd
 
 
+def corrida_pf():
+    carpetas = [c for c in corridas_bdd() if os.path.basename(os.path.dirname(c)) == "semana-pf"]
+    if not carpetas:
+        return None
+    filas = cargar(carpetas[-1])
+    return {"carpeta": rel(carpetas[-1]), "retos": len({f["reto"] for f in filas}),
+            "pasa": sum(f["estado"] == "PASA" for f in filas), "falla": sum(f["estado"] == "FALLA" for f in filas)}
+
+
 def tabla_avance(semanas, idioma):
     if idioma == "es":
         cab = "| Semana | Tema | Retos | Última corrida del arnés | Casos | Entrega |\n|---|---|---|---|---|---|\n"
@@ -83,6 +92,12 @@ def tabla_avance(semanas, idioma):
         casos = f"{s['pasa']} {etiqueta[0]} · {s['falla']} {etiqueta[1]}" if s["carpeta"] else "—"
         tema = s["es"] if idioma == "es" else s["en"]
         filas.append(f"| {s['num']} | {tema} | {s['retos']} | {corrida} | {casos} | [PR #{s['pr']}]({UPSTREAM}/pull/{s['pr']}) |")
+    pf = corrida_pf()
+    if pf:
+        etiqueta = ("PASA", "FALLA") if idioma == "es" else ("PASS", "FAIL")
+        tema, entrega = ("Proyecto Final", "KubeCafé Express") if idioma == "es" else ("Final Project", "KubeCafé Express")
+        filas.append(f"| PF | {tema}: {entrega} | {pf['retos']} | [`{os.path.basename(pf['carpeta'])}`]({pf['carpeta']}/pytest.log) (pytest-bdd) | "
+                     f"{pf['pasa']} {etiqueta[0]} · {pf['falla']} {etiqueta[1]} | [PR #222]({UPSTREAM}/pull/222) |")
     total_retos = sum(s["retos"] for s in semanas)
     pasa = sum(s["pasa"] for s in semanas)
     falla = sum(s["falla"] for s in semanas)
@@ -126,6 +141,8 @@ def entorno_bdd(ent):
         donde = "GitHub Actions"
     elif "corrida_war" in ent or "microsoft" in ent.get("sistema", "").lower():
         donde = "war"
+    elif ent.get("sistema", "").startswith("Darwin"):
+        donde = "Mac mini"
     else:
         donde = "?"
     return donde, ", ".join(partes)

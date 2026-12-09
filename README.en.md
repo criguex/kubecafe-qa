@@ -135,6 +135,7 @@ The animation replays line by line the [`pytest.log`](evidencias/semana-00/pytes
 |---|---|---|---|---|---|
 | [`semana-00/pytest-bdd-20261202-205905`](evidencias/semana-00/pytest-bdd-20261202-205905/pytest.log) | war | 15 passed | 135.05 s | 15 PASS · 0 FAIL | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-00/pytest-bdd-20261202-210117`](evidencias/semana-00/pytest-bdd-20261202-210117/pytest.log) | war | 15 passed | 156.51 s | 15 PASS · 0 FAIL | Docker 29.1.3, pytest 9.2.0, pytest-bdd 9.0.1 |
+| [`semana-00/pytest-bdd-20261209-131649`](evidencias/semana-00/pytest-bdd-20261209-131649/pytest.log) | Mac mini | 15 passed, 160 deselected | 41.06 s | 15 PASS · 0 FAIL | Docker 29.8.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-01/pytest-bdd-20261203-061040`](evidencias/semana-01/pytest-bdd-20261203-061040/pytest.log) | GitHub Actions | 17 passed, 94 deselected | 325.67 s | 17 PASS · 0 FAIL | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-02/pytest-bdd-20261203-061035`](evidencias/semana-02/pytest-bdd-20261203-061035/pytest.log) | GitHub Actions | 13 passed, 98 deselected | 159.27 s | 13 PASS · 0 FAIL | Kubernetes v1.37.0, Helm v4.3.2, pytest 9.2.0, pytest-bdd 9.0.1 |
 | [`semana-03/pytest-bdd-20261203-012640`](evidencias/semana-03/pytest-bdd-20261203-012640/pytest.log) | war | 4 passed, 107 deselected | 85.16 s | 4 PASS · 0 FAIL | Kubernetes v1.34.0, Helm v3.19.0, pytest 9.2.0, pytest-bdd 9.0.1 |

@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
-platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/cris/.venvs/kcqa-bdd/bin/python
-rootdir: /Users/cris/Projects/kubecafe-qa-wt/proyecto-final-bdd
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- ~/.venvs/kcqa-bdd/bin/python
+rootdir: ~/Projects/kubecafe-qa-wt/proyecto-final-bdd
 configfile: pytest.ini
 testpaths: tests
 plugins: bdd-9.0.1
@@ -22,5 +22,5 @@ tests/test_semana_00.py::test_reto_05_negativa_escucha_solo_por_dentro_y_no_cont
 tests/test_semana_00.py::test_reto_05_positiva_escuchando_hacia_afuera_responde_200 PASSED [ 93%]
 tests/test_semana_00.py::test_reto_05_mutante_con_host_de_loopback_no_contesta PASSED [100%]
 
-- generated xml file: /Users/cris/Projects/kubecafe-qa-wt/proyecto-final-bdd/evidencias/semana-00/pytest-bdd-20261209-131649/junit.xml -
+- generated xml file: ~/Projects/kubecafe-qa-wt/proyecto-final-bdd/evidencias/semana-00/pytest-bdd-20261209-131649/junit.xml -
 ===================== 15 passed, 160 deselected in 41.06s ======================
