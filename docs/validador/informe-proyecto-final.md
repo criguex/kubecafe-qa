@@ -46,3 +46,28 @@ El validador es un script de verificación **estática** (nunca toca el clúster
 ## Impacto práctico
 
 Con el validador actual, una entrega podría llegar a "🏆 ¡Validación completada!" sin bitácora real, sin capturas, sin responder ninguna pregunta de arquitectura, y con el `Application` de Argo CD apuntando al repo equivocado — los 4 huecos exactos que haría falta cerrar para que el script realmente certifique lo que promete.
+
+## Segunda ronda: casos y mutantes contra el arreglo (commits 5c45ae2 y 83dcb12)
+
+El arreglo del validador vive en la rama `criguex/fix-validador-proyecto-final` del fork. Se corrieron las dos suites, [`casos.sh`](../../qa/validador/proyecto-final/casos.sh) (12 casos) y [`mutantes.sh`](../../qa/validador/proyecto-final/mutantes.sh) (M1 a M8), contra tres versiones del script. La corrida del Mac mini está en [`evidencias/validador/proyecto-final-corrida-mini.txt`](../../evidencias/validador/proyecto-final-corrida-mini.txt) (con `helm` sustituido por un no-op, que no interviene en estos casos); el job `validador` de BDD K8s repite lo mismo con `helm` real.
+
+| Validador | casos.sh (12) | Mutantes malos que acepta (M1 a M7) | Control positivo M8 |
+|---|---|---|---|
+| upstream/main (`c78e82f`) | 4 OK · 8 MAL | **7 de 7** (M1, M2, M3, M4, M6, M7 aceptados; M5 se rechaza porque ya era un control negativo) | pasa |
+| `5c45ae2` | 9 OK · 3 MAL | 1 (M7) | **falla (falso negativo)**: rechaza una respuesta escrita en la línea siguiente |
+| `83dcb12` | **12 OK · 0 MAL** | 0 | pasa |
+
+Detalle de los casos que fallan:
+
+- **upstream/main** (8 MAL): plantilla de bitácora sin llenar aceptada en modo entrega; `--borrador` no existe (exit 1); campo de plantilla sin `:` aceptado; campo con negrita aceptado; una sola respuesta en `...` aceptada; última respuesta vacía aceptada; falta solo la captura del sello y pasa; `repoURL` de `criguex-otro` aceptado.
+- **5c45ae2** (3 MAL): el campo sin `:` y el campo con negrita pasan (el arreglo no los detectaba), y la respuesta en la línea siguiente se rechaza.
+
+Mutantes nuevos:
+
+| ID | Mutante | upstream/main | 5c45ae2 | 83dcb12 |
+|---|---|---|---|---|
+| M6 | la bitácora es la plantilla `proyecto-final/bitacora.md` sin llenar | sobrevive | muerto | muerto |
+| M7 | un campo `- *Observación:* ` + `...` entre backticks en una bitácora real | sobrevive | sobrevive | muerto |
+| M8 (control positivo) | respuesta real en la línea siguiente a `*Tu respuesta:*` | pasa | rechaza (falso negativo) | pasa |
+
+M6 no distingue 5c45ae2 de 83dcb12: ya lo mataba el primer arreglo; solo sobrevive al validador de upstream. Nada se descartó ni se reclasificó.
