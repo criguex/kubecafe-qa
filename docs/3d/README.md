@@ -63,3 +63,25 @@ corta de recursos para correr un Chromium headless con WebGL. El proceso: copiar
 renderizar con Playwright + Chromium headless (`--use-gl=angle --use-angle=swiftshader`) a 1000×625,
 capturar una secuencia de PNG y convertirla con `ffmpeg` (paleta optimizada, ancho ~800 px, 10-15
 fps). Ver `../gifs/README.md` para el detalle de cada uno.
+
+## KubeCafé por dentro: el Proyecto Final (`proyecto-final/`)
+
+Explica, sin leer una terminal, lo que pasa en el video demo del Proyecto Final KubeCafé Express sobre
+el clúster Kind real (1 control-plane + 2 workers, Cilium). Siete estaciones, en el orden del video:
+Harbor, un pedido de punta a punta, hora pico (HPA de 1 a 4), caos en la bodega (se borra
+`kubecafe-bodega-db-0` y no se pierde ningún pedido), Zero Trust (NetworkPolicy, 403 y Pod Security
+restricted), GitOps con Argo CD (Self-Heal y Auto-Sync) y el tablero de Prometheus y Grafana.
+
+Cada número sale de la bitácora o de las evidencias de la entrega en el fork
+(`aportes-comunidad/soluciones-retos/criguex/proyecto-final/`). Lo que no se midió, la ficha lo dice;
+por ejemplo, el hueco del tablero de Grafana del 9-dic, que fue WSL apagando el clúster.
+
+Archivos: `proyecto-final/datos.js` (los datos y sus fuentes) y `proyecto-final/kubecafe-por-dentro.html`
+(un solo HTML que abre sin servidor). Se reconstruye igual que la figura anterior:
+
+```bash
+cd ~/Projects/explain-in-3d
+node build.mjs \
+  ~/Projects/kubecafe-qa/docs/3d/proyecto-final/datos.js \
+  ~/Projects/kubecafe-qa/docs/3d/proyecto-final/kubecafe-por-dentro.html
+```
