@@ -1,0 +1,21 @@
+fecha_corrida: 2026-12-09T23:09:01+00:00
+kubectl_cliente: Client Version: v1.37.1
+Kustomize Version: v5.8.1
+kubectl_servidor: Client Version: v1.37.1
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+helm: version.BuildInfo{Version:"v4.3.3", GitCommit:"cd79a8946f4c14b5c153fe988f14d0b2fe32f11c", GitTreeState:"clean", GoVersion:"go1.27.4", KubeClientVersion:"v1.37"}
+kind_clusters: kubecafe
+nodos: kubecafe-control-plane   Ready   control-plane   108s   v1.37.0
+kubecafe-worker          Ready   <none>          94s    v1.37.0
+kubecafe-worker2         Ready   <none>          94s    v1.37.0
+python: 3.12.16
+pytest: 9.2.0
+pytest-bdd: 9.0.1
+sistema: Linux 7.0.0-1020-azure
+fork: ~/work/kubecafe-qa/kubecafe-qa/fk
+fork_rama: main
+fork_commit: 502cde651e4a7b12cd090cff89ad521e813c614c
+prefijo_namespaces: kcqa-bdd-spf-* (solo se crean y se borran namespaces con este prefijo)
+duracion_total_s: 1303
+corrida_ci: https://github.com/criguex/kubecafe-qa/actions/runs/48426548328

@@ -1,0 +1,86 @@
+# Reto 07 mutante: con hpa.enabled=false la misma carga no escala al Barista
+# REQ-07: con hpa.enabled el HPA escala los Baristas por encima de 1 réplica cuando hay carga de CPU
+
+$ kubectl create ns kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse
+namespace/kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse created
+[exit 0 · 0.04 s]
+$ kubectl label ns kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse labeled
+[exit 0 · 0.04 s]
+$ kubectl exec -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse deploy/kubecafe-barista -- sh -c 'timeout 400 python -c '"'"'while True: pass'"'"' >/dev/null 2>&1 &'
+[exit 0 · 0.18 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.05 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.05 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.05 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.05 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.04 s]
+$ kubectl get deploy kubecafe-barista -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o 'jsonpath={.spec.replicas}'
+1[exit 0 · 0.05 s]
+$ kubectl get hpa kubecafe-barista-hpa -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse
+Error from server (NotFound): horizontalpodautoscalers.autoscaling "kubecafe-barista-hpa" not found
+[exit 1 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse" deleted
+[exit 0 · 47.87 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse --wait --timeout 300s --set hpa.enabled=false
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 23:09:48 2026
+NAMESPACE: kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse
+[exit 0 · 18.70 s]

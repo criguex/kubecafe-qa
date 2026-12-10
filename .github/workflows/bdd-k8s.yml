@@ -234,7 +234,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: criguex/Fundamentos-Kubernetes
-          ref: 83dcb12
+          ref: 83dcb1278b012d47759dd01184b825f0ce0fc13d
           path: fk-arreglado
           fetch-depth: 0
 

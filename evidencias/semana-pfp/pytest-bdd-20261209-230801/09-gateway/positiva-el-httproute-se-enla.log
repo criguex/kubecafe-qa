@@ -1,0 +1,298 @@
+# Reto 09 positiva: el HTTPRoute se enlaza al Gateway y la ruta responde 200
+# REQ-09: con gateway.enabled el HTTPRoute del Mostrador se enlaza al Gateway y la ruta responde 200
+
+$ kubectl create ns kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla
+namespace/kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla created
+[exit 0 · 0.04 s]
+$ kubectl label ns kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla labeled
+[exit 0 · 0.04 s]
+$ kubectl apply -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla -f $TMP/gateway.yaml
+gateway.gateway.networking.k8s.io/gateway-lab created
+[exit 0 · 0.07 s]
+$ kubectl create ns kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla-ext
+namespace/kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla-ext created
+[exit 0 · 0.04 s]
+$ kubectl run sonda --image=curlimages/curl:8.10.1 -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla-ext --restart=Never --labels=app=externo '--overrides={"spec": {"securityContext": {"runAsNonRoot": true, "runAsUser": 10001, "runAsGroup": 10001, "seccompProfile": {"type": "RuntimeDefault"}}, "containers": [{"name": "sonda", "image": "curlimages/curl:8.10.1", "command": ["sleep", "900"], "securityContext": {"allowPrivilegeEscalation": false, "capabilities": {"drop": ["ALL"]}}}]}}'
+pod/sonda created
+[exit 0 · 0.04 s]
+$ kubectl wait --for=condition=Ready pod/sonda -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla-ext --timeout=90s
+pod/sonda condition met
+[exit 0 · 2.10 s]
+$ kubectl get httproute kubecafe-mostrador-route -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla -o 'jsonpath={.status.parents[0].conditions[?(@.type=="Accepted")].status}'
+True[exit 0 · 0.04 s]
+$ kubectl get httproute kubecafe-mostrador-route -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla -o 'jsonpath={.status.parents[0].conditions[?(@.type=="ResolvedRefs")].status}'
+True[exit 0 · 0.04 s]
+$ kubectl get gateway gateway-lab -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla -o 'jsonpath={.status.addresses[0].value}'
+172.18.255.201[exit 0 · 0.05 s]
+$ kubectl exec -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla-ext sonda -- curl -sS --max-time 5 -X GET -w '
+%{http_code}' http://172.18.255.201/
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KubeCafé Express — Sucursal Cloud Native</title>
+  <style>
+    :root { --bg:#070b14; --card:#111827; --border:#1f2937; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#10b981; --amber:#f59e0b; --purple:#8b5cf6; --red:#ef4444; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 1.5rem; }
+    .container { max-width: 1120px; margin: 0 auto; display: grid; gap: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.5rem; }
+    .hero { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+    .profile { display: flex; gap: 1rem; align-items: center; }
+    .avatar { width: 68px; height: 68px; border-radius: 999px; border: 2px solid var(--blue); object-fit: cover; background: #1e293b; }
+    .pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+    .pill { font-size: 0.78rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; }
+    .pill.rank { background: #172554; border-color: var(--blue); color: #93c5fd; font-weight: 600; }
+    .pill.ok { background: #064e3b; border-color: var(--green); color: #6ee7b7; }
+    .quote { font-style: italic; color: var(--muted); font-size: 0.9rem; margin-top: 0.45rem; }
+    .controls { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+    input, select, button { padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: var(--text); font-size: 0.92rem; }
+    button { cursor: pointer; font-weight: 600; border: none; }
+    .btn-primary { background: var(--blue); }
+    .btn-rush { background: var(--amber); color: #000; }
+    .btn-cert { background: var(--green); color: #000; }
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .col { background: #0b1120; border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem; min-height: 180px; }
+    .col h3 { margin: 0 0 0.75rem 0; font-size: 0.95rem; display: flex; justify-content: space-between; }
+    .order { background: var(--card); border: 1px solid #263244; border-radius: 9px; padding: 0.6rem 0.75rem; margin-bottom: 0.5rem; font-size: 0.88rem; }
+    .order small { display: block; color: var(--muted); margin-top: 0.2rem; }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; }
+    .chk { background: #0b1120; border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.86rem; }
+    .chk.pass { border-color: #065f46; }
+    .chk.fail { border-color: #7f1d1d; }
+    .cert-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 50; align-items: center; justify-content: center; padding: 1.5rem; }
+    .cert-overlay.open { display: flex; }
+    .cert-box { max-width: 720px; width: 100%; background: linear-gradient(135deg, #0f172a, #172554); border: 2px solid var(--green); border-radius: 18px; padding: 2rem; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.6); }
+    .cert-box h2 { margin: 0.5rem 0; font-size: 1.6rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card hero">
+      <div class="profile">
+        <img id="avatar" class="avatar" src="" alt="Avatar GitHub" />
+        <div>
+          <h1 id="cafeTitle" style="margin:0;font-size:1.35rem;">☕ KubeCafé Express</h1>
+          <div id="ownerLine" style="color:#cbd5e1;font-size:0.95rem;margin-top:0.2rem;">Cargando perfil...</div>
+          <div class="pills" id="profilePills"></div>
+          <div id="motivation" class="quote"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn-cert" onclick="toggleCert(true)">📸 Modo Certificado</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <input id="customer" type="text" placeholder="Nombre del cliente (ej. Valentina)" />
+        <select id="drink">
+          <option value="Tinto">☕ Tinto</option>
+          <option value="Cappuccino">🥛 Cappuccino</option>
+          <option value="Latte">🧋 Latte</option>
+          <option value="Espresso">⚡ Espresso</option>
+        </select>
+        <button class="btn-primary" onclick="createOrder()">Pedir Café</button>
+        <button class="btn-rush" onclick="simulateRush()">⚡ Simular Hora Pico (5 pedidos)</button>
+        <span id="statusMsg" style="font-size:0.88rem;color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="col"><h3><span>🕒 En Cola</span><span id="c-cola">0</span></h3><div id="l-cola"></div></div>
+      <div class="col"><h3><span>🔥 Preparando (Baristas)</span><span id="c-prep">0</span></h3><div id="l-prep"></div></div>
+      <div class="col"><h3><span>✅ ¡Listo para Entregar!</span><span id="c-listo">0</span></h3><div id="l-listo"></div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.85rem 0;font-size:1.1rem;">🏅 Sello de Inspección Capitán K8s (Verificación Real del Clúster)</h2>
+      <div class="checks" id="checksGrid"></div>
+    </div>
+  </div>
+
+  <div id="certModal" class="cert-overlay" onclick="if(event.target===this)toggleCert(false)">
+    <div class="cert-box">
+      <div class="pill ok" style="display:inline-block;margin-bottom:0.5rem;">CLOUD NATIVE MEDELLÍN · PROYECTO FINAL VERIFICADO</div>
+      <h2 id="certTitle">☕ Sucursal Certificada</h2>
+      <p id="certOwner" style="font-size:1.05rem;color:#cbd5e1;"></p>
+      <p id="certMeta" style="font-size:0.9rem;color:#93c5fd;"></p>
+      <div id="certChecks" class="pills" style="justify-content:center;margin:1rem 0;"></div>
+      <button class="btn-primary" onclick="toggleCert(false)">Cerrar vista</button>
+    </div>
+  </div>
+
+  <script>
+    let signatureAdded = false;
+
+    function renderProfile(p) {
+      const safeGh = String(p.owner_github || "").replace(/[^a-zA-Z0-9-]/g, "");
+      document.getElementById("avatar").src = `https://github.com/${safeGh}.png`;
+      document.getElementById("cafeTitle").textContent = `☕ ${p.cafe_name} — ${p.city}`;
+      const ownerEl = document.getElementById("ownerLine");
+      ownerEl.textContent = "";
+      const bOwner = document.createElement("b");
+      bOwner.textContent = p.owner_name;
+      ownerEl.appendChild(bOwner);
+      ownerEl.appendChild(document.createTextNode(` (@${safeGh}) · ${p.owner_role}`));
+      document.getElementById("motivation").textContent = `"${p.owner_motivation}"`;
+
+      const pills = document.getElementById("profilePills");
+      pills.innerHTML = "";
+      const items = [
+        { txt: p.owner_rank, cls: "rank" },
+        { txt: `⚡ ${p.owner_xp} XP`, cls: "" },
+        { txt: `⭐ Especialidad: ${p.signature_drink}`, cls: "ok" },
+        { txt: `📦 Pod Caja: ${p.pod_name}`, cls: "" },
+        { txt: `📚 Semanas: ${p.completed_weeks.length ? p.completed_weeks.join(", ") : "En curso"}`, cls: "" }
+      ];
+      for (const it of items) {
+        const s = document.createElement("span");
+        s.className = `pill ${it.cls}`;
+        s.textContent = it.txt;
+        pills.appendChild(s);
+      }
+
+      if (!signatureAdded && p.signature_drink) {
+        const sel = document.getElementById("drink");
+        const opt = document.createElement("option");
+        opt.value = p.signature_drink;
+        opt.textContent = `⭐ ${p.signature_drink} (Especialidad)`;
+        sel.insertBefore(opt, sel.firstChild);
+        sel.value = p.signature_drink;
+        signatureAdded = true;
+      }
+
+      document.getElementById("certTitle").textContent = `🥇 ${p.cafe_name} (${p.city})`;
+      document.getElementById("certOwner").textContent = `Operada por ${p.owner_name} (@${p.owner_github}) · ${p.owner_rank}`;
+      document.getElementById("certMeta").textContent = `Namespace: ${p.namespace} · Release Helm: ${p.release_name} · Especialidad: ${p.signature_drink}`;
+    }
+
+    async function refresh() {
+      try {
+        const [ordRes, insRes] = await Promise.all([fetch("/api/orders"), fetch("/api/inspection")]);
+        const ordData = await ordRes.json();
+        const insData = await insRes.json();
+        renderProfile(insData.profile);
+
+        const buckets = { en_cola: [], preparando: [], listo: [] };
+        for (const o of ordData.orders) {
+          if (buckets[o.status]) buckets[o.status].push(o);
+        }
+        const map = [["en_cola", "cola"], ["preparando", "prep"], ["listo", "listo"]];
+        for (const [key, dom] of map) {
+          document.getElementById(`c-${dom}`).textContent = buckets[key].length;
+          const el = document.getElementById(`l-${dom}`);
+          el.innerHTML = "";
+          for (const o of buckets[key]) {
+            const d = document.createElement("div");
+            d.className = "order";
+            const who = o.barista_pod ? `👨‍🍳 ${o.barista_pod}` : "Esperando Barista...";
+            const bOrder = document.createElement("b");
+            bOrder.textContent = `#${o.id} · ${o.drink}`;
+            const sm = document.createElement("small");
+            sm.textContent = `${who} · ${o.time}`;
+            d.appendChild(bOrder);
+            d.appendChild(document.createTextNode(` — ${o.customer}`));
+            d.appendChild(sm);
+            el.appendChild(d);
+          }
+        }
+
+        const labels = {
+          non_root: "Non-Root Container",
+          readonly_rootfs: "ReadOnly RootFS",
+          no_sa_token: "Zero SA Token",
+          db_statefulset: "PostgreSQL StatefulSet + PVC",
+          secret_auth: "Secret Auth (API + DB)",
+          active_baristas: "Baristas en Paralelo"
+        };
+        const grid = document.getElementById("checksGrid");
+        const certChecks = document.getElementById("certChecks");
+        grid.innerHTML = "";
+        certChecks.innerHTML = "";
+        for (const [k, v] of Object.entries(insData.checks)) {
+          const card = document.createElement("div");
+          card.className = `chk ${v.ok ? "pass" : "fail"}`;
+          const titleRow = document.createElement("div");
+          titleRow.appendChild(document.createTextNode(`${v.ok ? "✅" : "⚠️"} `));
+          const bLabel = document.createElement("b");
+          bLabel.textContent = labels[k] || k;
+          titleRow.appendChild(bLabel);
+          const detailRow = document.createElement("div");
+          detailRow.style.color = "var(--muted)";
+          detailRow.style.marginTop = "0.2rem";
+          detailRow.textContent = v.detail;
+          card.appendChild(titleRow);
+          card.appendChild(detailRow);
+          grid.appendChild(card);
+
+          const p = document.createElement("span");
+          p.className = `pill ${v.ok ? "ok" : ""}`;
+          p.textContent = `${v.ok ? "✅" : "⚠️"} ${labels[k] || k}`;
+          certChecks.appendChild(p);
+        }
+      } catch (e) {
+        document.getElementById("statusMsg").textContent = "Conectando con Caja...";
+      }
+    }
+
+    async function createOrder() {
+      const customer = document.getElementById("customer").value.trim();
+      const drink = document.getElementById("drink").value;
+      if (!customer) { document.getElementById("statusMsg").textContent = "Escribe el nombre del cliente."; return; }
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customer, drink })
+      });
+      document.getElementById("statusMsg").textContent = res.ok ? "✅ Pedido enviado a cola" : "❌ Error";
+      if (res.ok) document.getElementById("customer").value = "";
+      refresh();
+    }
+
+    async function simulateRush() {
+      const res = await fetch("/api/rush", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      document.getElementById("statusMsg").textContent = res.ok ? "⚡ 5 pedidos lanzados!" : "❌ Error";
+      refresh();
+    }
+
+    function toggleCert(open) {
+      document.getElementById("certModal").classList.toggle("open", open);
+    }
+
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>
+
+200[exit 0 · 0.09 s]
+$ kubectl delete ns kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla-ext --ignore-not-found=true --wait=false
+namespace "kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla-ext" deleted
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla" deleted
+[exit 0 · 47.89 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla --wait --timeout 300s --set gateway.enabled=true --set gateway.gatewayName=gateway-lab --set gateway.gatewayNamespace=kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 23:19:34 2026
+NAMESPACE: kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla
+[exit 0 · 15.95 s]

@@ -1,0 +1,63 @@
+# Reto 08 mutante: con el ServiceMonitor deshabilitado Prometheus no tiene el target
+# REQ-08: con monitoring.serviceMonitor.enabled el target kubecafe-caja-monitor aparece UP en Prometheus
+
+$ kubectl create ns kcqa-bdd-spfp-r08-mutante-con-el-servicemonito
+namespace/kcqa-bdd-spfp-r08-mutante-con-el-servicemonito created
+[exit 0 · 0.04 s]
+$ kubectl label ns kcqa-bdd-spfp-r08-mutante-con-el-servicemonito pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spfp-r08-mutante-con-el-servicemonito labeled
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108052 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108053 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108051 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108051 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108050 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108051 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108051 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108048 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108049 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get --raw '/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:http-web/proxy/api/v1/targets?state=active'
+[salida omitida en la evidencia: 108048 bytes]
+[exit 0 · 0.04 s]
+$ kubectl delete ns kcqa-bdd-spfp-r08-mutante-con-el-servicemonito --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spfp-r08-mutante-con-el-servicemonito" deleted
+[exit 0 · 47.80 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spfp-r08-mutante-con-el-servicemonito --wait --timeout 300s --set monitoring.serviceMonitor.enabled=false
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 23:17:00 2026
+NAMESPACE: kcqa-bdd-spfp-r08-mutante-con-el-servicemonito
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spfp-r08-mutante-con-el-servicemonito!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spfp-r08-mutante-con-el-servicemonito -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spfp-r08-mutante-con-el-servicemonito
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spfp-r08-mutante-con-el-servicemonito
+[exit 0 · 16.17 s]

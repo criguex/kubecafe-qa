@@ -1,0 +1,129 @@
+# Reto 03 mutante: sin PVC (emptyDir) borrar bodega-db-0 pierde el pedido
+# REQ-03: borrar bodega-db-0 no pierde pedidos: el StatefulSet recrea el Pod y re-adjunta el mismo PVC
+
+$ kubectl create ns kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor
+namespace/kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor created
+[exit 0 · 0.06 s]
+$ kubectl label ns kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor labeled
+[exit 0 · 0.06 s]
+$ MUTANTE sin-pvc: templates/statefulset-db.yaml
+--- a/templates/statefulset-db.yaml
++++ b/templates/statefulset-db.yaml
+@@ -80,18 +80,9 @@
+             - name: tmp
+               mountPath: /tmp
+       volumes:
++        - name: pgdata
++          emptyDir: {}
+         - name: pg-run
+           emptyDir: {}
+         - name: tmp
+           emptyDir: {}
+-  volumeClaimTemplates:
+-    - metadata:
+-        name: pgdata
+-      spec:
+-        accessModes: ["ReadWriteOnce"]
+-        {{- if .Values.database.storageClassName }}
+-        storageClassName: {{ .Values.database.storageClassName | quote }}
+-        {{- end }}
+-        resources:
+-          requests:
+-            storage: {{ .Values.database.storageSize }}
+
+$ kubectl run cliente --image=curlimages/curl:8.10.1 -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor --restart=Never --labels=app=kubecafe-test,release=kubecafe '--overrides={"spec": {"securityContext": {"runAsNonRoot": true, "runAsUser": 10001, "runAsGroup": 10001, "seccompProfile": {"type": "RuntimeDefault"}}, "containers": [{"name": "cliente", "image": "curlimages/curl:8.10.1", "command": ["sleep", "900"], "securityContext": {"allowPrivilegeEscalation": false, "capabilities": {"drop": ["ALL"]}}}]}}'
+pod/cliente created
+[exit 0 · 0.09 s]
+$ kubectl wait --for=condition=Ready pod/cliente -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor --timeout=90s
+pod/cliente condition met
+[exit 0 · 1.04 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X POST -H 'Content-Type: application/json' -d '{"customer": "kcqa-persistencia", "drink": "Tinto"}' -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"id": 1, "drink": "Tinto", "customer": "kcqa-persistencia", "status": "en_cola"}
+201[exit 0 · 0.22 s]
+$ kubectl delete pod kubecafe-bodega-db-0 -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor --wait=true --timeout=60s
+pod "kubecafe-bodega-db-0" deleted from kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor namespace
+[exit 0 · 0.57 s]
+$ kubectl get pod kubecafe-bodega-db-0 -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor
+NAME                   READY   STATUS              RESTARTS   AGE
+kubecafe-bodega-db-0   0/1     ContainerCreating   0          0s
+[exit 0 · 0.08 s]
+$ kubectl wait --for=condition=Ready pod/kubecafe-bodega-db-0 -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor --timeout=150s
+pod/kubecafe-bodega-db-0 condition met
+[exit 0 · 5.97 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.16 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.20 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.20 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.20 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.21 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.19 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.20 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.23 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.17 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.20 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.20 s]
+$ kubectl exec -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor cliente -- curl -sS --max-time 10 -X GET -w '
+%{http_code}' http://kubecafe-mostrador/api/orders
+{"error": "Internal server error"}
+500[exit 0 · 0.20 s]
+$ kubectl get pvc pgdata-kubecafe-bodega-db-0 -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor -o 'jsonpath={.status.phase}'
+Error from server (NotFound): persistentvolumeclaims "pgdata-kubecafe-bodega-db-0" not found
+[exit 1 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor" deleted
+[exit 0 · 42.63 s]
+$ helm install kubecafe $TMP/03-persistencia/kubecafe-express -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor --wait --timeout 300s
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 23:17:10 2026
+NAMESPACE: kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spf-r03-mutante-sin-pvc-emptydir-bor
+[exit 0 · 18.84 s]

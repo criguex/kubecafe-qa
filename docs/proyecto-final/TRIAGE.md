@@ -8,6 +8,11 @@ Los escenarios de [`proyecto_final.feature`](../../tests/features/proyecto_final
 | `sin-pvc` | cambia `volumeClaimTemplates` por un `emptyDir` | tras borrar `bodega-db-0` el pedido desaparece y no existe el PVC | muerto |
 | `caja-como-root` | `runAsUser: 0` en la Caja | PSS restricted la rechaza y el Release no queda Ready | muerto |
 | `sin-default-deny` | quita la NetworkPolicy `default-deny-all` | un Pod de otro namespace alcanza un Pod del Release sin política propia | muerto |
+| `hpa.enabled=false` | sin HPA | misma carga de CPU en el Barista: sigue en 1 réplica y no existe el HPA (con HPA llegó a 4) | muerto |
+| `serviceMonitor.enabled=false` | sin ServiceMonitor | Prometheus no tiene el target `kubecafe-caja-monitor` (con el ServiceMonitor, `up`) | muerto |
+| `gateway.gatewayName=gateway-fantasma` | parentRef roto | el HTTPRoute no queda Accepted y la ruta responde 404 (con el parentRef correcto, 200) | muerto |
+
+Los tres últimos pertenecen al bonus Producción (`proyecto_final_produccion.feature`, corrida `evidencias/semana-pfp/`).
 
 ## Sobreviviente a un oráculo
 

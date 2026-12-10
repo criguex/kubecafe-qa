@@ -1,0 +1,47 @@
+# Reto 01 mutante: sin allow-caja-to-db la Caja no llega a la base y el Release no queda Ready
+# REQ-01: helm test debe pasar sobre el Release (Caja lista, base conectada, Mostrador con inspección non_root); sin Caja debe fallar y sin allow-caja-to-db la Caja no llega a Ready
+
+$ kubectl create ns kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la
+namespace/kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la created
+[exit 0 · 0.06 s]
+$ kubectl label ns kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la labeled
+[exit 0 · 0.06 s]
+$ MUTANTE sin-allow-caja-to-db: templates/networkpolicy.yaml
+--- a/templates/networkpolicy.yaml
++++ b/templates/networkpolicy.yaml
+@@ -136,24 +136,4 @@
+         - protocol: TCP
+           port: 8080
+ ---
+-apiVersion: networking.k8s.io/v1
+-kind: NetworkPolicy
+-metadata:
+-  name: {{ .Release.Name }}-allow-caja-to-db-only
+-spec:
+-  podSelector:
+-    matchLabels:
+-      app: kubecafe-bodega-db
+-      release: {{ .Release.Name }}
+-  policyTypes:
+-    - Ingress
+-  ingress:
+-    - from:
+-        - podSelector:
+-            matchLabels:
+-              app: kubecafe-caja
+-              release: {{ .Release.Name }}
+-      ports:
+-        - protocol: TCP
+-          port: {{ .Values.database.port }}
+-{{- end }}
++{{- end }}
+$ kubectl get deploy kubecafe-caja -n kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la -o 'jsonpath={.status.readyReplicas}'
+[exit 0 · 0.06 s]
+$ kubectl delete ns kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la" deleted
+[exit 0 · 47.80 s]
+$ helm install kubecafe $TMP/01-helm-test/kubecafe-express -n kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la --wait --timeout 90s
+Error: INSTALLATION FAILED: resource Deployment/kcqa-bdd-spf-r01-mutante-sin-allowcajatodb-la/kubecafe-caja not ready. status: InProgress, message: Available: 0/2
+context deadline exceeded
+[exit 1 · 90.44 s]

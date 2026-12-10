@@ -1,0 +1,62 @@
+[
+  {
+    "reto": "07-hpa",
+    "caso": "positiva-con-el-hpa-activo-y",
+    "req_id": "REQ-07: con hpa.enabled el HPA escala los Baristas por encima de 1 réplica cuando hay carga de CPU",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spfp-r07-positiva-con-el-hpa-activo-y --wait --timeout 300s --set hpa.enabled=true; python 'while True: pass' dentro del Barista; kubectl get deploy kubecafe-barista hasta spec.replicas > 1; kubectl get hpa kubecafe-barista-hpa",
+    "esperado": "CUMPLE (HPA activo y Barista > 1 réplica)",
+    "obtenido": "hpa=True replicas=4",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pfp/pytest-bdd-20261209-230801/07-hpa/positiva-con-el-hpa-activo-y.log"
+  },
+  {
+    "reto": "07-hpa",
+    "caso": "mutante-con-hpaenabledfalse",
+    "req_id": "REQ-07: con hpa.enabled el HPA escala los Baristas por encima de 1 réplica cuando hay carga de CPU",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spfp-r07-mutante-con-hpaenabledfalse --wait --timeout 300s --set hpa.enabled=false; python 'while True: pass' dentro del Barista; kubectl get deploy kubecafe-barista hasta spec.replicas > 1; kubectl get hpa kubecafe-barista-hpa",
+    "esperado": "NO CUMPLE (sin HPA el Barista no escala)",
+    "obtenido": "hpa=False replicas=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pfp/pytest-bdd-20261209-230801/07-hpa/mutante-con-hpaenabledfalse.log"
+  },
+  {
+    "reto": "08-servicemonitor",
+    "caso": "positiva-con-el-servicemonito",
+    "req_id": "REQ-08: con monitoring.serviceMonitor.enabled el target kubecafe-caja-monitor aparece UP en Prometheus",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spfp-r08-positiva-con-el-servicemonito --wait --timeout 300s --set monitoring.serviceMonitor.enabled=true --set monitoring.serviceMonitor.interval=15s; GET /api/v1/targets de Prometheus",
+    "esperado": "CUMPLE (kubecafe-caja-monitor UP)",
+    "obtenido": "salud='up'",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pfp/pytest-bdd-20261209-230801/08-servicemonitor/positiva-con-el-servicemonito.log"
+  },
+  {
+    "reto": "08-servicemonitor",
+    "caso": "mutante-con-el-servicemonito",
+    "req_id": "REQ-08: con monitoring.serviceMonitor.enabled el target kubecafe-caja-monitor aparece UP en Prometheus",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spfp-r08-mutante-con-el-servicemonito --wait --timeout 300s --set monitoring.serviceMonitor.enabled=false; GET /api/v1/targets de Prometheus",
+    "esperado": "NO CUMPLE (sin ServiceMonitor no hay target)",
+    "obtenido": "salud=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pfp/pytest-bdd-20261209-230801/08-servicemonitor/mutante-con-el-servicemonito.log"
+  },
+  {
+    "reto": "09-gateway",
+    "caso": "positiva-el-httproute-se-enla",
+    "req_id": "REQ-09: con gateway.enabled el HTTPRoute del Mostrador se enlaza al Gateway y la ruta responde 200",
+    "comando": "kubectl apply Gateway gateway-lab (gatewayClassName cilium); helm install kubecafe kubecafe-express -n kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla --wait --timeout 300s --set gateway.enabled=true --set gateway.gatewayName=gateway-lab --set gateway.gatewayNamespace=kcqa-bdd-spfp-r09-positiva-el-httproute-se-enla; kubectl get httproute kubecafe-mostrador-route; curl http://<dirección del Gateway>/",
+    "esperado": "CUMPLE (HTTP 200 por el Gateway)",
+    "obtenido": "HTTP 200",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pfp/pytest-bdd-20261209-230801/09-gateway/positiva-el-httproute-se-enla.log"
+  },
+  {
+    "reto": "09-gateway",
+    "caso": "mutante-con-un-parentref-a-u",
+    "req_id": "REQ-09: con gateway.enabled el HTTPRoute del Mostrador se enlaza al Gateway y la ruta responde 200",
+    "comando": "kubectl apply Gateway gateway-lab (gatewayClassName cilium); helm install kubecafe kubecafe-express -n kcqa-bdd-spfp-r09-mutante-con-un-parentref-a-u --wait --timeout 300s --set gateway.enabled=true --set gateway.gatewayName=gateway-fantasma --set gateway.gatewayNamespace=kcqa-bdd-spfp-r09-mutante-con-un-parentref-a-u; kubectl get httproute kubecafe-mostrador-route; curl http://<dirección del Gateway>/",
+    "esperado": "NO CUMPLE (sin ruta válida no hay 200)",
+    "obtenido": "HTTP 404",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pfp/pytest-bdd-20261209-230801/09-gateway/mutante-con-un-parentref-a-u.log"
+  }
+]

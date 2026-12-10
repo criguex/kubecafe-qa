@@ -1,0 +1,60 @@
+# Reto 04 negativa: desde otro namespace no se alcanza un Pod sin política propia
+# REQ-04: Zero Trust: un Pod intruso no llega a PostgreSQL :5432 (timeout) y, desde otro namespace, no alcanza un Pod sin política propia (default-deny-all)
+
+$ kubectl create ns kcqa-bdd-spf-r04-negativa-desde-otro-namespace
+namespace/kcqa-bdd-spf-r04-negativa-desde-otro-namespace created
+[exit 0 · 0.05 s]
+$ kubectl label ns kcqa-bdd-spf-r04-negativa-desde-otro-namespace pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r04-negativa-desde-otro-namespace labeled
+[exit 0 · 0.06 s]
+$ kubectl run victima --image=busybox:1.36 -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace --restart=Never --labels=app=kubecafe-barista,release=kubecafe '--overrides={"spec": {"securityContext": {"runAsNonRoot": true, "runAsUser": 10001, "runAsGroup": 10001, "seccompProfile": {"type": "RuntimeDefault"}}, "containers": [{"name": "victima", "image": "busybox:1.36", "command": ["httpd", "-f", "-p", "8080", "-h", "/tmp"], "securityContext": {"allowPrivilegeEscalation": false, "capabilities": {"drop": ["ALL"]}}}]}}'
+pod/victima created
+[exit 0 · 0.07 s]
+$ kubectl wait --for=condition=Ready pod/victima -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace --timeout=90s
+pod/victima condition met
+[exit 0 · 0.93 s]
+$ kubectl exec -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace victima -- nc -zv -w 2 127.0.0.1 8080
+127.0.0.1 (127.0.0.1:8080) open
+[exit 0 · 0.18 s]
+$ kubectl create ns kcqa-bdd-spf-r04-negativa-desde-otro-namespace-ext
+namespace/kcqa-bdd-spf-r04-negativa-desde-otro-namespace-ext created
+[exit 0 · 0.05 s]
+$ kubectl run sonda --image=busybox:1.36 -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace-ext --restart=Never --labels=app=externo '--overrides={"spec": {"securityContext": {"runAsNonRoot": true, "runAsUser": 10001, "runAsGroup": 10001, "seccompProfile": {"type": "RuntimeDefault"}}, "containers": [{"name": "sonda", "image": "busybox:1.36", "command": ["sleep", "900"], "securityContext": {"allowPrivilegeEscalation": false, "capabilities": {"drop": ["ALL"]}}}]}}'
+pod/sonda created
+[exit 0 · 0.06 s]
+$ kubectl wait --for=condition=Ready pod/sonda -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace-ext --timeout=90s
+pod/sonda condition met
+[exit 0 · 0.79 s]
+$ kubectl get pod victima -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace -o 'jsonpath={.status.podIP}'
+10.244.2.79[exit 0 · 0.06 s]
+$ kubectl exec -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace-ext sonda -- nc -zv -w 4 10.244.2.79 8080
+nc: 10.244.2.79 (10.244.2.79:8080): Connection timed out
+command terminated with exit code 1
+[exit 1 · 4.13 s]
+$ kubectl delete ns kcqa-bdd-spf-r04-negativa-desde-otro-namespace-ext --ignore-not-found=true --wait=false
+namespace "kcqa-bdd-spf-r04-negativa-desde-otro-namespace-ext" deleted
+[exit 0 · 0.07 s]
+$ kubectl delete ns kcqa-bdd-spf-r04-negativa-desde-otro-namespace --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r04-negativa-desde-otro-namespace" deleted
+[exit 0 · 47.87 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace --wait --timeout 300s
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 23:21:19 2026
+NAMESPACE: kcqa-bdd-spf-r04-negativa-desde-otro-namespace
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spf-r04-negativa-desde-otro-namespace!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace
+[exit 0 · 19.01 s]
