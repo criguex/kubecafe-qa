@@ -1,0 +1,6 @@
+$ kubectl get ns -o name
+[salida omitida en la evidencia: 142 bytes]
+[exit 0 · 0.04 s]
+$ kubectl get ns -o name
+[salida omitida en la evidencia: 142 bytes]
+[exit 0 · 0.04 s]

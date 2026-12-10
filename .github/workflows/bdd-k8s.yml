@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "bdd-*"
+      - "proyecto-final-*"
   workflow_dispatch:
   schedule:
     - cron: "0 11 * * 1"
@@ -93,4 +94,167 @@ jobs:
         with:
           name: evidencias-semana-03-gateway
           path: evidencias/semana-03
+          retention-days: 30
+
+  proyecto-final:
+    name: Proyecto Final KubeCafé Express (Kind + Cilium, imágenes con kind load)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+
+      - name: kind (solo el binario; el clúster lo crea setup-lab.sh)
+        uses: helm/kind-action@v1.15.2
+        with:
+          install_only: true
+
+      - uses: azure/setup-helm@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Laboratorio del curso con todas las respuestas por defecto (Kind 1+2, Cilium, Gateway API, LB IPPool)
+        run: bash fk/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh < <(yes '')
+
+      - name: Construir las 3 imágenes de la app y cargarlas en Kind (sin Harbor)
+        run: |
+          for app in caja barista mostrador; do
+            docker build -t "kubecafe-$app:1.0.0" "fk/proyecto-final/app/$app"
+          done
+          kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name kubecafe
+
+      - name: pytest-bdd del Proyecto Final (positivos, negativos y mutantes del chart)
+        run: |
+          FORK="$GITHUB_WORKSPACE/fk" VENV="$RUNNER_TEMP/kcqa-bdd" \
+            bash tests/run.sh semana-pf
+
+      - name: Diagnóstico del clúster si algo falló
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide | tail -40
+          kubectl get ns
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-proyecto-final
+          path: evidencias/semana-pf
+          retention-days: 30
+
+  produccion:
+    name: Proyecto Final, bonus Producción (HPA, Prometheus, Gateway API)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk
+
+      - name: kind (solo el binario; el clúster lo crea setup-lab.sh)
+        uses: helm/kind-action@v1.15.2
+        with:
+          install_only: true
+
+      - uses: azure/setup-helm@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Laboratorio del curso con todas las respuestas por defecto (Kind 1+2, Cilium, Gateway API, LB IPPool, metrics-server)
+        run: bash fk/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh < <(yes '')
+
+      - name: Construir las 3 imágenes de la app y cargarlas en Kind (sin Harbor)
+        run: |
+          for app in caja barista mostrador; do
+            docker build -t "kubecafe-$app:1.0.0" "fk/proyecto-final/app/$app"
+          done
+          kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name kubecafe
+
+      - name: kube-prometheus-stack con los flags de observability/install-monitoring.md
+        run: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+          kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+          helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+            --namespace monitoring \
+            --set alertmanager.enabled=false \
+            --set prometheus.service.type=NodePort \
+            --set prometheus.service.nodePort=30090 \
+            --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
+            --set grafana.adminPassword="KubeCafe2026!" \
+            --set grafana.service.type=NodePort \
+            --set grafana.service.nodePort=30300
+          kubectl wait --for=condition=Available deployment/monitoring-grafana -n monitoring --timeout=5m
+          kubectl rollout status statefulset/prometheus-monitoring-kube-prometheus-prometheus -n monitoring --timeout=5m
+
+      - name: pytest-bdd del bonus Producción
+        run: |
+          FORK="$GITHUB_WORKSPACE/fk" VENV="$RUNNER_TEMP/kcqa-bdd" \
+            bash tests/run.sh semana-pfp
+
+      - name: Diagnóstico del clúster si algo falló
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide | tail -50
+          kubectl get gateway,httproute -A
+          kubectl top pods -A | tail -20
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-proyecto-final-produccion
+          path: evidencias/semana-pfp
+          retention-days: 30
+
+  validador:
+    name: Validador del Proyecto Final (casos.sh sobre 83dcb12 y upstream)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml
+
+      - uses: actions/checkout@v4
+        with:
+          repository: criguex/Fundamentos-Kubernetes
+          ref: 83dcb1278b012d47759dd01184b825f0ce0fc13d
+          path: fk-arreglado
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: edwinbermudez91/Fundamentos-Kubernetes
+          path: fk-upstream
+
+      - name: casos.sh contra el validador arreglado (83dcb12) debe pasar 12/12
+        run: bash qa/validador/proyecto-final/casos.sh "$GITHUB_WORKSPACE/fk-arreglado" | tee casos-83dcb12.txt
+
+      - name: casos.sh contra upstream/main (se espera que falle donde cubre el arreglo)
+        run: bash qa/validador/proyecto-final/casos.sh "$GITHUB_WORKSPACE/fk-upstream" | tee casos-upstream.txt || true
+
+      - name: mutantes.sh M1 a M8 contra 83dcb12
+        run: bash qa/validador/proyecto-final/mutantes.sh "$GITHUB_WORKSPACE/fk-arreglado" | tee mutantes-83dcb12.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validador-proyecto-final
+          path: "*.txt"
           retention-days: 30

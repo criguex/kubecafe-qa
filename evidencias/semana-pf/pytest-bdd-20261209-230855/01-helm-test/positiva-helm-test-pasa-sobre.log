@@ -1,0 +1,48 @@
+# Reto 01 positiva: helm test pasa sobre el Release recién instalado
+# REQ-01: helm test debe pasar sobre el Release (Caja lista, base conectada, Mostrador con inspección non_root); sin Caja debe fallar y sin allow-caja-to-db la Caja no llega a Ready
+
+$ kubectl create ns kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre
+namespace/kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre created
+[exit 0 · 0.06 s]
+$ kubectl label ns kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre labeled
+[exit 0 · 0.07 s]
+$ kubectl delete ns kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre" deleted
+[exit 0 · 47.75 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre --wait --timeout 300s
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 23:09:02 2026
+NAMESPACE: kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre
+[exit 0 · 22.14 s]
+$ helm test -n kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre kubecafe --logs
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 23:09:02 2026
+NAMESPACE: kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE:     kubecafe-test-connection
+Last Started:   Wed Dec  9 23:09:24 2026
+Last Completed: Wed Dec  9 23:09:27 2026
+Phase:          Succeeded
+
+POD LOGS: kubecafe-test-connection (wget)
+{"status": "ready", "db": "connected"}
+[exit 0 · 2.80 s]

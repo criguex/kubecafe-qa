@@ -1,0 +1,54 @@
+# Reto 05 mutante: con HOST de loopback no contesta
+# REQ-05: la app debe escuchar en 0.0.0.0:8080 para aceptar el tráfico reenviado por docker run -p (curl al host debe responder 200)
+
+$ ~/.venvs/kcqa-bdd/bin/python ~/Projects/kubecafe-qa-wt/proyecto-final-bdd/bin/mutate_line.py $TMP/05-puerto-y-host-desalineado/app.py 'HOST = "0.0.0.0"' '# MUTANTE QA (pytest-bdd): HOST = "0.0.0.0" -> HOST = "127.0.0.1"' 'HOST = "127.0.0.1"'
+mutacion aplicada en $TMP/05-puerto-y-host-desalineado/app.py: 'HOST = "0.0.0.0"' -> 'HOST = "127.0.0.1"'
+[exit 0 · 0.05 s]
+$ docker build -t kcqa-bdd-05-mut $TMP/05-puerto-y-host-desalineado
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.20kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.98kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY --chown=appuser:appgroup app.py .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:a5bc4f1492b9c3cf74fadc13d7bc8e61f96a721d314d22a674dff1a987f3b181 done
+#9 naming to docker.io/library/kcqa-bdd-05-mut done
+#9 DONE 0.0s
+[exit 0 · 0.61 s]
+$ docker rm -f kcqa-bdd-05-mutante-run
+[exit 0 · 0.05 s]
+$ docker run -d -p 18105:8080 --name kcqa-bdd-05-mutante-run kcqa-bdd-05-mut
+e2d7c85f356f765be82f75a6136a2683238c3bf6e2ccfe158d20c196479b964a
+[exit 0 · 0.20 s]
+$ sleep 2
+$ curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:18105
+000curl: (52) Empty reply from server
+[exit 52 · 0.03 s]
+$ docker rm -f kcqa-bdd-05-mutante-run
+kcqa-bdd-05-mutante-run
+[exit 0 · 0.23 s]

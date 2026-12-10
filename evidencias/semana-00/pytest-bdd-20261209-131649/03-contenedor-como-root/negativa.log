@@ -1,0 +1,39 @@
+# Reto 03 negativa: el original corre como root
+# REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)
+
+$ docker build -t kcqa-bdd-03-orig ~/Projects/kubecafe-qa-wt/fk-b/semana-00-fundamentos-docker/2.reto-roto/03-contenedor-como-root
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 956B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/3] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.22kB done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY app.py .
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 writing image sha256:dc0464ede9e9d872db8ae20ff8adad6fe3650848cf46a93237c02c0b83a6137e done
+#8 naming to docker.io/library/kcqa-bdd-03-orig done
+#8 DONE 0.0s
+[exit 0 · 0.74 s]
+$ docker run --rm kcqa-bdd-03-orig id -u
+0
+[exit 0 · 0.31 s]

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Mutantes contra proyecto-final/scripts/verificar-proyecto-final.sh del curso.
-# Reproduce los 5 casos del informe (docs/validador/informe-proyecto-final.md).
+# Reproduce los casos M1 a M8 del informe (docs/validador/informe-proyecto-final.md).
 # Requiere: un checkout de edwinbermudez91/Fundamentos-Kubernetes (fork) con el usuario FK_REPO,
 # y PyYAML disponible para el python3 del PATH (el propio validador lo exige).
 set -euo pipefail
@@ -86,3 +86,24 @@ txt = re.sub(r'^\s*ownerGithub:.*$', '', txt, flags=re.M)
 open(p, "w").write(txt)
 PYEOF
 run_case "M5-falta-ownergithub (control negativo)" FAIL "$WORKDIR/M5-falta-ownergithub"
+
+# M6: la bitácora es la plantilla proyecto-final/bitacora.md sin llenar (existe, tiene contenido, pero ningún campo está respondido).
+cp -r "$SRC_DIR" "$WORKDIR/M6-bitacora-plantilla"
+cp "$FK_REPO/proyecto-final/bitacora.md" "$WORKDIR/M6-bitacora-plantilla/bitacora.md"
+run_case "M6-bitacora-plantilla-sin-llenar" FAIL "$WORKDIR/M6-bitacora-plantilla"
+
+# M7: un solo campo de plantilla sin ':' antes del marcador (- *Observación:* `...`) en una bitácora por lo demás real.
+cp -r "$SRC_DIR" "$WORKDIR/M7-campo-sin-llenar"
+printf '\n- *Observación:* `...`\n' >> "$WORKDIR/M7-campo-sin-llenar/bitacora.md"
+run_case "M7-un-campo-de-plantilla-sin-llenar" FAIL "$WORKDIR/M7-campo-sin-llenar"
+
+# M8 (control positivo): una respuesta real escrita en la línea siguiente a *Tu respuesta:* es válida y tiene que PASAR.
+cp -r "$SRC_DIR" "$WORKDIR/M8-respuesta-en-linea-siguiente"
+python3 - "$WORKDIR/M8-respuesta-en-linea-siguiente/README.md" <<'PYEOF'
+import re, sys
+p = sys.argv[1]
+txt = open(p, encoding="utf-8").read()
+txt = re.sub(r"(\*Tu respuesta:\*) (.+)", r"\1\n     \2", txt, count=1)
+open(p, "w", encoding="utf-8").write(txt)
+PYEOF
+run_case "M8-respuesta-en-linea-siguiente (control positivo)" OK "$WORKDIR/M8-respuesta-en-linea-siguiente"

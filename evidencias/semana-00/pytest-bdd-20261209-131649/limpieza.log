@@ -1,0 +1,42 @@
+$ docker ps -a --format '{{.Names}}'
+[salida omitida en la evidencia: 344 bytes]
+[exit 0 · 0.18 s]
+$ docker images --format '{{.Repository}}'
+[salida omitida en la evidencia: 305 bytes]
+[exit 0 · 0.04 s]
+$ docker ps -a --format '{{.Names}}'
+[salida omitida en la evidencia: 344 bytes]
+[exit 0 · 0.05 s]
+$ docker images --format '{{.Repository}}'
+[salida omitida en la evidencia: 550 bytes]
+[exit 0 · 0.03 s]
+$ docker rmi -f kcqa-bdd-01-fix kcqa-bdd-01-mut kcqa-bdd-01-orig kcqa-bdd-02-fix kcqa-bdd-02-mut kcqa-bdd-02-orig kcqa-bdd-03-fix kcqa-bdd-03-mut kcqa-bdd-03-orig kcqa-bdd-04-fix kcqa-bdd-04-mut kcqa-bdd-04-orig kcqa-bdd-05-fix kcqa-bdd-05-mut kcqa-bdd-05-orig
+Untagged: kcqa-bdd-01-fix:latest
+Deleted: sha256:5bd201f0ab1d980964b26e172f704d277502de4106a780d2cdd04d1566f6a811
+Untagged: kcqa-bdd-01-mut:latest
+Untagged: kcqa-bdd-01-orig:latest
+Deleted: sha256:0e982a23c28e9bde2266622ce482f3dacc2427299e2f46a97ea9b5fdeb7f90f0
+Untagged: kcqa-bdd-02-fix:latest
+Deleted: sha256:6a19189cfa2c9771dad6c78f057bc0854f923c04c59a298b246f15ff8d641885
+Untagged: kcqa-bdd-02-mut:latest
+Untagged: kcqa-bdd-02-orig:latest
+Deleted: sha256:67b43473e16b48537d1b6dc2db099ce1ba73fa423408197c7888b3f462807866
+Untagged: kcqa-bdd-03-fix:latest
+Deleted: sha256:6fa77e0d70f79728044693f2eb4980b7201a9970d696b18e8b07a84eb683cc9b
+Untagged: kcqa-bdd-03-mut:latest
+Deleted: sha256:4cfd92358785cc928cc788ec917abc193fe823b7f94a3c63a823c32760d43ae3
+Untagged: kcqa-bdd-03-orig:latest
+Deleted: sha256:dc0464ede9e9d872db8ae20ff8adad6fe3650848cf46a93237c02c0b83a6137e
+Untagged: kcqa-bdd-04-fix:latest
+Deleted: sha256:cc3bc3b42395bbc3a2e5cb52b7e5e526e53452d9c3241a1d9df68e26a71f007d
+Untagged: kcqa-bdd-04-mut:latest
+Deleted: sha256:f47f80379c890eac8742a131c4294bb6284d96542e9be37320bd6fb425ef3710
+Untagged: kcqa-bdd-04-orig:latest
+Deleted: sha256:977daba412ab7c4b09b892cf2bf839ad7e34e07f861450913300e0db3b77ecbd
+Untagged: kcqa-bdd-05-fix:latest
+Deleted: sha256:858b79b33144e4fdbd30e155aa2cbca021ba5be354c7e960c37ed0b51f3ad3fd
+Untagged: kcqa-bdd-05-mut:latest
+Deleted: sha256:a5bc4f1492b9c3cf74fadc13d7bc8e61f96a721d314d22a674dff1a987f3b181
+Untagged: kcqa-bdd-05-orig:latest
+Deleted: sha256:844022a5b77c69120c5a57cf006dcf82f18bf50f6ffa94b30cd883ab0e591a27
+[exit 0 · 0.08 s]

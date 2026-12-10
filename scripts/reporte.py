@@ -69,6 +69,15 @@ def datos():
     return semanas, original, corregido, bdd
 
 
+def corrida_pf(semana="semana-pf"):
+    carpetas = [c for c in corridas_bdd() if os.path.basename(os.path.dirname(c)) == semana]
+    if not carpetas:
+        return None
+    filas = cargar(carpetas[-1])
+    return {"carpeta": rel(carpetas[-1]), "retos": len({f["reto"] for f in filas}),
+            "pasa": sum(f["estado"] == "PASA" for f in filas), "falla": sum(f["estado"] == "FALLA" for f in filas)}
+
+
 def tabla_avance(semanas, idioma):
     if idioma == "es":
         cab = "| Semana | Tema | Retos | Última corrida del arnés | Casos | Entrega |\n|---|---|---|---|---|---|\n"
@@ -83,6 +92,14 @@ def tabla_avance(semanas, idioma):
         casos = f"{s['pasa']} {etiqueta[0]} · {s['falla']} {etiqueta[1]}" if s["carpeta"] else "—"
         tema = s["es"] if idioma == "es" else s["en"]
         filas.append(f"| {s['num']} | {tema} | {s['retos']} | {corrida} | {casos} | [PR #{s['pr']}]({UPSTREAM}/pull/{s['pr']}) |")
+    etiqueta = ("PASA", "FALLA") if idioma == "es" else ("PASS", "FAIL")
+    extras = [("semana-pf", "PF", "Proyecto Final: KubeCafé Express", "Final Project: KubeCafé Express"),
+              ("semana-pfp", "PF+", "Proyecto Final: bonus Producción", "Final Project: Production bonus")]
+    for semana, marca, tema_es, tema_en in extras:
+        pf = corrida_pf(semana)
+        if pf:
+            filas.append(f"| {marca} | {tema_es if idioma == 'es' else tema_en} | {pf['retos']} | [`{os.path.basename(pf['carpeta'])}`]({pf['carpeta']}/pytest.log) (pytest-bdd) | "
+                         f"{pf['pasa']} {etiqueta[0]} · {pf['falla']} {etiqueta[1]} | [PR #222]({UPSTREAM}/pull/222) |")
     total_retos = sum(s["retos"] for s in semanas)
     pasa = sum(s["pasa"] for s in semanas)
     falla = sum(s["falla"] for s in semanas)
@@ -126,6 +143,8 @@ def entorno_bdd(ent):
         donde = "GitHub Actions"
     elif "corrida_war" in ent or "microsoft" in ent.get("sistema", "").lower():
         donde = "war"
+    elif ent.get("sistema", "").startswith("Darwin"):
+        donde = "Mac mini"
     else:
         donde = "?"
     return donde, ", ".join(partes)

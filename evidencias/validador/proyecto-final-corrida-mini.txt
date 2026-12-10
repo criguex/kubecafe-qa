@@ -1,0 +1,76 @@
+# Corrida local en el Mac mini (helm sustituido por un no-op: el chequeo de helm del validador no interviene en estos casos; CI corre con helm real)
+
+##### validador de c78e82f (upstream-main)
+--- casos.sh
+OK   entrega real de criguex (modo entrega)                         esperado=PASA  exit=0
+MAL  bitácora = plantilla sin llenar (entrega)                     esperado=FALLA exit=0
+MAL  bitácora = plantilla sin llenar (--borrador)                  esperado=PASA  exit=1
+MAL  un campo de plantilla sin ':' antes del marcador queda pendiente esperado=FALLA exit=0
+MAL  campo con negrita antes del marcador queda pendiente           esperado=FALLA exit=0
+OK   respuesta escrita en la línea siguiente es válida            esperado=PASA  exit=0
+MAL  una sola respuesta en '...'                                    esperado=FALLA exit=0
+MAL  última respuesta vacía antes de '## Evidencias'              esperado=FALLA exit=0
+MAL  falta solo la captura del sello                                esperado=FALLA exit=0
+OK   repoURL por SSH del propio Fork es válido                     esperado=PASA  exit=0
+OK   repoURL con mayúsculas en el dueño es válido                esperado=PASA  exit=0
+MAL  repoURL de 'criguex-otro' (prefijo) se rechaza                 esperado=FALLA exit=0
+---- 4 OK, 8 MAL
+--- mutantes.sh
+M1-bitacora-vacia (se espera: FAIL)=	RESULTADO: ⚠️ FALSO POSITIVO CONFIRMADO (el validador dijo OK con exit=0, pero el mutante está roto)
+M2-sin-evidencias (se espera: FAIL)=	RESULTADO: ⚠️ FALSO POSITIVO CONFIRMADO (el validador dijo OK con exit=0, pero el mutante está roto)
+M3-respuestas-sin-llenar (se espera: FAIL)=	RESULTADO: ⚠️ FALSO POSITIVO CONFIRMADO (el validador dijo OK con exit=0, pero el mutante está roto)
+M4-repourl-ajeno (se espera: FAIL)=	RESULTADO: ⚠️ FALSO POSITIVO CONFIRMADO (el validador dijo OK con exit=0, pero el mutante está roto)
+M5-falta-ownergithub (control negativo) (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M6-bitacora-plantilla-sin-llenar (se espera: FAIL)=	RESULTADO: ⚠️ FALSO POSITIVO CONFIRMADO (el validador dijo OK con exit=0, pero el mutante está roto)
+M7-un-campo-de-plantilla-sin-llenar (se espera: FAIL)=	RESULTADO: ⚠️ FALSO POSITIVO CONFIRMADO (el validador dijo OK con exit=0, pero el mutante está roto)
+M8-respuesta-en-linea-siguiente (control positivo) (se espera: OK)=	RESULTADO: PASS (el validador aceptó un caso válido, exit=0)
+
+##### validador de 5c45ae2 (5c45ae2)
+--- casos.sh
+OK   entrega real de criguex (modo entrega)                         esperado=PASA  exit=0
+OK   bitácora = plantilla sin llenar (entrega)                     esperado=FALLA exit=1
+OK   bitácora = plantilla sin llenar (--borrador)                  esperado=PASA  exit=0
+MAL  un campo de plantilla sin ':' antes del marcador queda pendiente esperado=FALLA exit=0
+MAL  campo con negrita antes del marcador queda pendiente           esperado=FALLA exit=0
+MAL  respuesta escrita en la línea siguiente es válida            esperado=PASA  exit=1
+OK   una sola respuesta en '...'                                    esperado=FALLA exit=1
+OK   última respuesta vacía antes de '## Evidencias'              esperado=FALLA exit=1
+OK   falta solo la captura del sello                                esperado=FALLA exit=1
+OK   repoURL por SSH del propio Fork es válido                     esperado=PASA  exit=0
+OK   repoURL con mayúsculas en el dueño es válido                esperado=PASA  exit=0
+OK   repoURL de 'criguex-otro' (prefijo) se rechaza                 esperado=FALLA exit=1
+---- 9 OK, 3 MAL
+--- mutantes.sh
+M1-bitacora-vacia (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M2-sin-evidencias (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M3-respuestas-sin-llenar (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M4-repourl-ajeno (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M5-falta-ownergithub (control negativo) (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M6-bitacora-plantilla-sin-llenar (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M7-un-campo-de-plantilla-sin-llenar (se espera: FAIL)=	RESULTADO: ⚠️ FALSO POSITIVO CONFIRMADO (el validador dijo OK con exit=0, pero el mutante está roto)
+M8-respuesta-en-linea-siguiente (control positivo) (se espera: OK)=	RESULTADO: ⚠️ FALSO NEGATIVO (el validador rechazó un caso válido, exit=1)
+
+##### validador de 83dcb12 (83dcb12)
+--- casos.sh
+OK   entrega real de criguex (modo entrega)                         esperado=PASA  exit=0
+OK   bitácora = plantilla sin llenar (entrega)                     esperado=FALLA exit=1
+OK   bitácora = plantilla sin llenar (--borrador)                  esperado=PASA  exit=0
+OK   un campo de plantilla sin ':' antes del marcador queda pendiente esperado=FALLA exit=1
+OK   campo con negrita antes del marcador queda pendiente           esperado=FALLA exit=1
+OK   respuesta escrita en la línea siguiente es válida            esperado=PASA  exit=0
+OK   una sola respuesta en '...'                                    esperado=FALLA exit=1
+OK   última respuesta vacía antes de '## Evidencias'              esperado=FALLA exit=1
+OK   falta solo la captura del sello                                esperado=FALLA exit=1
+OK   repoURL por SSH del propio Fork es válido                     esperado=PASA  exit=0
+OK   repoURL con mayúsculas en el dueño es válido                esperado=PASA  exit=0
+OK   repoURL de 'criguex-otro' (prefijo) se rechaza                 esperado=FALLA exit=1
+---- 12 OK, 0 MAL
+--- mutantes.sh
+M1-bitacora-vacia (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M2-sin-evidencias (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M3-respuestas-sin-llenar (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M4-repourl-ajeno (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M5-falta-ownergithub (control negativo) (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M6-bitacora-plantilla-sin-llenar (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M7-un-campo-de-plantilla-sin-llenar (se espera: FAIL)=	RESULTADO: PASS (el validador rechazó como debía, exit=1)
+M8-respuesta-en-linea-siguiente (control positivo) (se espera: OK)=	RESULTADO: PASS (el validador aceptó un caso válido, exit=0)

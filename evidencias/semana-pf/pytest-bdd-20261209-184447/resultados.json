@@ -1,0 +1,162 @@
+[
+  {
+    "reto": "01-helm-test",
+    "caso": "positiva-helm-test-pasa-sobre",
+    "req_id": "REQ-01: helm test debe pasar sobre el Release (Caja lista, base conectada, Mostrador con inspección non_root); sin Caja debe fallar y sin allow-caja-to-db la Caja no llega a Ready",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre --wait --timeout 300s; helm test -n kcqa-bdd-spf-r01-positiva-helm-test-pasa-sobre kubecafe --logs",
+    "esperado": "CUMPLE (helm test Phase: Succeeded)",
+    "obtenido": "exit=0",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/01-helm-test/positiva-helm-test-pasa-sobre.log"
+  },
+  {
+    "reto": "01-helm-test",
+    "caso": "negativa-sin-la-caja-helm-tes",
+    "req_id": "REQ-01: helm test debe pasar sobre el Release (Caja lista, base conectada, Mostrador con inspección non_root); sin Caja debe fallar y sin allow-caja-to-db la Caja no llega a Ready",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes --wait --timeout 300s; kubectl scale deployment/kubecafe-caja --replicas=0; helm test -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes kubecafe --logs",
+    "esperado": "NO CUMPLE (helm test Phase: Failed)",
+    "obtenido": "exit=1",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/01-helm-test/negativa-sin-la-caja-helm-tes.log"
+  },
+  {
+    "reto": "01-helm-test",
+    "caso": "mutante-sin-allow-caja-to-db-sin-allowcajatodb-la",
+    "req_id": "REQ-01: helm test debe pasar sobre el Release (Caja lista, base conectada, Mostrador con inspección non_root); sin Caja debe fallar y sin allow-caja-to-db la Caja no llega a Ready",
+    "comando": "defecto sin-allow-caja-to-db sobre una copia del chart; helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r01-positiva-sin-allowcajatodb-la --wait --timeout 90s; kubectl get deploy kubecafe-caja -n kcqa-bdd-spf-r01-positiva-sin-allowcajatodb-la -o jsonpath='{.status.readyReplicas}'",
+    "esperado": "NO CUMPLE (Caja sin réplicas Ready)",
+    "obtenido": "readyReplicas=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/01-helm-test/mutante-sin-allow-caja-to-db-sin-allowcajatodb-la.log"
+  },
+  {
+    "reto": "02-hora-pico",
+    "caso": "positiva-en-hora-pico-con-bar",
+    "req_id": "REQ-02: en hora pico, con los Baristas escalados de 1 a 3, cada pedido lo prepara un solo Barista (FOR UPDATE SKIP LOCKED) y ninguno se duplica",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r02-positiva-en-hora-pico-con-bar --wait --timeout 300s; kubectl run cliente --image=curlimages/curl:8.10.1 --labels=app=kubecafe-test,release=kubecafe (PSS restricted); curl -X POST http://kubecafe-mostrador/api/rush x2; kubectl scale deployment/kubecafe-barista --replicas=3; GET /api/orders hasta 10 'listo'; kubectl logs -l app=kubecafe-barista",
+    "esperado": "CUMPLE (>= 2 Pods barista distintos)",
+    "obtenido": "baristas=3",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/02-hora-pico/positiva-en-hora-pico-con-bar.log"
+  },
+  {
+    "reto": "03-persistencia",
+    "caso": "positiva-borrar-bodegadb0-no",
+    "req_id": "REQ-03: borrar bodega-db-0 no pierde pedidos: el StatefulSet recrea el Pod y re-adjunta el mismo PVC",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r03-positiva-borrar-bodegadb0-no --wait --timeout 300s; kubectl run cliente --image=curlimages/curl:8.10.1 --labels=app=kubecafe-test,release=kubecafe (PSS restricted); curl -X POST http://kubecafe-mostrador/api/orders; kubectl delete pod kubecafe-bodega-db-0; kubectl wait --for=condition=Ready pod/kubecafe-bodega-db-0; curl http://kubecafe-mostrador/api/orders; kubectl get pvc pgdata-kubecafe-bodega-db-0 -n kcqa-bdd-spf-r03-positiva-borrar-bodegadb0-no -o jsonpath='{.status.phase}'",
+    "esperado": "fase Bound",
+    "obtenido": "fase=Bound",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/03-persistencia/positiva-borrar-bodegadb0-no.log"
+  },
+  {
+    "reto": "03-persistencia",
+    "caso": "mutante-sin-pvc-sin-pvc-emptydir-bor",
+    "req_id": "REQ-03: borrar bodega-db-0 no pierde pedidos: el StatefulSet recrea el Pod y re-adjunta el mismo PVC",
+    "comando": "defecto sin-pvc sobre una copia del chart; helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r03-positiva-sin-pvc-emptydir-bor --wait --timeout 300s; kubectl run cliente --image=curlimages/curl:8.10.1 --labels=app=kubecafe-test,release=kubecafe (PSS restricted); curl -X POST http://kubecafe-mostrador/api/orders; kubectl delete pod kubecafe-bodega-db-0; kubectl wait --for=condition=Ready pod/kubecafe-bodega-db-0; curl http://kubecafe-mostrador/api/orders; kubectl get pvc pgdata-kubecafe-bodega-db-0 -n kcqa-bdd-spf-r03-positiva-sin-pvc-emptydir-bor -o jsonpath='{.status.phase}'",
+    "esperado": "NO CUMPLE (sin PVC)",
+    "obtenido": "fase=sin-pvc",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/03-persistencia/mutante-sin-pvc-sin-pvc-emptydir-bor.log"
+  },
+  {
+    "reto": "04-intruso-db",
+    "caso": "positiva-un-pod-con-las-etiqu",
+    "req_id": "REQ-04: Zero Trust: un Pod intruso no llega a PostgreSQL :5432 (timeout) y, desde otro namespace, no alcanza un Pod sin política propia (default-deny-all)",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r04-positiva-un-pod-con-las-etiqu --wait --timeout 300s; kubectl run caja-simulada --image=busybox:1.36 --labels=app=kubecafe-caja,release=kubecafe (PSS restricted); kubectl exec -n kcqa-bdd-spf-r04-positiva-un-pod-con-las-etiqu caja-simulada -- nc -zv -w 4 kubecafe-bodega-db 5432",
+    "esperado": "la conexión TCP se abre",
+    "obtenido": "conecta=True",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/04-intruso-db/positiva-un-pod-con-las-etiqu.log"
+  },
+  {
+    "reto": "04-intruso-db",
+    "caso": "negativa-un-pod-intruso-a-543",
+    "req_id": "REQ-04: Zero Trust: un Pod intruso no llega a PostgreSQL :5432 (timeout) y, desde otro namespace, no alcanza un Pod sin política propia (default-deny-all)",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r04-negativa-un-pod-intruso-a-543 --wait --timeout 300s; kubectl run intruso --image=busybox:1.36 --labels=app=intruso (PSS restricted); kubectl exec -n kcqa-bdd-spf-r04-negativa-un-pod-intruso-a-543 intruso -- nc -zv -w 4 kubecafe-bodega-db 5432",
+    "esperado": "CUMPLE (bloqueada por NetworkPolicy: nc -w 4 sin conectar)",
+    "obtenido": "conecta=False",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/04-intruso-db/negativa-un-pod-intruso-a-543.log"
+  },
+  {
+    "reto": "04-intruso-db",
+    "caso": "negativa-desde-otro-namespace",
+    "req_id": "REQ-04: Zero Trust: un Pod intruso no llega a PostgreSQL :5432 (timeout) y, desde otro namespace, no alcanza un Pod sin política propia (default-deny-all)",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r04-negativa-desde-otro-namespace --wait --timeout 300s; kubectl run victima httpd -p 8080 --labels=app=kubecafe-barista,release=kubecafe; kubectl exec -n <externo> sonda -- nc -zv -w 4 <IP de victima> 8080",
+    "esperado": "CUMPLE (bloqueada por NetworkPolicy: nc -w 4 sin conectar)",
+    "obtenido": "conecta=False",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/04-intruso-db/negativa-desde-otro-namespace.log"
+  },
+  {
+    "reto": "04-intruso-db",
+    "caso": "mutante-sin-default-deny-sin-defaultdeny-desd",
+    "req_id": "REQ-04: Zero Trust: un Pod intruso no llega a PostgreSQL :5432 (timeout) y, desde otro namespace, no alcanza un Pod sin política propia (default-deny-all)",
+    "comando": "defecto sin-default-deny sobre una copia del chart; helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r04-positiva-sin-defaultdeny-desd --wait --timeout 300s; kubectl run victima httpd -p 8080 --labels=app=kubecafe-barista,release=kubecafe; kubectl exec -n <externo> sonda -- nc -zv -w 4 <IP de victima> 8080",
+    "esperado": "la conexión TCP se abre",
+    "obtenido": "conecta=True",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/04-intruso-db/mutante-sin-default-deny-sin-defaultdeny-desd.log"
+  },
+  {
+    "reto": "04-intruso-db",
+    "caso": "mutante-sin-default-deny-sin-defaultdeny-el-o",
+    "req_id": "REQ-04: Zero Trust: un Pod intruso no llega a PostgreSQL :5432 (timeout) y, desde otro namespace, no alcanza un Pod sin política propia (default-deny-all)",
+    "comando": "defecto sin-default-deny sobre una copia del chart; helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r04-positiva-sin-defaultdeny-el-o --wait --timeout 300s; kubectl run intruso --image=busybox:1.36 --labels=app=intruso (PSS restricted); kubectl exec -n kcqa-bdd-spf-r04-positiva-sin-defaultdeny-el-o intruso -- nc -zv -w 4 kubecafe-bodega-db 5432",
+    "esperado": "CUMPLE (bloqueada por NetworkPolicy: nc -w 4 sin conectar)",
+    "obtenido": "conecta=False",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/04-intruso-db/mutante-sin-default-deny-sin-defaultdeny-el-o.log"
+  },
+  {
+    "reto": "05-403-interno",
+    "caso": "negativa-post-a-apiinternalcl",
+    "req_id": "REQ-05: el Mostrador responde 403 a /api/internal/claim; el resto de /api/ sigue funcionando",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r05-negativa-post-a-apiinternalcl --wait --timeout 300s; kubectl run cliente --image=curlimages/curl:8.10.1 --labels=app=kubecafe-test,release=kubecafe (PSS restricted); kubectl exec -n kcqa-bdd-spf-r05-negativa-post-a-apiinternalcl cliente -- curl -X POST http://kubecafe-mostrador/api/internal/claim",
+    "esperado": "HTTP 403",
+    "obtenido": "HTTP 403",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/05-403-interno/negativa-post-a-apiinternalcl.log"
+  },
+  {
+    "reto": "05-403-interno",
+    "caso": "positiva-el-resto-de-api-sigu",
+    "req_id": "REQ-05: el Mostrador responde 403 a /api/internal/claim; el resto de /api/ sigue funcionando",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r05-positiva-el-resto-de-api-sigu --wait --timeout 300s; kubectl run cliente --image=curlimages/curl:8.10.1 --labels=app=kubecafe-test,release=kubecafe (PSS restricted); kubectl exec -n kcqa-bdd-spf-r05-positiva-el-resto-de-api-sigu cliente -- curl -X POST http://kubecafe-mostrador/api/rush",
+    "esperado": "HTTP 201",
+    "obtenido": "HTTP 201",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/05-403-interno/positiva-el-resto-de-api-sigu.log"
+  },
+  {
+    "reto": "06-pss-restricted",
+    "caso": "negativa-pss-restricted-recha",
+    "req_id": "REQ-06: Pod Security Standards restricted rechaza un Pod privilegiado y ningún Pod del Release corre como UID 0",
+    "comando": "kubectl run pod-inseguro --overrides=privileged+runAsUser:0",
+    "esperado": "CUMPLE (Forbidden: violates PodSecurity restricted)",
+    "obtenido": "exit=1 violates_PodSecurity=True",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/06-pss-restricted/negativa-pss-restricted-recha.log"
+  },
+  {
+    "reto": "06-pss-restricted",
+    "caso": "positiva-bajo-restricted-el-r",
+    "req_id": "REQ-06: Pod Security Standards restricted rechaza un Pod privilegiado y ningún Pod del Release corre como UID 0",
+    "comando": "helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r06-positiva-bajo-restricted-el-r --wait --timeout 300s; kubectl get pods -l release=kubecafe -o jsonpath=runAsUser",
+    "esperado": "CUMPLE (ningún Pod con runAsUser 0)",
+    "obtenido": "pods=6 con_uid_0=[]",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/06-pss-restricted/positiva-bajo-restricted-el-r.log"
+  },
+  {
+    "reto": "06-pss-restricted",
+    "caso": "mutante-caja-como-root-con-la-caja-como-uid",
+    "req_id": "REQ-06: Pod Security Standards restricted rechaza un Pod privilegiado y ningún Pod del Release corre como UID 0",
+    "comando": "defecto caja-como-root sobre una copia del chart; helm install kubecafe kubecafe-express -n kcqa-bdd-spf-r06-positiva-con-la-caja-como-uid --wait --timeout 90s; kubectl get deploy kubecafe-caja -n kcqa-bdd-spf-r06-positiva-con-la-caja-como-uid -o jsonpath='{.status.readyReplicas}'",
+    "esperado": "NO CUMPLE (Caja sin réplicas Ready)",
+    "obtenido": "readyReplicas=''",
+    "estado": "PASA",
+    "evidencia": "evidencias/semana-pf/pytest-bdd-20261209-184447/06-pss-restricted/mutante-caja-como-root-con-la-caja-como-uid.log"
+  }
+]

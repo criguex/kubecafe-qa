@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/_temp/kcqa-bdd/bin/python
+rootdir: /home/runner/work/kubecafe-qa/kubecafe-qa
+configfile: pytest.ini
+testpaths: tests
+plugins: bdd-9.0.1
+collecting ... collected 181 items / 175 deselected / 6 selected
+
+tests/test_proyecto_final_produccion.py::test_reto_07_positiva_con_el_hpa_activo_y_carga_de_cpu_el_barista_escala PASSED [ 16%]
+tests/test_proyecto_final_produccion.py::test_reto_07_mutante_con_hpaenabledfalse_la_misma_carga_no_escala_al_barista PASSED [ 33%]
+tests/test_proyecto_final_produccion.py::test_reto_08_positiva_con_el_servicemonitor_activo_el_target_kubecafecajamonitor_está_up_en_prometheus PASSED [ 50%]
+tests/test_proyecto_final_produccion.py::test_reto_08_mutante_con_el_servicemonitor_deshabilitado_prometheus_no_tiene_el_target PASSED [ 66%]
+tests/test_proyecto_final_produccion.py::test_reto_09_positiva_el_httproute_se_enlaza_al_gateway_y_la_ruta_responde_200 PASSED [ 83%]
+tests/test_proyecto_final_produccion.py::test_reto_09_mutante_con_un_parentref_a_un_gateway_inexistente_la_ruta_no_se_enlaza_ni_responde_200 PASSED [100%]
+
+- generated xml file: /home/runner/work/kubecafe-qa/kubecafe-qa/evidencias/semana-pfp/pytest-bdd-20261209-230801/junit.xml -
+================ 6 passed, 175 deselected in 882.87s (0:14:42) =================

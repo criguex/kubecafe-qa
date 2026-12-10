@@ -1,0 +1,53 @@
+# Reto 02 positiva: con el ENV por defecto responde 200
+# REQ-02: APP_SECRET_TOKEN debe estar disponible (ENV por defecto o docker run -e); sin ella la app hace sys.exit(1) y nunca responde
+
+$ docker build -t kcqa-bdd-02-fix ~/Projects/kubecafe-qa-wt/fk-b/aportes-comunidad/soluciones-retos/criguex/semana-00/02-variable-entorno-faltante
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.10kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.46kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY --chown=appuser:appgroup app.py .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:6a19189cfa2c9771dad6c78f057bc0854f923c04c59a298b246f15ff8d641885 done
+#9 naming to docker.io/library/kcqa-bdd-02-fix done
+#9 DONE 0.0s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - SecretsUsedInArgOrEnv: Do not use ARG or ENV instructions for sensitive data (ENV "APP_SECRET_TOKEN") (line 37)
+[exit 0 · 0.58 s]
+$ docker rm -f kcqa-bdd-02-positiva-run
+[exit 0 · 0.04 s]
+$ docker run -d -p 18102:8080 --name kcqa-bdd-02-positiva-run kcqa-bdd-02-fix
+58cb4e6f82c3341e2e08a6a59a82867113f93e00d0101ff44f1e62a0110030e9
+[exit 0 · 0.20 s]
+$ sleep 2
+$ curl -sS -o /dev/null -w '%{http_code}' --max-time 3 http://localhost:18102
+200[exit 0 · 0.04 s]
+$ docker rm -f kcqa-bdd-02-positiva-run
+kcqa-bdd-02-positiva-run
+[exit 0 · 0.21 s]

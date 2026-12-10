@@ -1,0 +1,32 @@
+# Reto 06 mutante: con la Caja como UID 0 PSS restricted la rechaza y el Release no queda Ready
+# REQ-06: Pod Security Standards restricted rechaza un Pod privilegiado y ningún Pod del Release corre como UID 0
+
+$ kubectl create ns kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid
+namespace/kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid created
+[exit 0 · 0.06 s]
+$ kubectl label ns kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid labeled
+[exit 0 · 0.06 s]
+$ MUTANTE caja-como-root: templates/deployment-caja.yaml
+--- a/templates/deployment-caja.yaml
++++ b/templates/deployment-caja.yaml
+@@ -20,7 +20,7 @@
+       serviceAccountName: kubecafe-app-sa
+       securityContext:
+         runAsNonRoot: true
+-        runAsUser: 10001
++        runAsUser: 0
+         runAsGroup: 10001
+         seccompProfile:
+           type: RuntimeDefault
+
+$ kubectl get deploy kubecafe-caja -n kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid -o 'jsonpath={.status.readyReplicas}'
+[exit 0 · 0.07 s]
+$ kubectl delete ns kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid" deleted
+[exit 0 · 47.86 s]
+$ helm install kubecafe $TMP/06-pss-restricted/kubecafe-express -n kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid --wait --timeout 90s
+I1209 23:28:26.318588   42065 warnings.go:107] "Warning: would violate PodSecurity \"restricted:latest\": runAsUser=0 (pod must not set runAsUser=0)"
+Error: INSTALLATION FAILED: resource Deployment/kcqa-bdd-spf-r06-mutante-con-la-caja-como-uid/kubecafe-caja not ready. status: InProgress, message: Replicas: 0/2
+context deadline exceeded
+[exit 1 · 90.46 s]

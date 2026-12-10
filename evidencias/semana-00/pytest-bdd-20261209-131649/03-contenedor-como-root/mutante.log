@@ -1,0 +1,45 @@
+# Reto 03 mutante: sin USER vuelve a ser root
+# REQ-03: el contenedor debe ejecutar el proceso con un usuario sin privilegios (id -u distinto de 0)
+
+$ ~/.venvs/kcqa-bdd/bin/python ~/Projects/kubecafe-qa-wt/proyecto-final-bdd/bin/mutate_line.py $TMP/03-contenedor-como-root/Dockerfile 'USER appuser' '# MUTANTE QA (pytest-bdd): USER appuser -> # USER appuser' '# USER appuser'
+mutacion aplicada en $TMP/03-contenedor-como-root/Dockerfile: 'USER appuser' -> '# USER appuser'
+[exit 0 · 0.04 s]
+$ docker build -t kcqa-bdd-03-mut $TMP/03-contenedor-como-root
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.10kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 28B done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY --chown=appuser:appgroup app.py .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:4cfd92358785cc928cc788ec917abc193fe823b7f94a3c63a823c32760d43ae3 done
+#9 naming to docker.io/library/kcqa-bdd-03-mut done
+#9 DONE 0.0s
+[exit 0 · 0.52 s]
+$ docker run --rm kcqa-bdd-03-mut id -u
+0
+[exit 0 · 0.31 s]

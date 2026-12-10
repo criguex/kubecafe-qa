@@ -1,0 +1,48 @@
+# Reto 04 mutante: sin .dockerignore vuelve la fuga
+# REQ-04: la imagen construida no debe contener el archivo .env con secretos
+
+$ rm $TMP/04-dockerignore-y-archivos-secretos/.dockerignore
+[exit 0 · 0.01 s]
+$ ~/.venvs/kcqa-bdd/bin/python ~/Projects/kubecafe-qa-wt/proyecto-final-bdd/bin/mutate_line.py $TMP/04-dockerignore-y-archivos-secretos/Dockerfile 'COPY --chown=appuser:appgroup app.py .' '# MUTANTE QA (pytest-bdd): COPY --chown=appuser:appgroup app.py . -> COPY --chown=appuser:appgroup . .' 'COPY --chown=appuser:appgroup . .'
+mutacion aplicada en $TMP/04-dockerignore-y-archivos-secretos/Dockerfile: 'COPY --chown=appuser:appgroup app.py .' -> 'COPY --chown=appuser:appgroup . .'
+[exit 0 · 0.02 s]
+$ docker build -t kcqa-bdd-04-mut $TMP/04-dockerignore-y-archivos-secretos
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.05kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 4.26kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] RUN addgroup -g 10001 -S appgroup &&     adduser -u 10001 -S appuser -G appgroup
+#7 CACHED
+
+#8 [4/4] COPY --chown=appuser:appgroup . .
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:f47f80379c890eac8742a131c4294bb6284d96542e9be37320bd6fb425ef3710 done
+#9 naming to docker.io/library/kcqa-bdd-04-mut
+#9 naming to docker.io/library/kcqa-bdd-04-mut done
+#9 DONE 0.0s
+[exit 0 · 0.61 s]
+$ docker run --rm kcqa-bdd-04-mut cat .env
+[salida omitida en la evidencia: 340 bytes]
+[exit 0 · 0.31 s]

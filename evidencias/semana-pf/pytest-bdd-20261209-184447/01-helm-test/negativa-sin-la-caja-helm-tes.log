@@ -1,0 +1,60 @@
+# Reto 01 negativa: sin la Caja helm test falla
+# REQ-01: helm test debe pasar sobre el Release (Caja lista, base conectada, Mostrador con inspección non_root); sin Caja debe fallar y sin allow-caja-to-db la Caja no llega a Ready
+
+$ kubectl create ns kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes
+namespace/kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes created
+[exit 0 · 0.04 s]
+$ kubectl label ns kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite
+namespace/kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes labeled
+[exit 0 · 0.04 s]
+$ kubectl scale deployment/kubecafe-caja --replicas=0 -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes
+deployment.apps/kubecafe-caja scaled
+[exit 0 · 0.04 s]
+$ kubectl rollout status deployment/kubecafe-caja -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes --timeout=120s
+deployment "kubecafe-caja" successfully rolled out
+[exit 0 · 0.06 s]
+$ kubectl wait --for=delete pod -l app=kubecafe-caja -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes --timeout=90s
+pod/kubecafe-caja-7c64b9b89d-7bbjv condition met
+pod/kubecafe-caja-7c64b9b89d-k9nvg condition met
+[exit 0 · 32.80 s]
+$ kubectl delete ns kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes --ignore-not-found=true --wait=true --timeout=90s
+namespace "kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes" deleted
+[exit 0 · 47.66 s]
+$ helm install kubecafe ~/work/kubecafe-qa/kubecafe-qa/fk/proyecto-final/chart/kubecafe-express -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes --wait --timeout 300s
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 18:46:12 2026
+NAMESPACE: kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+☕ ¡kubecafe desplegado en kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes!
+
+1. Abre el Mostrador de KubeCafé Express en tu navegador (NodePort):
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+   export MOSTRADOR_PORT=$(kubectl get svc kubecafe-mostrador -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes -o jsonpath='{.spec.ports[0].nodePort}')
+   echo "☕ Mostrador: http://$NODE_IP:$MOSTRADOR_PORT"
+
+2. Verifica el StatefulSet y el StorageClass dinámico:
+   kubectl get sts,pvc,pv,sc -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes
+
+3. Ejecuta las pruebas automáticas de Helm:
+   helm test kubecafe -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes
+[exit 0 · 24.68 s]
+$ helm test -n kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes kubecafe --logs
+NAME: kubecafe
+LAST DEPLOYED: Wed Dec  9 18:46:12 2026
+NAMESPACE: kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE:     kubecafe-test-connection
+Last Started:   Wed Dec  9 18:47:10 2026
+Last Completed: Wed Dec  9 18:47:13 2026
+Phase:          Failed
+
+POD LOGS: kubecafe-test-connection (wget)
+wget: can't connect to remote host (10.96.160.60): Connection refused
+
+Error: resource Pod/kcqa-bdd-spf-r01-negativa-sin-la-caja-helm-tes/kubecafe-test-connection not ready. status: Failed, message: pod kubecafe-test-connection failed
+[exit 1 · 2.92 s]
