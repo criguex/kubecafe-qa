@@ -33,11 +33,11 @@ Más palabras, con el reto donde aparece cada una: [glosario](docs/glosario.md).
 
 ---
 
-**Laboratorio de QA sobre el workshop [De Cero a Capitán en Kubernetes](https://github.com/edwinbermudez91/Fundamentos-Kubernetes) de Cloud Native Medellín.** Los 32 retos rotos del curso, resueltos y probados con un caso negativo, uno positivo y uno mutante contra un oráculo que mide el contenedor o el clúster. Cada número de este README sale de `evidencias/` y el CI revisa que siga coincidiendo.
+**Laboratorio de QA sobre el workshop [De Cero a Capitán en Kubernetes](https://github.com/edwinbermudez91/Fundamentos-Kubernetes) de Cloud Native Medellín.** Los 32 retos rotos del curso y el Proyecto Final KubeCafé Express, resueltos y probados con un caso negativo, uno positivo y uno mutante contra un oráculo que mide el contenedor o el clúster. Cada número de este README sale de `evidencias/` y el CI revisa que siga coincidiendo.
 
 ## Qué es
 
-Soy Cristian Guerra, ingeniero de QA en Medellín. Tomé el workshop como un sistema bajo prueba: los retos, mis soluciones y también el validador que reparte los puntos. Las soluciones se entregaron en siete PR al repo del curso, uno por semana. Este repo guarda cómo se probó cada una y la evidencia.
+Soy Cristian Guerra, ingeniero de QA en Medellín. Tomé el workshop como un sistema bajo prueba: los retos, mis soluciones y también el validador que reparte los puntos. Las soluciones se entregaron en siete PR al repo del curso, uno por semana, más el Proyecto Final ([PR #222](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/222)) y su bonus Producción ([PR #230](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/230)). Dos veces el arreglo fue para el propio validador del curso: [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182) para el de las semanas y [PR #224](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/224) para el del Proyecto Final. Este repo guarda cómo se probó cada una y la evidencia.
 
 ## Por qué así
 
@@ -49,7 +49,7 @@ Soy Cristian Guerra, ingeniero de QA en Medellín. Tomé el workshop como un sis
 ```mermaid
 flowchart LR
   A["Retos rotos del curso<br/>(fork de Fundamentos-Kubernetes)"] --> B["Arnés por semana<br/>qa/semana-XX/run.sh"]
-  A --> C["pytest-bdd + Screenplay<br/>tests/ (7 semanas)"]
+  A --> C["pytest-bdd + Screenplay<br/>tests/ (7 semanas + Proyecto Final)"]
   V["Validador del bot<br/>generar-asistentes.js"] --> M["37 mutantes<br/>qa/validador/"]
   B --> O{"Oráculo<br/>docker · curl · kubectl · helm"}
   C --> O
@@ -90,16 +90,16 @@ Fuente: [`asserts.txt` del reto 03](evidencias/semana-00/20261202-105738/03-cont
 | 05 | Salud, recursos y RBAC | 4 | [`20261202-151729`](evidencias/semana-05/20261202-151729) | 19 PASA · 0 FALLA | [PR #185](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/185) |
 | 06 | Helm | 6 | [`20261202-160852`](evidencias/semana-06/20261202-160852) | 33 PASA · 0 FALLA | [PR #186](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/186) |
 | PF | Proyecto Final: KubeCafé Express | 6 | [`pytest-bdd-20261209-230855`](evidencias/semana-pf/pytest-bdd-20261209-230855/pytest.log) (pytest-bdd) | 16 PASA · 0 FALLA | [PR #222](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/222) |
-| PF+ | Proyecto Final: bonus Producción | 3 | [`pytest-bdd-20261209-230801`](evidencias/semana-pfp/pytest-bdd-20261209-230801/pytest.log) (pytest-bdd) | 6 PASA · 0 FALLA | [PR #222](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/222) |
+| PF+ | Proyecto Final: bonus Producción | 3 | [`pytest-bdd-20261209-230801`](evidencias/semana-pfp/pytest-bdd-20261209-230801/pytest.log) (pytest-bdd) | 6 PASA · 0 FALLA | [PR #230](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/230) |
 
-**32 retos**, 134 casos PASA y 0 FALLA en la última corrida de cada semana. Tabla generada por `scripts/reporte.py` desde `evidencias/`; el CI falla si deja de coincidir.
+**32 retos** semanales: 134 casos PASA y 0 FALLA en la última corrida de cada semana. El Proyecto Final y su bonus suman 22 casos PASA y 0 FALLA más, en pytest-bdd. Tabla generada por `scripts/reporte.py` desde `evidencias/`; el CI falla si deja de coincidir.
 <!-- avance:fin -->
 
 El detalle caso por caso, con el log de cada fila, está en el **[reporte de evidencia](https://criguex.github.io/kubecafe-qa/docs/reporte/)**, publicado en GitHub Pages (fuente: [`docs/reporte/index.html`](docs/reporte/index.html)).
 
 ## pytest-bdd y Screenplay
 
-Las 7 semanas también están escritas como especificación ejecutable, con pytest-bdd y el patrón Screenplay: escenarios en Gherkin en español ([`tests/features/`](tests/features/)) que repiten las aserciones y las mutaciones del arnés bash. Los pasos no hablan con Docker ni con el clúster: un actor con las habilidades `UseDocker`, `UseKubectl` y `UseHelm` ejecuta tareas (`BuildImage`, `ApplyManifest`, `MutateManifest`, `HelmInstall`…) y responde preguntas que miden (`ContainerRunning`, `PodPhase`, `EndpointsSubsets`, `HttpStatusFromPod`, `CanI`, `HttpRouteParents`…). El mutante se declara en el propio escenario:
+Las 7 semanas y el Proyecto Final también están escritos como especificación ejecutable, con pytest-bdd y el patrón Screenplay: escenarios en Gherkin en español ([`tests/features/`](tests/features/)) que repiten las aserciones y las mutaciones del arnés bash. Los pasos no hablan con Docker ni con el clúster: un actor con las habilidades `UseDocker`, `UseKubectl` y `UseHelm` ejecuta tareas (`BuildImage`, `ApplyManifest`, `MutateManifest`, `HelmInstall`…) y responde preguntas que miden (`ContainerRunning`, `PodPhase`, `EndpointsSubsets`, `HttpStatusFromPod`, `CanI`, `HttpRouteParents`…). El mutante se declara en el propio escenario:
 
 ```gherkin
 @mutante
@@ -125,6 +125,10 @@ Dónde corren:
 
 - **GitHub Actions, en cada push y cada lunes:** la semana 00 en el workflow [QA](.github/workflows/qa.yml) y las semanas 01 a 06 en [BDD K8s](.github/workflows/bdd-k8s.yml), un job por semana, cada uno con su propio Kind de 3 nodos.
 - **GitHub Actions, con el laboratorio del curso:** los 4 escenarios de Gateway API de la semana 03 (`@requiere_gateway`) corren en el job `gateway` de BDD K8s, que levanta el clúster con el mismo `setup-lab.sh` del curso (Kind, Cilium y Gateway API) y todas sus respuestas por defecto. Antes solo corrían en war; esas corridas siguen en `evidencias/semana-03/`.
+- **GitHub Actions, Proyecto Final:** tres jobs más en BDD K8s.
+  - `proyecto-final` instala el chart real del curso en un Kind con Cilium (las 3 imágenes entran con `kind load`, sin Harbor) y corre [`proyecto_final.feature`](tests/features/proyecto_final.feature): `helm test`, la hora pico sin pedidos duplicados, la persistencia tras borrar `kubecafe-bodega-db-0`, el intruso a `:5432`, el 403 de `/api/internal/claim` y Pod Security `restricted`.
+  - `produccion` corre [`proyecto_final_produccion.feature`](tests/features/proyecto_final_produccion.feature) con kube-prometheus-stack: el HPA escala, el target de la Caja queda UP en Prometheus y la ruta por Gateway API responde 200.
+  - `validador` corre `qa/validador/proyecto-final/casos.sh` contra el validador del curso.
 
 ![Animación: Gherkin, pasos, actor, tareas y preguntas; la terminal reproduce la salida de pytest -v de la corrida pytest-bdd-20261202-205905 en war, con los 15 escenarios PASSED](docs/assets/bdd.gif)
 
@@ -166,9 +170,12 @@ Cada sobreviviente está clasificado a mano, con su motivo, en [`evidencias/muta
 
 La primera corrida real mató solo 7 de 29 en la semana 00. Los sobrevivientes mostraron que tres positivas pedían menos que la misión de su README: la del reto 01 no miraba que nginx sirviera el `index.html` del reto, la del 03 no comprobaba que la app respondiera y la del 04 no revisaba que `app.py` se copiara. Se endurecieron esas positivas, sin tocar los operadores, y la semana 00 pasó a 11 de 29.
 
+En el Proyecto Final los mutantes son copias del chart del curso con un defecto puesto: sin la NetworkPolicy `allow-caja-to-db-only`, sin `default-deny-all`, la Caja como `runAsUser: 0` y un `emptyDir` en lugar del PVC. Los 4 mueren. `sin-default-deny` sobrevive a un oráculo, el del intruso a `:5432`, porque la base sigue protegida por su propia política; lo mata otro, el de entrada desde otro namespace. Ese caso queda en la suite con su resultado real, y el bonus Producción suma 3 mutantes más, los 3 muertos: HPA apagado, ServiceMonitor apagado y un `parentRef` roto. Detalle en [`docs/proyecto-final/TRIAGE.md`](docs/proyecto-final/TRIAGE.md).
+
 ## Hallazgos
 
 - **Validador del bot: 26 defectos de 37 mutantes** (22 falsos positivos, 4 falsos negativos), cada uno confirmado en Docker o en Kind antes de reportarlo. Informe: [docs/validador/informe.md](docs/validador/informe.md). Reportado en el [issue #181](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/181); el arreglo, que suma 23 casos de regresión al smoke test del curso y califica bien los 37 mutantes, entró en el [PR #182](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/182).
+- **Validador del Proyecto Final: 4 falsos positivos.** `verificar-proyecto-final.sh` aprobaba una entrega con la bitácora vacía, sin las 2 capturas, con las 4 respuestas de arquitectura sin llenar o con el `repoURL` de otro dueño (comparaba por subcadena). Reportado en el [issue #223](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/223) y corregido en el [PR #224](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/224), ya fusionado. Al revisar ese arreglo aparecieron 2 huecos más: solo detectaba 6 de los 15 campos sin llenar de la plantilla de bitácora, y rechazaba una respuesta válida escrita en la línea siguiente. Quedaron corregidos antes de abrir el PR. Contra la versión fusionada pasan los 12 casos de [`casos.sh`](qa/validador/proyecto-final/casos.sh) y mueren los mutantes M1 a M7 de [`mutantes.sh`](qa/validador/proyecto-final/mutantes.sh), y el control positivo M8 sigue pasando. Informe: [docs/validador/informe-proyecto-final.md](docs/validador/informe-proyecto-final.md).
 - **16 hallazgos adicionales** en [docs/validador/hallazgos-adicionales.md](docs/validador/hallazgos-adicionales.md): 11 que empezaron como análisis estático y después se probaron en Kind (10 confirmados y 1 refutado; [primera corrida](evidencias/validador/ext-kind-20261202-234231/) y [segunda, con Cilium reparado](evidencias/validador/ext-kind-20261203-002805/)), 3 en funciones de `generar-asistentes.js` reproducidos en Node y 2 ejecutados contra el validador y el script reales.
 - **Automatización de CI del curso:** una auditoría de los workflows se reportó en privado al mantenedor. No se publica el detalle mientras no esté corregido.
 - **El bot dejó de procesar bitácoras y registros** desde el endurecimiento de sus workflows: exige las etiquetas `bitacora-semanal` y `registro-asistente`, que no existen en el repo, y un formulario solo puede poner etiquetas que ya existen. Reportado con evidencia en el [issue #188](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/188) ([KCQA-EXT-017](docs/validador/hallazgos-adicionales.md#kcqa-ext-017--desde-el-commit-8719f4c-el-bot-ignora-las-bitácoras-y-los-registros-nuevos-exige-etiquetas-que-no-existen-en-el-repo)).
@@ -179,7 +186,9 @@ El workflow [vigía del bot](.github/workflows/vigia-bot.yml) corre cada lunes l
 
 ## Figuras 3D
 
-Dos figuras navegables hechas con [explain-in-3d](https://github.com/criguex/explain-in-3d), en vivo en GitHub Pages; también abren desde el disco, sin servidor.
+Tres figuras navegables hechas con [explain-in-3d](https://github.com/criguex/explain-in-3d), en vivo en GitHub Pages; también abren desde el disco, sin servidor.
+
+- [KubeCafé por dentro](https://criguex.github.io/kubecafe-qa/docs/3d/proyecto-final/kubecafe-por-dentro.html): el Proyecto Final en siete estaciones, en el orden del video demo. Recorre Harbor, un pedido de punta a punta, la hora pico (HPA de 1 a 4), el caos en la bodega, Zero Trust, GitOps con Argo CD y el tablero de Grafana, con los números de la bitácora y las evidencias de la entrega.
 
 - [De Docker a Kubernetes](https://criguex.github.io/kubecafe-qa/docs/3d/de-docker-a-kubernetes/de-docker-a-kubernetes.html): una máquina por etapa, del `docker build` al `curl` que responde 200, con lo que QA revisa entre etapa y etapa.
 - [Diagnóstico de fallos](https://criguex.github.io/kubecafe-qa/docs/3d/diagnostico-kubernetes/diagnostico-kubernetes.html): siete estaciones, una por cada estado de fallo del curso (`ImagePullBackOff`, `CrashLoopBackOff`, `Pending`, `CreateContainerConfigError`, Service sin Endpoints, `OOMKilled`, probe y `securityContext`), con el comando que lo diagnostica.
@@ -195,7 +204,8 @@ Las fuentes de cada dato están en los `datos.js` de cada figura; lo ilustrativo
 - **Una de nuestras pruebas estaba mal.** Al correr completa la semana 02, el mutante del reto 02 salió en FALLA aunque el log mostraba que el mutante sí había muerto (0/3 disponibles, `ErrImagePull`): la lógica de ese caso estaba invertida en el arnés. Se corrigió y se repitió la corrida; las dos quedan en `evidencias/semana-02/` ([nota](docs/semana-02/NOTA.md)).
 - **El arnés bash de las semanas 01 a 06 corre en war**, una semana a la vez: en paralelo tumba el CNI de un Kind de un solo host. La suite de pytest-bdd, incluidos los 4 escenarios de Gateway API, corre completa en GitHub Actions.
 - **Un hallazgo nuestro resultó falso al probarlo en Kind:** el análisis estático daba la versión `01.0.0` como inválida, pero Helm la acepta (KCQA-EXT-006), así que ahí el bot no se equivocaba. Y la primera verificación dejó 3 casos inconclusos porque Cilium se cayó tras un reinicio de WSL; con Cilium reparado se repitieron, con un despliegue de control antes, y quedaron confirmados.
-- **La mutación cubre solo las semanas 00 y 01.** Los operadores son pocos y simples, y en la semana 00 sobreviven 4 mutantes que el README del reto no pide (correr sin root en los retos 02, 04 y 05, y `CMD` en el 04): quedan a la vista en la tabla y no se descuentan del puntaje.
+- **El clúster de war se apaga con WSL.** WSL se detiene cuando nadie tiene una sesión abierta. Al volver, a veces los nodos de Kind no arrancan solos (fallo de cgroup) y hay que hacer `docker start`. Por eso el tablero de Grafana del 9-dic tiene un hueco de 14:30 a 17:50: es el clúster apagado, no la aplicación.
+- **La mutación automática cubre solo las semanas 00 y 01** (el Proyecto Final tiene mutantes del chart escritos a mano). Los operadores son pocos y simples, y en la semana 00 sobreviven 4 mutantes que el README del reto no pide (correr sin root en los retos 02, 04 y 05, y `CMD` en el 04): quedan a la vista en la tabla y no se descuentan del puntaje.
 - **Una versión anterior de este README** (2 de diciembre) tenía cifras escritas a mano que no coincidían con la evidencia y animaciones que no salían de corridas reales. Se retiraron; desde entonces las cifras las genera el script y el CI las revisa.
 
 ## Reproducir
@@ -232,8 +242,8 @@ Cómo están armadas las pruebas (actor, habilidades, tareas y preguntas, con la
 
 ```
 qa/semana-XX/run.sh   arnés por semana: negativa, positiva y mutante contra el oráculo
-qa/validador/         mutantes y oráculos contra el validador del bot
-tests/                pytest-bdd + Screenplay: las 7 semanas en Gherkin
+qa/validador/         mutantes y oráculos contra el validador del bot y el del Proyecto Final
+tests/                pytest-bdd + Screenplay: las 7 semanas y el Proyecto Final en Gherkin
 tests/mutacion/       mutantes automáticos: operadores y oráculos de las positivas (semanas 00 y 01)
 evidencias/           una carpeta por corrida: logs, entorno, resultados.json
 scripts/reporte.py    genera el reporte, el banner y la tabla de avance; --check para el CI

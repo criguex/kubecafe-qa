@@ -49,7 +49,7 @@ Con el validador actual, una entrega podría llegar a "🏆 ¡Validación comple
 
 ## Segunda ronda: casos y mutantes contra el arreglo (commits 5c45ae2 y 83dcb12)
 
-El arreglo del validador vive en la rama `criguex/fix-validador-proyecto-final` del fork. Se corrieron las dos suites, [`casos.sh`](../../qa/validador/proyecto-final/casos.sh) (12 casos) y [`mutantes.sh`](../../qa/validador/proyecto-final/mutantes.sh) (M1 a M8), contra tres versiones del script. La corrida del Mac mini está en [`evidencias/validador/proyecto-final-corrida-mini.txt`](../../evidencias/validador/proyecto-final-corrida-mini.txt) (con `helm` sustituido por un no-op, que no interviene en estos casos); el job `validador` de BDD K8s repite lo mismo con `helm` real.
+El arreglo del validador se hizo en la rama `criguex/fix-validador-proyecto-final` del fork y entró al curso el 10-dic con el [PR #224](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/224) (cierra el [issue #223](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/223)), con `83dcb12` como última versión. Se corrieron las dos suites, [`casos.sh`](../../qa/validador/proyecto-final/casos.sh) (12 casos) y [`mutantes.sh`](../../qa/validador/proyecto-final/mutantes.sh) (M1 a M8), contra tres versiones del script. La corrida del Mac mini está en [`evidencias/validador/proyecto-final-corrida-mini.txt`](../../evidencias/validador/proyecto-final-corrida-mini.txt) (con `helm` sustituido por un no-op, que no interviene en estos casos); el job `validador` de BDD K8s repite lo mismo con `helm` real.
 
 | Validador | casos.sh (12) | Mutantes rotos que acepta (M1 a M7) | Control positivo M8 |
 |---|---|---|---|
