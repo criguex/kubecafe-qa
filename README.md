@@ -235,6 +235,7 @@ Cómo están armadas las pruebas (actor, habilidades, tareas y preguntas, con la
 
 - [Kubernetes explicado para niños](docs/para-ninos/README.md): cada semana como una cafetería, sin palabras técnicas.
 - [Aprende](docs/aprende/README.md): la explicación completa, el guion y el [video de aprendizaje en NotebookLM](https://notebook.google.com/notebook/aa4a313a-609a-4a91-899b-e6901d89a33a).
+- [Guion del trabajo de QA](docs/aprende/guion-pruebas-kubecafe-qa.md): cómo se probó todo y qué se validó, del método de las tres pruebas al Proyecto Final, en 12 bloques para video.
 - [Guías por semana](docs/guias/) y [glosario](docs/glosario.md).
 - [Bitácoras](docs/bitacoras/README.md): lo que aprendí cada semana, en primera persona.
 

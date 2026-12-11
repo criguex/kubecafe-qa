@@ -237,6 +237,7 @@ How the tests are built (actor, abilities, tasks and questions, with the full li
 
 - [Kubernetes explained for kids](docs/para-ninos/README.md): each week as a coffee shop, no technical words.
 - [Aprende](docs/aprende/README.md): the full explanation, the script and the [learning video on NotebookLM](https://notebook.google.com/notebook/aa4a313a-609a-4a91-899b-e6901d89a33a).
+- [QA work script](docs/aprende/guion-pruebas-kubecafe-qa.md): how everything was tested and what was validated, from the three-test method to the Final Project, in 12 blocks for a video.
 - [Weekly guides](docs/guias/) and [glossary](docs/glosario.md).
 - [Weekly logs](docs/bitacoras/README.md): what I learned each week, first person.
 
