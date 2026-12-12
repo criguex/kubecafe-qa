@@ -74,11 +74,11 @@ Cada cifra sale del repositorio y se puede comprobar: la tabla de avance y el re
 
 **Aprendiz:** Los mutantes que dijiste, ¿los escribiste a mano?
 
-**Profe:** Hay 44 escritos a mano, uno por reto. Y además una capa automática para las semanas 00 y 01: un programa cambia una línea de mi solución (borra una instrucción, quita el usuario sin privilegios, cambia un puerto, multiplica un recurso por cien) y le pregunta al mismo oráculo si el requisito se sigue cumpliendo. Fueron 48 mutantes y murieron 27.
+**Profe:** Hay 44 escenarios mutantes escritos a mano en Gherkin, repartidos entre los 32 retos y el Proyecto Final. Y además una capa automática para las semanas 00 y 01: un programa cambia una línea de mi solución (borra una instrucción, quita el usuario sin privilegios, cambia un puerto, multiplica un recurso por cien) y le pregunta al mismo oráculo si el requisito se sigue cumpliendo. Fueron 48 mutantes y murieron 27.
 
 **Aprendiz:** ¿Y los que sobrevivieron?
 
-**Profe:** Cada uno está clasificado a mano, con su motivo: equivalentes, que no cambian lo que el reto pide; fuera del alcance; o de entorno. Y aquí viene lo interesante: la primera corrida real mató apenas 7 de 29 en la semana 00. Los sobrevivientes mostraron que tres de mis pruebas positivas pedían menos que la misión del reto. Endurecimos esas pruebas, sin tocar los mutantes, y pasamos a 11 de 29.
+**Profe:** Cada uno está clasificado a mano, con su motivo: equivalentes, que no cambian lo que el reto pide; fuera del alcance; o de entorno. Y aquí viene lo interesante: la primera corrida real, del 3 de diciembre, mató apenas 7 de 29 en la semana 00; su evidencia está en `evidencias/mutacion/00/20261203-150105/`. Los sobrevivientes mostraron que tres de mis pruebas positivas pedían menos que la misión del reto. Endurecimos esas pruebas, sin tocar los mutantes, y pasamos a 11 de 29.
 
 *En pantalla: la tabla de mutación del README.*
 
@@ -96,7 +96,7 @@ Cada cifra sale del repositorio y se puede comprobar: la tabla de avance y el re
 
 **Aprendiz:** ¿Y siempre tuvieron razón?
 
-**Profe:** No. De 16 hallazgos adicionales, uno resultó falso al probarlo en Kind: creímos que el robot rechazaba mal una versión `01.0.0`, pero Helm la acepta, así que ahí el robot tenía razón. Lo dejamos escrito.
+**Profe:** No. De 16 hallazgos adicionales, uno resultó falso al probarlo en Kind. El análisis estático daba la versión `01.0.0` como inválida, así que creímos que el robot hacía mal en aprobarla; pero Helm sí la acepta, y ahí el robot tenía razón. Quedó como refutado, y lo dejamos escrito.
 
 *En pantalla: el informe del validador y los PR #182 y #181.*
 

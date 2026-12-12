@@ -157,7 +157,7 @@ Los valores medidos coinciden con los del arnés bash. Al migrar aparecieron dos
 
 ## Mutación: ¿las pruebas detectan un arreglo roto?
 
-Los mutantes del Gherkin los escribí a mano, uno por reto. Esta otra capa los genera solos: `tests/mutacion/operadores.py` cambia una línea de mi solución (borrar una instrucción, quitar `USER`, cambiar un puerto, multiplicar un recurso ×100…) y le pregunta al mismo oráculo de la `@positiva` de ese reto si el requisito se sigue cumpliendo. Si se cumple, el mutante **sobrevive**: o la prueba tiene una brecha o el cambio no importa para lo que pide el reto. Corre en GitHub Actions (`.github/workflows/mutacion.yml`) para las semanas 00 y 01.
+Los mutantes del Gherkin los escribí a mano: 44 escenarios `@mutante` entre los 32 retos y el Proyecto Final. Esta otra capa los genera solos: `tests/mutacion/operadores.py` cambia una línea de mi solución (borrar una instrucción, quitar `USER`, cambiar un puerto, multiplicar un recurso ×100…) y le pregunta al mismo oráculo de la `@positiva` de ese reto si el requisito se sigue cumpliendo. Si se cumple, el mutante **sobrevive**: o la prueba tiene una brecha o el cambio no importa para lo que pide el reto. Corre en GitHub Actions (`.github/workflows/mutacion.yml`) para las semanas 00 y 01.
 
 <!-- mutacion:inicio -->
 | Semana | Corrida | Mutantes | Muertos | Sobreviven: equivalentes · fuera del alcance · entorno · sin clasificar | Puntaje | Sin equivalentes |
@@ -168,7 +168,7 @@ Los mutantes del Gherkin los escribí a mano, uno por reto. Esta otra capa los g
 Cada sobreviviente está clasificado a mano, con su motivo, en [`evidencias/mutacion/clasificacion.json`](evidencias/mutacion/clasificacion.json). «Sin equivalentes» descuenta solo los que no cambian lo que el reto pide; los de fuera del alcance y de entorno siguen contando como vivos. Tabla generada por `scripts/reporte.py`; el CI falla si un sobreviviente queda sin clasificar.
 <!-- mutacion:fin -->
 
-La primera corrida real mató solo 7 de 29 en la semana 00. Los sobrevivientes mostraron que tres positivas pedían menos que la misión de su README: la del reto 01 no miraba que nginx sirviera el `index.html` del reto, la del 03 no comprobaba que la app respondiera y la del 04 no revisaba que `app.py` se copiara. Se endurecieron esas positivas, sin tocar los operadores, y la semana 00 pasó a 11 de 29.
+La primera corrida real ([`20261203-150105`](evidencias/mutacion/00/20261203-150105/resultados.json), [CI](https://github.com/criguex/kubecafe-qa/actions/runs/47133384367)) mató solo 7 de 29 en la semana 00. Los sobrevivientes mostraron que tres positivas pedían menos que la misión de su README: la del reto 01 no miraba que nginx sirviera el `index.html` del reto, la del 03 no comprobaba que la app respondiera y la del 04 no revisaba que `app.py` se copiara. Se endurecieron esas positivas, sin tocar los operadores, y la semana 00 pasó a 11 de 29.
 
 En el Proyecto Final los mutantes son copias del chart del curso con un defecto puesto: sin la NetworkPolicy `allow-caja-to-db-only`, sin `default-deny-all`, la Caja como `runAsUser: 0` y un `emptyDir` en lugar del PVC. Los 4 mueren. `sin-default-deny` sobrevive a un oráculo, el del intruso a `:5432`, porque la base sigue protegida por su propia política; lo mata otro, el de entrada desde otro namespace. Ese caso queda en la suite con su resultado real, y el bonus Producción suma 3 mutantes más, los 3 muertos: HPA apagado, ServiceMonitor apagado y un `parentRef` roto. Detalle en [`docs/proyecto-final/TRIAGE.md`](docs/proyecto-final/TRIAGE.md).
 

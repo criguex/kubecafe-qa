@@ -1,0 +1,9 @@
+fecha_corrida: 2026-12-03T15:01:15+00:00
+semana: 00
+tope_mutantes_por_reto: 12 (ver docstring de generar_mutantes_reto)
+python: 3.12.16
+pytest: 9.2.0
+fork: /home/runner/work/kubecafe-qa/kubecafe-qa/fk
+fork_rama: main
+fork_commit: 0cecacaf5b984c3fafcf9262c9c6e70bbebc8230
+duracion_total_s: 59

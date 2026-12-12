@@ -1,0 +1,6 @@
+mutante: 01-dockerfile-roto:Dockerfile:23:docker_borrar_instruccion
+operador: docker_borrar_instruccion
+archivo: Dockerfile linea 23
+antes: 'EXPOSE 80'
+despues: ''
+veredicto: sobrevive (el oráculo de la positiva dio cumple=True)

@@ -1,0 +1,6 @@
+mutante: 03-contenedor-como-root:Dockerfile:40:docker_quitar_user
+operador: docker_quitar_user
+archivo: Dockerfile linea 40
+antes: 'USER appuser'
+despues: ''
+veredicto: muerto (el oráculo de la positiva dio cumple=False)
